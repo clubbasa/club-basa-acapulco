@@ -48,7 +48,7 @@ export default function Home() {
                   <p className="mt-2 text-sm leading-6 text-ink/70">{m.detail}</p>
                   {m.id === 'ruta' && (
                     <ol className="mt-4 border-l-2 border-mint/50 pl-4 text-sm">
-                      {ROUTE_STOPS.map((s) => <li key={s.id} className="py-1.5"><b className="block">{s.name}</b><span className="text-ink/60">{s.time ?? 'Hora por confirmar'}</span></li>)}
+                      {ROUTE_STOPS.map((s) => <li key={s.id} className="py-1.5"><b className="block">{s.name}</b><span className="text-ink/60">{s.time}</span></li>)}
                     </ol>
                   )}
                   <Link href={`/carrito?envio=${m.id}`} className="btn btn-ghost mt-auto">Pedir así</Link>
