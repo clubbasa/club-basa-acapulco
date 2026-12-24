@@ -8,6 +8,7 @@ export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number }[]> =
   club: [],
   // Estimado con cotizaciones de Chihua desde La Garita (mar a dic 2026), distancia en línea recta.
   chihua: [
+    { hastaKm: 2, precio: 60 },
     { hastaKm: 4.7, precio: 80 },
     { hastaKm: 6, precio: 100 },
     { hastaKm: 8, precio: 140 },
