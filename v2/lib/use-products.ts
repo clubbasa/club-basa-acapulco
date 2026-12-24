@@ -13,7 +13,10 @@ export function useProducts() {
     getDocs(collection(db, 'products'))
       .then((s) => {
         const list = s.docs.map((d) => ({ ...d.data(), id: d.id }) as LiveProduct).filter((p) => p.active !== false);
-        setData(list.length ? list.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99)) : demoProducts);
+        // La pieza suelta usa la foto del six mientras no tenga una propia.
+        const six = list.find((p) => p.id === 'six')?.image;
+        const withPhotos = list.map((p) => (p.id === 'single' && !p.image ? { ...p, image: six } : p));
+        setData(withPhotos.length ? withPhotos.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99)) : demoProducts);
       })
       .catch(() => setData(demoProducts));
   }, []);
