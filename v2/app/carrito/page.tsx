@@ -54,7 +54,7 @@ export default function CartPage() {
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
-      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time ?? 'hora por confirmar'}` : slot !== undefined && `Hora: ${clock(slot)}`,
+      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora: ${clock(slot)}`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
@@ -118,7 +118,7 @@ export default function CartPage() {
               </label>
               {method === 'ruta' ? (
                 <label className="field">Elige el punto
-                  <select value={routeStop?.id ?? ''} onChange={(e) => setStop(e.target.value)}>{ROUTE_STOPS.filter((s) => day?.stops.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.time ?? 'hora por confirmar'}</option>)}</select>
+                  <select value={routeStop?.id ?? ''} onChange={(e) => setStop(e.target.value)}>{ROUTE_STOPS.filter((s) => day?.stops.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.time}</option>)}</select>
                 </label>
               ) : (
                 <label className="field">Hora
