@@ -35,12 +35,13 @@ export function ShippingOptions({ spot, onSpot, value, onChange }: { spot: Spot 
               <input type="radio" name="repartidor" className="peer sr-only" checked={value === c.id} onChange={() => onChange(c.id)} />
               <span className="flex items-start justify-between gap-3 rounded-2xl border-2 border-toast/10 p-4 peer-checked:border-toast peer-checked:bg-oat/60 peer-focus-visible:ring-2 peer-focus-visible:ring-mint">
                 <span><b className="block">{c.name}</b><span className="block text-sm text-ink/70">{c.hours}</span><span className="block text-sm text-ink/60">{c.note}</span></span>
-                <b className="shrink-0 text-toast">{price === null ? 'Por cotizar' : `Aprox. $${price}`}</b>
+                <b className="shrink-0 text-toast">{price === null ? 'Por cotizar' : c.id === 'ideo' ? `Hasta aprox. $${price}` : `Aprox. $${price}`}</b>
               </span>
             </label>
           );
         })}
       </fieldset>
+      <p className="text-sm text-ink/70">El costo puede subir si el acceso es difícil o la ruta da muchas vueltas. Te lo confirmamos por WhatsApp.</p>
     </div>
   );
 }
