@@ -56,6 +56,7 @@ export default function Home() {
               );
             })}
           </div>
+          <Link href="/envio" className="btn btn-toast mt-4 w-full md:w-auto">Calcular mi envío</Link>
           <details className="panel mt-4">
             <summary className="cursor-pointer font-bold">¿Cómo te mando mi ubicación por WhatsApp?</summary>
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-ink/75">

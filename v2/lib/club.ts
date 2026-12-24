@@ -17,7 +17,7 @@ export type Method = 'recoger' | 'ruta' | 'domicilio';
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
   { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m., sobre pedido.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima, con día y hora por confirmar. Todo sobre pedido.', price: `$${ROUTE_FEE}` },
-  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco con repartidor externo. Lunes a sábado de 10:30 a.m. a 6:00 p.m., pide 2 horas antes.', price: 'Se cotiza por distancia' },
+  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco, con reparto del club, Chihua o Ideo Mercado. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
 
 // Los puntos sin horario se acuerdan en el chat.
@@ -56,9 +56,12 @@ export function openStatus(now: Now) {
 }
 
 // Horas disponibles (cada 30 minutos) para un método en un día.
-function slots(method: Method, day: number, earliest: number): number[] {
+type Window = { days: number[]; from: number; to: number };
+
+function slots(method: Method, day: number, earliest: number, carrier?: Window): number[] {
   if (method === 'ruta') return [];
-  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : day === 0 ? [0, -1] : [630, 1080];
+  if (method === 'domicilio' && !carrier?.days.includes(day)) return [];
+  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : [carrier!.from, carrier!.to];
   const out: number[] = [];
   for (let t = from; t <= to; t += 30) if (t >= earliest) out.push(t);
   return out;
@@ -66,14 +69,14 @@ function slots(method: Method, day: number, earliest: number): number[] {
 
 export type DayOption = { date: string; label: string; times: number[]; stops: string[] };
 
-export function availableDays(method: Method, now: Now): DayOption[] {
+export function availableDays(method: Method, now: Now, carrier?: Window): DayOption[] {
   const out: DayOption[] = [];
   const base = Date.parse(`${now.date}T12:00:00Z`);
   for (let i = 0; i < 8 && out.length < 6; i++) {
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
     const earliest = i === 0 ? now.minutes + (method === 'domicilio' ? COURIER_NOTICE_MIN : 30) : 0;
-    const times = slots(method, day, earliest);
+    const times = slots(method, day, earliest, carrier);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => s.start === undefined || (day >= 1 && day <= 5 && s.start >= earliest)).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);

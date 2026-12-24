@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Bike, LocateFixed, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
+import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
+import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
+import { CARRIERS, kmFromClub, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, waLink, type Method, type Now } from '@/lib/club';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
@@ -16,8 +18,8 @@ export default function CartPage() {
   const [stop, setStop] = useState('');
   const [name, setName] = useState('');
   const [place, setPlace] = useState('');
-  const [location, setLocation] = useState('');
-  const [locating, setLocating] = useState('');
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const [carrierId, setCarrierId] = useState<CarrierId>('club');
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -29,22 +31,16 @@ export default function CartPage() {
     return () => clearInterval(t);
   }, []);
 
-  const days = now ? availableDays(method, now) : [];
+  const carrier = CARRIERS.find((c) => c.id === carrierId)!;
+  const days = now ? availableDays(method, now, carrier) : [];
   const day = days.find((d) => d.date === date) ?? days[0];
   const slot = day?.times.includes(time) ? time : day?.times[0];
   const routeStop = ROUTE_STOPS.find((s) => s.id === stop && day?.stops.includes(s.id)) ?? ROUTE_STOPS.find((s) => day?.stops.includes(s.id));
-  const fee = method === 'ruta' ? ROUTE_FEE : 0;
+  const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
+  const quote = method === 'domicilio' ? shippingPrice(carrierId, km) : null;
+  const fee = method === 'ruta' ? ROUTE_FEE : quote ?? 0;
+  const location = spot ? spotUrl(spot) : '';
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
-
-  const locate = () => {
-    if (!navigator.geolocation) return setLocating('Tu navegador no comparte ubicación. Escribe la dirección.');
-    setLocating('Buscando tu ubicación…');
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => { setLocation(`https://maps.google.com/?q=${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`); setLocating(''); },
-      () => setLocating('No pudimos obtenerla. Escribe la dirección o compártela en el chat de WhatsApp.'),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  };
 
   const message = () => {
     const m = METHODS.find((x) => x.id === method)!;
@@ -55,11 +51,12 @@ export default function CartPage() {
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
       method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time ?? 'hora por confirmar'}` : slot !== undefined && `Hora: ${clock(slot)}`,
+      method === 'domicilio' && `Repartidor: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
       '',
-      method === 'domicilio' ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
+      method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
   };
 
@@ -129,8 +126,7 @@ export default function CartPage() {
 
             {method === 'domicilio' && (
               <div className="mt-4 space-y-3">
-                <button type="button" onClick={locate} className={`btn w-full ${location ? 'btn-mint' : 'btn-ghost'}`}><LocateFixed size={18} aria-hidden /> {location ? 'Ubicación agregada' : 'Usar mi ubicación actual'}</button>
-                {locating && <p role="status" className="text-sm text-ink/70">{locating}</p>}
+                <ShippingOptions spot={spot} onSpot={setSpot} value={carrierId} onChange={setCarrierId} />
                 <label className="field">Dirección o referencias
                   <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Calle, colonia, color de la casa" />
                 </label>
@@ -151,7 +147,7 @@ export default function CartPage() {
         <aside className="h-fit rounded-3xl bg-toast p-6 text-white lg:sticky lg:top-24">
           <dl className="space-y-2 text-white/80">
             <div className="flex justify-between"><dt>Productos</dt><dd>${total}</dd></div>
-            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' ? 'Por cotizar' : fee ? `$${fee}` : 'Sin costo'}</dd></div>
+            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' && quote === null ? 'Por cotizar' : fee ? `$${fee}` : 'Sin costo'}</dd></div>
           </dl>
           <div className="mt-3 flex items-baseline justify-between border-t border-white/20 pt-3"><span>Total</span><span className="display text-4xl font-semibold">${total + fee}</span></div>
           {missing || !day ? (

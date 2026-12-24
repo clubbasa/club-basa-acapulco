@@ -1,0 +1,46 @@
+'use client';
+import { useState } from 'react';
+import { LocateFixed } from 'lucide-react';
+import { CARRIERS, kmFromClub, shippingPrice, type CarrierId } from '@/lib/envios';
+
+export type Spot = { lat: number; lng: number };
+
+export const spotUrl = (s: Spot) => `https://maps.google.com/?q=${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
+
+/** Calculadora: ubicación del cliente, distancia al club y opciones de reparto con su horario y costo. */
+export function ShippingOptions({ spot, onSpot, value, onChange }: { spot: Spot | null; onSpot: (s: Spot) => void; value: CarrierId; onChange: (id: CarrierId) => void }) {
+  const [status, setStatus] = useState('');
+  const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
+
+  const locate = () => {
+    if (!navigator.geolocation) return setStatus('Tu navegador no comparte ubicación. Te cotizamos por WhatsApp.');
+    setStatus('Buscando tu ubicación…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { onSpot({ lat: coords.latitude, lng: coords.longitude }); setStatus(''); },
+      () => setStatus('No pudimos obtenerla. Escribe tu dirección o compártela en el chat de WhatsApp.'),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={locate} className={`btn w-full ${spot ? 'btn-mint' : 'btn-ghost'}`}><LocateFixed size={18} aria-hidden /> {spot ? 'Ubicación agregada' : 'Calcular con mi ubicación'}</button>
+      <p role="status" className="text-sm text-ink/70">{status || (km !== null ? `Estás a ${km.toFixed(1)} km del club, en línea recta.` : 'Elige quién te lo lleva.')}</p>
+      <fieldset className="space-y-2">
+        <legend className="sr-only">Repartidor</legend>
+        {CARRIERS.map((c) => {
+          const price = shippingPrice(c.id, km);
+          return (
+            <label key={c.id} className="block cursor-pointer">
+              <input type="radio" name="repartidor" className="peer sr-only" checked={value === c.id} onChange={() => onChange(c.id)} />
+              <span className="flex items-start justify-between gap-3 rounded-2xl border-2 border-toast/10 p-4 peer-checked:border-toast peer-checked:bg-oat/60 peer-focus-visible:ring-2 peer-focus-visible:ring-mint">
+                <span><b className="block">{c.name}</b><span className="block text-sm text-ink/70">{c.hours}</span><span className="block text-sm text-ink/60">{c.note}</span></span>
+                <b className="shrink-0 text-toast">{price === null ? 'Por cotizar' : `$${price}`}</b>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+    </div>
+  );
+}
