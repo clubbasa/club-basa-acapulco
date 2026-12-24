@@ -23,7 +23,7 @@ export const METHODS: { id: Method; title: string; short: string; detail: string
 // `start` es desde cuándo ya no se puede pedir para hoy; `weekdays` limita el punto a lunes a viernes.
 export const ROUTE_STOPS: { id: string; name: string; time: string; start: number; weekdays?: boolean }[] = [
   { id: 'lay', name: 'La Y', time: '8:30 a 8:45 a.m.', start: 510 },
-  { id: 'cima', name: 'Plaza La Cima', time: 'después de La Y, hasta las 9:30 a.m.', start: 525 },
+  { id: 'cima', name: 'Plaza La Cima', time: '9:10 a 9:30 a.m.', start: 550 },
   { id: 'diana', name: 'Vips de La Diana', time: '10:00 a 10:10 a.m.', start: 600, weekdays: true },
   { id: 'plaza', name: 'Gran Plaza (por Starbucks)', time: '10:25 a 10:35 a.m.', start: 625, weekdays: true },
   { id: 'anclas', name: 'Las Anclas (Farmacia del Ahorro)', time: '10:50 a 11:00 a.m.', start: 650, weekdays: true },
