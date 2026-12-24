@@ -45,17 +45,18 @@ export default function CartPage() {
   const message = () => {
     const m = METHODS.find((x) => x.id === method)!;
     return [
-      `Hola Club BASA, soy ${name.trim()} y quiero pedir:`,
+      `Hola Club BASA, soy ${name.trim()} y quiero ${method === 'domicilio' ? 'solicitar (por confirmar)' : 'pedir'}:`,
       ...items.map((i) => `• ${i.qty} x ${i.name} - $${i.qty * i.price}`),
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
-      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora: ${clock(slot)}`,
-      method === 'domicilio' && `Repartidor: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
+      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `${method === 'domicilio' ? 'Hora preferida' : 'Hora'}: ${clock(slot)}`,
+      method === 'domicilio' && `Repartidor preferido: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && quote !== null && `Envío estimado: $${quote} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
+      method === 'domicilio' && 'Entiendo que repartidor, hora y costo se confirman según disponibilidad.',
       '',
       method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
@@ -154,9 +155,9 @@ export default function CartPage() {
           {missing || !day ? (
             <button disabled className="btn mt-5 w-full bg-white/15 text-white">{missing || 'Cargando horarios'}</button>
           ) : (
-            <a href={waLink(message())} className="btn btn-wa mt-5 w-full">Enviar pedido por WhatsApp</a>
+            <a href={waLink(message())} className="btn btn-wa mt-5 w-full">{method === 'domicilio' ? 'Solicitar envío por WhatsApp' : 'Enviar pedido por WhatsApp'}</a>
           )}
-          <p className="mt-3 text-center text-sm text-white/70">Te confirmamos disponibilidad y pago en el chat.</p>
+          <p className="mt-3 text-center text-sm text-white/70">{method === 'domicilio' ? 'Es una solicitud: el envío queda en firme cuando te confirmemos repartidor, hora y costo.' : 'Te confirmamos disponibilidad y pago en el chat.'}</p>
           <div className="mt-4 flex justify-between text-sm text-white/80"><Link href="/menu" className="py-2 underline">Seguir comprando</Link><button onClick={clear} className="py-2 underline">Vaciar</button></div>
         </aside>
       </div>
