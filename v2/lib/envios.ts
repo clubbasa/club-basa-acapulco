@@ -6,14 +6,22 @@ export type CarrierId = 'club' | 'chihua' | 'ideo';
 /** Cada tramo: hasta cuántos km del club y cuánto cuesta, de menor a mayor. Vacío = se cotiza por WhatsApp. */
 export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number }[]> = {
   club: [],
-  chihua: [],
+  // Estimado con cotizaciones de Chihua desde La Garita (mar a dic 2026), distancia en línea recta.
+  chihua: [
+    { hastaKm: 4.7, precio: 80 },
+    { hastaKm: 6, precio: 100 },
+    { hastaKm: 8, precio: 140 },
+    { hastaKm: 10, precio: 160 },
+    { hastaKm: 13, precio: 180 },
+    { hastaKm: 17, precio: 200 },
+  ],
   ideo: [],
 };
 
 // Horas en minutos desde medianoche; días con 0 = domingo.
-export const CARRIERS: { id: CarrierId; name: string; hours: string; note: string; days: number[]; from: number; to: number }[] = [
+export const CARRIERS: { id: CarrierId; name: string; hours: string; note: string; days: number[]; from: number; to: number; satTo?: number }[] = [
   { id: 'club', name: 'Reparto del club', hours: 'Lunes a sábado, 10:30 a.m. a 6:00 p.m.', note: 'Zonas cercanas al club, sujeto a disponibilidad.', days: [1, 2, 3, 4, 5, 6], from: 630, to: 1080 },
-  { id: 'chihua', name: 'Chihua', hours: 'Lunes a viernes, 10:00 a.m. a 6:00 p.m.', note: 'Repartidor externo.', days: [1, 2, 3, 4, 5], from: 600, to: 1080 },
+  { id: 'chihua', name: 'Chihua', hours: 'Lunes a viernes, 10:30 a.m. a 6:00 p.m.; sábado hasta las 4:30 p.m.', note: 'Repartidor externo.', days: [1, 2, 3, 4, 5, 6], from: 630, to: 1080, satTo: 990 },
   { id: 'ideo', name: 'Ideo Mercado', hours: '10:00 a.m. a 8:00 p.m.', note: 'Repartidor externo.', days: [0, 1, 2, 3, 4, 5, 6], from: 600, to: 1200 },
 ];
 

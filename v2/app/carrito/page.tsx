@@ -52,11 +52,12 @@ export default function CartPage() {
       day && `Día: ${day.label} (${day.date})`,
       method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora: ${clock(slot)}`,
       method === 'domicilio' && `Repartidor: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
+      method === 'domicilio' && quote !== null && `Envío estimado: $${quote} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
       '',
-      method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
+      method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
   };
 
@@ -147,7 +148,7 @@ export default function CartPage() {
         <aside className="h-fit rounded-3xl bg-toast p-6 text-white lg:sticky lg:top-24">
           <dl className="space-y-2 text-white/80">
             <div className="flex justify-between"><dt>Productos</dt><dd>${total}</dd></div>
-            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' && quote === null ? 'Por cotizar' : fee ? `$${fee}` : 'Sin costo'}</dd></div>
+            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' ? (quote === null ? 'Por cotizar' : `Aprox. $${quote}`) : fee ? `$${fee}` : 'Sin costo'}</dd></div>
           </dl>
           <div className="mt-3 flex items-baseline justify-between border-t border-white/20 pt-3"><span>Total</span><span className="display text-4xl font-semibold">${total + fee}</span></div>
           {missing || !day ? (

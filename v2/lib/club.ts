@@ -56,12 +56,12 @@ export function openStatus(now: Now) {
 }
 
 // Horas disponibles (cada 30 minutos) para un método en un día.
-type Window = { days: number[]; from: number; to: number };
+type Window = { days: number[]; from: number; to: number; satTo?: number };
 
 function slots(method: Method, day: number, earliest: number, carrier?: Window): number[] {
   if (method === 'ruta') return [];
   if (method === 'domicilio' && !carrier?.days.includes(day)) return [];
-  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : [carrier!.from, carrier!.to];
+  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : [carrier!.from, day === 6 ? carrier!.satTo ?? carrier!.to : carrier!.to];
   const out: number[] = [];
   for (let t = from; t <= to; t += 30) if (t >= earliest) out.push(t);
   return out;
