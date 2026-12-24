@@ -56,6 +56,7 @@ export function ArriveMap() {
         <h2 className="display text-3xl font-semibold sm:text-4xl">Llega rápido al club</h2>
         <p className="mt-4 text-lg leading-8">{ADDRESS}</p>
         <p className="mt-1 text-ink/70">{REFERENCE}</p>
+        <img src="/club/fachada.jpg" alt="Entrada de Club BASA: reja verde junto al Oxxo" width={911} height={512} loading="lazy" className="mt-4 w-full rounded-2xl" />
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={MAPS_URL} target="_blank" rel="noreferrer" className="btn btn-toast"><Navigation size={18} aria-hidden /> Ir con Google Maps</a>
           <a href={WAZE_URL} target="_blank" rel="noreferrer" className="btn btn-ghost">Ir con Waze</a>
