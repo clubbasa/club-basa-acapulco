@@ -42,7 +42,7 @@ export function ShippingOptions({ spot, onSpot, value, onChange }: { spot: Spot 
           );
         })}
       </fieldset>
-      <p className="text-sm text-ink/70">Los repartidores son independientes: todo envío está sujeto a disponibilidad. Repartidor, hora y costo se confirman por WhatsApp antes de quedar en firme. El costo puede subir si el acceso es difícil o la ruta da muchas vueltas.</p>
+      <p className="text-sm text-ink/70">Pide tu envío con al menos 2 horas de anticipación. Los repartidores son independientes: todo envío está sujeto a disponibilidad. Repartidor, hora y costo se confirman por WhatsApp antes de quedar en firme. El costo puede subir si el acceso es difícil o la ruta da muchas vueltas.</p>
     </div>
   );
 }
