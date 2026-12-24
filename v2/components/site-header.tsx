@@ -1,3 +1,50 @@
 'use client';
-import Link from 'next/link';import {useCart} from './cart-provider';
-export function SiteHeader(){const{items}=useCart();return <header className="sticky top-0 z-40 border-b border-toast/10 bg-cream/95 backdrop-blur"><div className="container flex h-16 items-center justify-between gap-4"><Link href="/" className="display text-2xl font-bold text-toast">Club BASA <span className="text-mint">Acapulco</span></Link><nav className="hidden gap-5 text-sm font-semibold md:flex"><Link href="/menu">Menú</Link><Link href="/arma-tu-menu">Arma tu menú</Link><a href="https://cotiza.club-basa.com">Cotizar</a><Link href="/cuenta">Cuenta</Link></nav><Link href="/carrito" className="rounded-full bg-toast px-4 py-2 text-sm font-bold text-white">Carrito ({items.reduce((n,i)=>n+i.qty,0)})</Link></div></header>}
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { useCart } from './cart-provider';
+
+export function SiteHeader() {
+  const { items, total } = useCart();
+  const path = usePathname();
+  const count = items.reduce((n, i) => n + i.qty, 0);
+  const tabs = [
+    { href: '/', label: 'Inicio', Icon: Home },
+    { href: '/menu', label: 'Menú', Icon: UtensilsCrossed },
+    { href: '/#llegar', label: 'Llegar', Icon: MapPin },
+    { href: '/carrito', label: 'Pedido', Icon: ShoppingBag },
+  ];
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-toast/10 bg-cream/95 backdrop-blur">
+        <div className="container flex h-16 items-center justify-between gap-4">
+          <Link href="/" className="display whitespace-nowrap text-lg font-semibold text-toast sm:text-2xl">Club BASA <span className="text-mintdark">Acapulco</span></Link>
+          <nav aria-label="Principal" className="hidden items-center gap-6 text-sm font-bold md:flex">
+            <Link href="/menu">Menú</Link>
+            <Link href="/#envios">Envíos</Link>
+            <Link href="/#llegar">Cómo llegar</Link>
+            <Link href="/arma-tu-menu">Arma tu menú</Link>
+            <a href="https://cotiza.club-basa.com">Cotizar</a>
+            <Link href="/cuenta">Cuenta</Link>
+            <Link href="/carrito" className="btn btn-toast btn-sm"><ShoppingBag size={16} aria-hidden /> Pedido ({count})</Link>
+          </nav>
+          <Link href="/arma-tu-menu" className="chip md:hidden">Arma tu menú</Link>
+        </div>
+      </header>
+
+      {count > 0 && path !== '/carrito' && (
+        <Link href="/carrito" className="cartbar md:hidden">
+          <span className="rounded-full bg-white/20 px-2.5">{count}</span> Ver mi pedido <span>${total}</span>
+        </Link>
+      )}
+      <nav aria-label="Secciones" className="tabbar md:hidden">
+        {tabs.map(({ href, label, Icon }) => (
+          <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
+            <span className="relative"><Icon size={21} aria-hidden />{href === '/carrito' && count > 0 && <i>{count}</i>}</span>
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}

@@ -1,2 +1,2 @@
 /** @type {import('tailwindcss').Config} */
-module.exports={content:['./app/**/*.{ts,tsx}','./components/**/*.{ts,tsx}','./lib/**/*.{ts,tsx}'],theme:{extend:{colors:{oat:'#F5EBDD',toast:'#6B4634',gold:'#C9953D',mint:'#78A89A',ink:'#2F2A26',cream:'#FFFDF9'},fontFamily:{display:['Georgia','serif'],sans:['Arial','sans-serif']}}},plugins:[]};
+module.exports={content:['./app/**/*.{ts,tsx}','./components/**/*.{ts,tsx}','./lib/**/*.{ts,tsx}'],theme:{extend:{colors:{oat:'#F5EBDD',toast:'#6B4634',gold:'#C9953D',mint:'#78A89A',mintdark:'#2F6F5E',wa:'#1F9D55',ink:'#2F2A26',cream:'#FFFDF9'},fontFamily:{display:['var(--font-display)','Georgia','serif'],sans:['var(--font-sans)','Arial','sans-serif']}}},plugins:[]};

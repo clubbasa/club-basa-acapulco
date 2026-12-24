@@ -1,0 +1,80 @@
+// Datos del club tomados del tablero «Datos Club» y de la ficha de Google Maps (dic 2026).
+export const WA = '527445887237';
+export const PHONE_LABEL = '744 588 7237';
+export const ADDRESS = 'Av. Cuauhtémoc 322, Col. La Garita, 39650 Acapulco, Gro.';
+export const REFERENCE = 'Fachada verde, a un lado del Oxxo, frente a la iglesia.';
+export const COORDS = { lat: 16.8751181, lng: -99.8679229 };
+export const MAPS_URL = `https://www.google.com/maps/dir/?api=1&destination=${COORDS.lat},${COORDS.lng}`;
+export const WAZE_URL = `https://waze.com/ul?ll=${COORDS.lat},${COORDS.lng}&navigate=yes`;
+export const REVIEW_URL = 'https://g.page/r/Cc_rntaDCl5tEAE/review';
+export const ROUTE_FEE = 30;
+export const COURIER_NOTICE_MIN = 120;
+
+export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+
+export type Method = 'recoger' | 'ruta' | 'domicilio';
+
+export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
+  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m., sobre pedido.', price: 'Sin costo' },
+  { id: 'ruta', title: 'Ruta de entrega', short: 'En la ruta', detail: 'Lunes a viernes en Vips La Diana, Gran Plaza y Las Anclas, sobre pedido.', price: `$${ROUTE_FEE}` },
+  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco con repartidor externo. Lunes a sábado de 10:30 a.m. a 6:00 p.m., pide 2 horas antes.', price: 'Se cotiza por distancia' },
+];
+
+export const ROUTE_STOPS = [
+  { id: 'diana', name: 'Vips de La Diana', time: '10:00 a 10:10 a.m.', start: 600 },
+  { id: 'plaza', name: 'Gran Plaza (por Starbucks)', time: '10:25 a 10:35 a.m.', start: 625 },
+  { id: 'anclas', name: 'Las Anclas (Farmacia del Ahorro)', time: '10:50 a 11:00 a.m.', start: 650 },
+];
+
+// Minutos desde medianoche. Índice 0 = domingo.
+type Range = [number, number];
+const WEEK: Range[] = [[420, 780], [1140, 1260]];
+export const OPEN_HOURS: Range[][] = [[[480, 720]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
+
+export type Now = { date: string; day: number; minutes: number };
+
+export function acapulcoNow(d = new Date()): Now {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]));
+  const date = `${parts.year}-${parts.month}-${parts.day}`;
+  return { date, day: new Date(`${date}T12:00:00Z`).getUTCDay(), minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+export function clock(minutes: number) {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+
+export function openStatus(now: Now) {
+  const current = OPEN_HOURS[now.day].find(([a, b]) => now.minutes >= a && now.minutes < b);
+  if (current) return { open: true, text: `Abierto ahora, cierra a las ${clock(current[1])}` };
+  const later = OPEN_HOURS[now.day].find(([a]) => a > now.minutes);
+  if (later) return { open: false, text: `Cerrado, abre hoy a las ${clock(later[0])}` };
+  return { open: false, text: `Cerrado, abre mañana a las ${clock(OPEN_HOURS[(now.day + 1) % 7][0][0])}` };
+}
+
+// Horas disponibles (cada 30 minutos) para un método en un día.
+function slots(method: Method, day: number, earliest: number): number[] {
+  if (method === 'ruta') return [];
+  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : day === 0 ? [0, -1] : [630, 1080];
+  const out: number[] = [];
+  for (let t = from; t <= to; t += 30) if (t >= earliest) out.push(t);
+  return out;
+}
+
+export type DayOption = { date: string; label: string; times: number[]; stops: string[] };
+
+export function availableDays(method: Method, now: Now): DayOption[] {
+  const out: DayOption[] = [];
+  const base = Date.parse(`${now.date}T12:00:00Z`);
+  for (let i = 0; i < 8 && out.length < 6; i++) {
+    const d = new Date(base + i * 86400000);
+    const day = d.getUTCDay();
+    const earliest = i === 0 ? now.minutes + (method === 'domicilio' ? COURIER_NOTICE_MIN : 30) : 0;
+    const times = slots(method, day, earliest);
+    const stops = method === 'ruta' && day >= 1 && day <= 5 ? ROUTE_STOPS.filter((s) => s.start >= earliest).map((s) => s.id) : [];
+    if (!times.length && !stops.length) continue;
+    const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+    out.push({ date: d.toISOString().slice(0, 10), label: i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : name, times, stops });
+  }
+  return out;
+}
