@@ -5,7 +5,11 @@ export type CarrierId = 'club' | 'chihua' | 'ideo';
 
 /** Cada tramo: hasta cuántos km del club y cuánto cuesta, de menor a mayor. Vacío = se cotiza por WhatsApp. */
 export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number }[]> = {
-  club: [],
+  // Reparto propio (definido por Luigi): solo hasta 4.7 km; más lejos, solo ruta directa y preguntando.
+  club: [
+    { hastaKm: 2, precio: 30 },
+    { hastaKm: 4.7, precio: 50 },
+  ],
   // Estimado con cotizaciones de Chihua desde La Garita (mar a dic 2026), distancia en línea recta.
   chihua: [
     { hastaKm: 2, precio: 60 },
