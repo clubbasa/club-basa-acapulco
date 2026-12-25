@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { LocateFixed } from 'lucide-react';
 import { CARRIERS, kmFromClub, shippingPrice, type CarrierId } from '@/lib/envios';
 
-export type Spot = { lat: number; lng: number };
+import type { Spot } from '@/lib/spot';
+
+export type { Spot };
 
 export const spotUrl = (s: Spot) => `https://maps.google.com/?q=${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
 
 /** Calculadora: ubicación del cliente, distancia al club y opciones de reparto con su horario y costo. */
-export function ShippingOptions({ spot, onSpot, value, onChange }: { spot: Spot | null; onSpot: (s: Spot) => void; value: CarrierId; onChange: (id: CarrierId) => void }) {
+export function ShippingOptions({ spot, onSpot, value, onChange, fromLink = false }: { spot: Spot | null; onSpot: (s: Spot) => void; value: CarrierId; onChange: (id: CarrierId) => void; fromLink?: boolean }) {
   const [status, setStatus] = useState('');
   const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
 
@@ -24,8 +26,8 @@ export function ShippingOptions({ spot, onSpot, value, onChange }: { spot: Spot 
 
   return (
     <div className="space-y-3">
-      <button type="button" onClick={locate} className={`btn w-full ${spot ? 'btn-mint' : 'btn-ghost'}`}><LocateFixed size={18} aria-hidden /> {spot ? 'Ubicación agregada' : 'Calcular con mi ubicación'}</button>
-      <p role="status" className="text-sm text-ink/70">{status || (km !== null ? `Estás a ${km.toFixed(1)} km del club, en línea recta.` : 'Elige quién te lo lleva.')}</p>
+      <button type="button" onClick={locate} className={`btn w-full ${spot && !fromLink ? 'btn-mint' : 'btn-ghost'}`}><LocateFixed size={18} aria-hidden /> {spot && !fromLink ? 'Ubicación agregada' : 'Calcular con mi ubicación'}</button>
+      <p role="status" className="text-sm text-ink/70">{status || (km !== null ? `${fromLink ? 'El punto del link está' : 'Estás'} a ${km.toFixed(1)} km del club, en línea recta.` : 'Elige quién te lo lleva.')}</p>
       <fieldset className="space-y-2">
         <legend className="sr-only">Repartidor</legend>
         {CARRIERS.map((c) => {
