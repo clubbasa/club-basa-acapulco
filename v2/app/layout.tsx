@@ -5,6 +5,7 @@ import { CartProvider } from '@/components/cart-provider';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Contador } from '@/components/contador';
+import { Intro } from '@/components/intro';
 
 const sans = DM_Sans({ subsets: ['latin'], variable: '--font-sans' });
 const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
@@ -18,7 +19,7 @@ export const viewport: Viewport = { themeColor: '#FDEBCB', viewportFit: 'cover' 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${sans.variable} ${display.variable}`}>
-      <body><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /></body>
+      <body><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /><Intro /></body>
     </html>
   );
 }
