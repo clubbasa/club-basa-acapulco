@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
-import { CARRIERS, kmFromClub, shippingPrice, type CarrierId } from '@/lib/envios';
+import { CARRIERS, kmFromClub, shippingCeiling, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, waLink, type Method, type Now } from '@/lib/club';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
@@ -38,6 +38,7 @@ export default function CartPage() {
   const routeStop = ROUTE_STOPS.find((s) => s.id === stop && day?.stops.includes(s.id)) ?? ROUTE_STOPS.find((s) => day?.stops.includes(s.id));
   const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
   const quote = method === 'domicilio' ? shippingPrice(carrierId, km) : null;
+  const ceiling = method === 'domicilio' ? shippingCeiling(carrierId, km) : null;
   const fee = method === 'ruta' ? ROUTE_FEE : quote ?? 0;
   const location = spot ? spotUrl(spot) : '';
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
@@ -52,13 +53,13 @@ export default function CartPage() {
       day && `Día: ${day.label} (${day.date})`,
       method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `${method === 'domicilio' ? 'Hora preferida' : 'Hora'}: ${clock(slot)}`,
       method === 'domicilio' && `Repartidor preferido: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
-      method === 'domicilio' && quote !== null && `Envío estimado: $${quote} (por confirmar)`,
+      method === 'domicilio' && quote !== null && `Envío estimado: $${quote}${ceiling ? ` a $${ceiling}` : ''} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
       method === 'domicilio' && 'Entiendo que repartidor, hora y costo se confirman según disponibilidad.',
       '',
-      method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
+      method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee}${ceiling ? ` a $${total + ceiling}` : ''} MXN${fee ? ` (incluye $${fee}${ceiling ? ` a $${ceiling}` : ''} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
   };
 
@@ -149,9 +150,9 @@ export default function CartPage() {
         <aside className="h-fit rounded-3xl bg-toast p-6 text-white lg:sticky lg:top-24">
           <dl className="space-y-2 text-white/80">
             <div className="flex justify-between"><dt>Productos</dt><dd>${total}</dd></div>
-            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' ? (quote === null ? 'Por cotizar' : `Aprox. $${quote}`) : fee ? `$${fee}` : 'Sin costo'}</dd></div>
+            <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' ? (quote === null ? 'Por cotizar' : ceiling ? `$${quote} a $${ceiling}` : `Aprox. $${quote}`) : fee ? `$${fee}` : 'Sin costo'}</dd></div>
           </dl>
-          <div className="mt-3 flex items-baseline justify-between border-t border-white/20 pt-3"><span>Total</span><span className="display text-4xl font-semibold">${total + fee}</span></div>
+          <div className="mt-3 flex items-baseline justify-between border-t border-white/20 pt-3"><span>Total</span><span className="display text-4xl font-semibold">${total + fee}{ceiling ? ` a $${total + ceiling}` : ''}</span></div>
           {missing || !day ? (
             <button disabled className="btn mt-5 w-full bg-white/15 text-white">{missing || 'Cargando horarios'}</button>
           ) : (
