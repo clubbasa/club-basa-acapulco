@@ -46,12 +46,12 @@ export default function CartPage() {
   const message = () => {
     const m = METHODS.find((x) => x.id === method)!;
     return [
-      `Hola Club BASA, soy ${name.trim()} y quiero ${method === 'domicilio' ? 'solicitar (por confirmar)' : 'pedir'}:`,
+      `Hola Club BASA, soy ${name.trim()} y quiero ${method === 'ruta' ? 'pedir' : 'solicitar (por confirmar)'}:`,
       ...items.map((i) => `• ${i.qty} x ${i.name} - $${i.qty * i.price}`),
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
-      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `${method === 'domicilio' ? 'Hora preferida' : 'Hora'}: ${clock(slot)}`,
+      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora preferida: ${clock(slot)}`,
       method === 'domicilio' && `Repartidor preferido: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && quote !== null && `Envío estimado: $${quote}${ceiling ? ` a $${ceiling}` : ''} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
@@ -59,6 +59,7 @@ export default function CartPage() {
       notes.trim() && `Notas: ${notes.trim()}`,
       method === 'domicilio' && 'Entiendo que repartidor, hora y costo se confirman según disponibilidad.',
       method === 'ruta' && 'Quedo en espera de su confirmación para el punto.',
+      method === 'recoger' && 'Quedo en espera de su confirmación de la hora.',
       '',
       method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee}${ceiling ? ` a $${total + ceiling}` : ''} MXN${fee ? ` (incluye $${fee}${ceiling ? ` a $${ceiling}` : ''} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
@@ -125,9 +126,12 @@ export default function CartPage() {
                   <p className="text-sm text-ink/70">Agenda un día antes, o mínimo 2 horas antes del punto, para programar la ruta. Te confirmamos por WhatsApp.</p>
                 </div>
               ) : (
-                <label className="field">Hora
-                  <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}</option>)}</select>
-                </label>
+                <div className="space-y-2">
+                  <label className="field">Hora
+                    <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}</option>)}</select>
+                  </label>
+                  {method === 'recoger' && <p className="text-sm text-ink/70">Hacemos tus panquecitos al momento y sin conservadores: pídelos al menos 1 hora antes y te confirmamos la hora por WhatsApp.</p>}
+                </div>
               )}
             </div>
 

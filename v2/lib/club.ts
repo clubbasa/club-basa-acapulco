@@ -9,13 +9,15 @@ export const WAZE_URL = `https://waze.com/ul?ll=${COORDS.lat},${COORDS.lng}&navi
 export const REVIEW_URL = 'https://g.page/r/Cc_rntaDCl5tEAE/review';
 export const ROUTE_FEE = 30;
 export const COURIER_NOTICE_MIN = 120;
+// Anticipación mínima para recoger en el club: los panquecitos se hacen al momento.
+export const PICKUP_NOTICE_MIN = 60;
 
 export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
 
 export type Method = 'recoger' | 'ruta' | 'domicilio';
 
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
-  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m., sobre pedido.', price: 'Sin costo' },
+  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m. Pide 1 hora antes; te confirmamos la hora.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
   { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco, con reparto del club, Chihua o Ideo Mercado. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
@@ -75,7 +77,7 @@ export function availableDays(method: Method, now: Now, carrier?: Window): DayOp
   for (let i = 0; i < 8 && out.length < 6; i++) {
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
-    const earliest = i === 0 ? now.minutes + (method === 'recoger' ? 30 : COURIER_NOTICE_MIN) : 0;
+    const earliest = i === 0 ? now.minutes + (method === 'recoger' ? PICKUP_NOTICE_MIN : COURIER_NOTICE_MIN) : 0;
     const times = slots(method, day, earliest, carrier);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
