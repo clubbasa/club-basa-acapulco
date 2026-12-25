@@ -19,7 +19,7 @@ export function SiteHeader() {
       <header className="sticky top-0 z-40 border-b border-toast/10 bg-cream/95 backdrop-blur">
         <div className="container flex h-16 items-center justify-between gap-4">
           <Link href="/" className="display whitespace-nowrap text-lg font-semibold text-toast sm:text-2xl">Club BASA <span className="text-mintdark">Acapulco</span></Link>
-          <nav aria-label="Principal" className="hidden items-center gap-6 text-sm font-bold md:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-5 whitespace-nowrap text-sm font-bold lg:flex">
             <Link href="/menu">Menú</Link>
             <Link href="/#envios">Envíos</Link>
             <Link href="/#llegar">Cómo llegar</Link>
@@ -28,16 +28,16 @@ export function SiteHeader() {
             <Link href="/cuenta">Cuenta</Link>
             <Link href="/carrito" className="btn btn-toast btn-sm"><ShoppingBag size={16} aria-hidden /> Pedido ({count})</Link>
           </nav>
-          <Link href="/arma-tu-menu" className="chip md:hidden">Arma tu menú</Link>
+          <Link href="/arma-tu-menu" className="chip lg:hidden">Arma tu menú</Link>
         </div>
       </header>
 
       {count > 0 && path !== '/carrito' && (
-        <Link href="/carrito" className="cartbar md:hidden">
+        <Link href="/carrito" className="cartbar lg:hidden">
           <span className="rounded-full bg-white/20 px-2.5">{count}</span> Ver mi pedido <span>${total}</span>
         </Link>
       )}
-      <nav aria-label="Secciones" className="tabbar md:hidden">
+      <nav aria-label="Secciones" className="tabbar lg:hidden">
         {tabs.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
             <span className="relative"><Icon size={21} aria-hidden />{href === '/carrito' && count > 0 && <i>{count}</i>}</span>
