@@ -1,16 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Bike, Home, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCart } from './cart-provider';
 
 export function SiteHeader() {
   const { items, total } = useCart();
   const path = usePathname();
+  // Quien llegó desde el cotizador para prospectos ve cómo regresar.
+  const [cotizando, setCotizando] = useState(false);
+  useEffect(() => { setCotizando(sessionStorage.getItem('basa-cotizando') === '1'); }, [path]);
   const count = items.reduce((n, i) => n + i.qty, 0);
   const tabs = [
     { href: '/', label: 'Inicio', Icon: Home },
     { href: '/menu', label: 'Menú', Icon: UtensilsCrossed },
+    { href: '/envio', label: 'Envío', Icon: Bike },
     { href: '/#llegar', label: 'Llegar', Icon: MapPin },
     { href: '/carrito', label: 'Pedido', Icon: ShoppingBag },
   ];
@@ -33,6 +38,10 @@ export function SiteHeader() {
           <Link href="/arma-tu-menu" className="chip lg:hidden">Arma tu menú</Link>
         </div>
       </header>
+
+      {cotizando && path !== '/envio' && (
+        <Link href="/cotiza-envio" className="flex min-h-11 items-center justify-center gap-2 bg-toast px-4 text-sm font-bold text-white"><ArrowLeft size={18} aria-hidden /> Volver a cotizar mi envío</Link>
+      )}
 
       {count > 0 && path !== '/carrito' && (
         <Link href="/carrito" className="cartbar lg:hidden">

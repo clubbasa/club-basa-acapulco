@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LocateFixed, MessageCircle, UtensilsCrossed } from 'lucide-react';
 import { kmFromClub, priceLabel } from '@/lib/envios';
 import { spotUrl, type Spot } from '@/components/shipping-options';
@@ -13,6 +13,7 @@ export function Quote() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [tipo, setTipo] = useState<Tipo>('economico');
   const [status, setStatus] = useState('');
+  useEffect(() => { sessionStorage.setItem('basa-cotizando', '1'); }, []);
   const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
   const near = km !== null && priceLabel('club', km) !== 'Consultar';
 
