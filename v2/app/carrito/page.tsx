@@ -130,7 +130,7 @@ export default function CartPage() {
                   <label className="field">Hora
                     <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}</option>)}</select>
                   </label>
-                  {method === 'recoger' && <p className="text-sm text-ink/70">Hacemos tus panquecitos al momento y sin conservadores: pídelos al menos 1 hora antes y te confirmamos la hora por WhatsApp. Elaboración de 7 a.m. a 2 p.m.; por la tarde, previa confirmación.</p>}
+                  {method === 'recoger' && <p className="text-sm text-ink/70">Hacemos tus panquecitos al momento y sin conservadores: pídelos al menos 1 hora antes y te confirmamos la hora por WhatsApp. Recoge desde las 8 a.m.; elaboramos de 7 a.m. a 2 p.m. y por la tarde, previa confirmación.</p>}
                 </div>
               )}
             </div>

@@ -11,6 +11,8 @@ export const ROUTE_FEE = 30;
 export const COURIER_NOTICE_MIN = 120;
 // Anticipación mínima para recoger en el club: los panquecitos se hacen al momento.
 export const PICKUP_NOTICE_MIN = 60;
+// Primera hora para recoger (8:00 a.m.), aunque el club abra antes.
+export const PICKUP_FIRST_MIN = 480;
 
 export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
 
@@ -78,7 +80,7 @@ export function availableDays(method: Method, now: Now, carrier?: Window): DayOp
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
     const earliest = i === 0 ? now.minutes + (method === 'recoger' ? PICKUP_NOTICE_MIN : COURIER_NOTICE_MIN) : 0;
-    const times = slots(method, day, earliest, carrier);
+    const times = slots(method, day, method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : earliest, carrier);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
