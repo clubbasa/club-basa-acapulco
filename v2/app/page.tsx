@@ -3,6 +3,7 @@ import { Bike, MapPin, Star, Store } from 'lucide-react';
 import { HeroVideo } from '@/components/hero-video';
 import { CatalogGrid } from '@/components/catalog-grid';
 import { OpenBadge } from '@/components/open-badge';
+import { InstallButtons } from '@/components/install-buttons';
 import { ArriveMap } from '@/components/arrive-map';
 import { METHODS, REVIEW_URL, ROUTE_STOPS, waLink } from '@/lib/club';
 
@@ -69,6 +70,8 @@ export default function Home() {
       </section>
 
       <section id="llegar" className="container scroll-mt-20 py-14"><ArriveMap /></section>
+
+      <div className="container pb-8"><InstallButtons current="sitio" /></div>
 
       <section className="container pb-8">
         <div className="grid gap-4 md:grid-cols-2">

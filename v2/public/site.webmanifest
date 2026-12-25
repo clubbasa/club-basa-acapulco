@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Club BASA Acapulco",
+  "short_name": "Club BASA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#FDEBCB",
+  "background_color": "#FFFAF0",
+  "icons": [
+    { "src": "/icons/club-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/club-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/club-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

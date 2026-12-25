@@ -3,7 +3,7 @@
   "name": "Cotizar envío",
   "short_name": "Cotizar envío",
   "start_url": "/envio",
-  "scope": "/",
+  "scope": "/envio",
   "display": "standalone",
   "theme_color": "#FDEBCB",
   "background_color": "#FFFAF0",
