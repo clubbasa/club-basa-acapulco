@@ -17,7 +17,7 @@ export function Quote() {
   const near = km !== null && priceLabel('club', km) !== 'Consultar';
 
   const options = [
-    ...(near ? [{ id: 'economico' as const, name: 'Envío económico', hours: 'Lun, mié y vie: 8:00 a.m. a 6:00 p.m.\nMar, jue y sáb: 8:00 a.m. a 1:00 p.m.', note: 'Para zonas cercanas.', price: priceLabel('club', km) }] : []),
+    ...(near ? [{ id: 'economico' as const, name: 'Envío económico', hours: 'Lun, mié y vie: 8:00 a.m. a 6:00 p.m.\nMar, jue y sáb: 8:00 a.m. a 1:00 p.m.', note: 'Para zonas cercanas, según disponibilidad.', price: priceLabel('club', km) }] : []),
     { id: 'horarios' as const, name: 'Envío con más horarios', hours: 'Hasta las 8:00 p.m., según disponibilidad.', note: 'Puede haber cargo extra de $20 si se entrega en la calle o si hay que esperar más de 10 minutos.', price: priceLabel('chihua', km) },
   ];
   const chosen = options.find((o) => o.id === tipo) ?? options[0];
