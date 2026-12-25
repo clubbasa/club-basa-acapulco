@@ -14,8 +14,8 @@ export function SiteHeader() {
     { href: '/#llegar', label: 'Llegar', Icon: MapPin },
     { href: '/carrito', label: 'Pedido', Icon: ShoppingBag },
   ];
-  // /cotiza se manda a prospectos: sin menú ni barra de abajo.
-  if (path === '/cotiza') return null;
+  // /cotiza-envio se manda a prospectos: sin menú ni barra de abajo.
+  if (path === '/cotiza-envio') return null;
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-toast/10 bg-cream/95 backdrop-blur">
