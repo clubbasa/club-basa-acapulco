@@ -17,7 +17,7 @@ export function Quote() {
   const near = km !== null && priceLabel('club', km) !== 'Consultar';
 
   const options = [
-    ...(near ? [{ id: 'economico' as const, name: 'Envío económico', hours: 'Lun, mié y vie, 8:00 a.m. a 6:00 p.m. Mar, jue y sáb, 8:00 a.m. a 1:00 p.m.', note: 'Para zonas cercanas.', price: priceLabel('club', km) }] : []),
+    ...(near ? [{ id: 'economico' as const, name: 'Envío económico', hours: 'Lun, mié y vie: 8:00 a.m. a 6:00 p.m.\nMar, jue y sáb: 8:00 a.m. a 1:00 p.m.', note: 'Para zonas cercanas.', price: priceLabel('club', km) }] : []),
     { id: 'horarios' as const, name: 'Envío con más horarios', hours: 'Hasta las 8:00 p.m., según disponibilidad.', note: 'Puede haber cargo extra de $20 si se entrega en la calle o si hay que esperar más de 10 minutos.', price: priceLabel('chihua', km) },
   ];
   const chosen = options.find((o) => o.id === tipo) ?? options[0];
@@ -51,7 +51,7 @@ export function Quote() {
               <input type="radio" name="tipo" className="peer sr-only" checked={chosen.id === o.id} onChange={() => setTipo(o.id)} />
               <span className="block rounded-2xl border-2 border-toast/10 bg-white p-4 peer-checked:border-toast peer-checked:bg-oat/60 peer-focus-visible:ring-2 peer-focus-visible:ring-mint">
                 <span className="flex items-baseline justify-between gap-3"><b className="text-lg">{o.name}</b><b className="shrink-0 text-lg text-toast">{o.price}</b></span>
-                <span className="mt-1 block text-sm text-ink/70">{o.hours}</span>
+                <span className="mt-1 block whitespace-pre-line text-sm text-ink/70">{o.hours}</span>
                 <span className="block text-sm text-ink/60">{o.note}</span>
               </span>
             </label>
