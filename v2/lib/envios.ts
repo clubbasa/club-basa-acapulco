@@ -50,3 +50,13 @@ export function shippingCeiling(id: CarrierId, km: number | null) {
   if (km === null) return null;
   return TARIFAS[id].find((t) => km <= t.hastaKm)?.hasta ?? null;
 }
+
+/** El costo tal como lo ve el cliente en la calculadora; también va en su mensaje de WhatsApp. */
+export function priceLabel(id: CarrierId, km: number | null): string {
+  const price = shippingPrice(id, km);
+  const ceiling = shippingCeiling(id, km);
+  if (id === 'club' && km !== null && price === null) return 'Consultar';
+  if (price === null) return 'Por cotizar';
+  if (id === 'ideo') return `Hasta aprox. $${price}`;
+  return ceiling ? `$${price} a $${ceiling}` : `Aprox. $${price}`;
+}

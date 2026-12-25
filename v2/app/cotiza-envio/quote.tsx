@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
-import { CARRIERS, kmFromClub, type CarrierId } from '@/lib/envios';
+import { CARRIERS, kmFromClub, priceLabel, type CarrierId } from '@/lib/envios';
 import { waLink } from '@/lib/club';
 
 /** Cotizador para mandar a prospectos: sin menú del sitio, solo cotizar y escribir por WhatsApp. */
@@ -11,7 +11,7 @@ export function Quote() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [carrier, setCarrier] = useState<CarrierId>('club');
   const message = spot
-    ? `Hola, quiero panquecitos con envío.\nRepartidor: ${CARRIERS.find((c) => c.id === carrier)?.name}\nDistancia: ${kmFromClub(spot.lat, spot.lng).toFixed(1)} km\nMi ubicación: ${spotUrl(spot)}`
+    ? `Hola, quiero panquecitos con envío.\nRepartidor: ${CARRIERS.find((c) => c.id === carrier)?.name}\nDistancia: ${kmFromClub(spot.lat, spot.lng).toFixed(1)} km\nCosto de envío que vi: ${priceLabel(carrier, kmFromClub(spot.lat, spot.lng))} (por confirmar)\nMi ubicación: ${spotUrl(spot)}`
     : 'Hola, quiero cotizar un envío de panquecitos.';
   return (
     <main className="container max-w-xl py-8 sm:py-12">

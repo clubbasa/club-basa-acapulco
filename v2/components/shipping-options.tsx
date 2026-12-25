@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { LocateFixed } from 'lucide-react';
-import { CARRIERS, kmFromClub, shippingCeiling, shippingPrice, type CarrierId } from '@/lib/envios';
+import { CARRIERS, kmFromClub, priceLabel, shippingCeiling, shippingPrice, type CarrierId } from '@/lib/envios';
 
 import type { Spot } from '@/lib/spot';
 
@@ -39,7 +39,7 @@ export function ShippingOptions({ spot, onSpot, value, onChange, fromLink = fals
               <input type="radio" name="repartidor" className="peer sr-only" checked={value === c.id} onChange={() => onChange(c.id)} />
               <span className="flex items-start justify-between gap-3 rounded-2xl border-2 border-toast/10 p-4 peer-checked:border-toast peer-checked:bg-oat/60 peer-focus-visible:ring-2 peer-focus-visible:ring-mint">
                 <span><b className="block">{c.name}</b><span className="block text-sm text-ink/70">{c.hours}</span><span className="block text-sm text-ink/60">{far ? 'A más de 4.7 km, solo si la ruta es directa: pregunta por WhatsApp. Te conviene Chihua o Ideo Mercado.' : ceiling ? `Según tráfico y acceso. ${c.note}` : c.note}</span></span>
-                <b className="shrink-0 text-toast">{far ? 'Consultar' : price === null ? 'Por cotizar' : c.id === 'ideo' ? `Hasta aprox. $${price}` : ceiling ? `$${price} a $${ceiling}` : `Aprox. $${price}`}</b>
+                <b className="shrink-0 text-toast">{priceLabel(c.id, km)}</b>
               </span>
             </label>
           );
