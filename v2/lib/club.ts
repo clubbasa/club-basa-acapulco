@@ -1,3 +1,4 @@
+import { economicoAt, horariosAt } from '@/lib/envios';
 // Datos del club tomados del tablero «Datos Club» y de la ficha de Google Maps (dic 2026).
 export const WA = '527445887237';
 export const PHONE_LABEL = '744 588 7237';
@@ -21,7 +22,7 @@ export type Method = 'recoger' | 'ruta' | 'domicilio';
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
   { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m. Pide 1 hora antes; te confirmamos la hora.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
-  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco, con reparto del club, Chihua o Ideo Mercado. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
+  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco. Elige día y hora y te mostramos las opciones. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
 
 // `start` es desde cuándo ya no se puede pedir para hoy; `weekdays` limita el punto a lunes a viernes; los demás van de lunes a sábado.
@@ -60,27 +61,24 @@ export function openStatus(now: Now) {
 }
 
 // Horas disponibles (cada 30 minutos) para un método en un día.
-type Window = { days: number[]; from: number; to: number; satTo?: number };
-
-function slots(method: Method, day: number, earliest: number, carrier?: Window): number[] {
+function slots(method: Method, day: number, earliest: number, far: boolean): number[] {
   if (method === 'ruta') return [];
-  if (method === 'domicilio' && !carrier?.days.includes(day)) return [];
-  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : [carrier!.from, day === 6 ? carrier!.satTo ?? carrier!.to : carrier!.to];
+  const [from, to] = method === 'recoger' ? (day === 0 ? [480, 780] : [420, 1260]) : [480, 1200];
   const out: number[] = [];
-  for (let t = from; t <= to; t += 30) if (t >= earliest) out.push(t);
+  for (let t = from; t <= to; t += 30) if (t >= earliest && (method === 'recoger' || horariosAt(t) || (!far && economicoAt(day, t)))) out.push(t);
   return out;
 }
 
 export type DayOption = { date: string; label: string; times: number[]; stops: string[] };
 
-export function availableDays(method: Method, now: Now, carrier?: Window): DayOption[] {
+export function availableDays(method: Method, now: Now, far = false): DayOption[] {
   const out: DayOption[] = [];
   const base = Date.parse(`${now.date}T12:00:00Z`);
   for (let i = 0; i < 8 && out.length < 6; i++) {
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
     const earliest = i === 0 ? now.minutes + (method === 'recoger' ? PICKUP_NOTICE_MIN : COURIER_NOTICE_MIN) : 0;
-    const times = slots(method, day, method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : earliest, carrier);
+    const times = slots(method, day, method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : earliest, far);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);

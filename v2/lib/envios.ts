@@ -25,11 +25,15 @@ export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number; hasta
 };
 
 // Horas en minutos desde medianoche; días con 0 = domingo.
-export const CARRIERS: { id: CarrierId; name: string; hours: string; note: string; days: number[]; from: number; to: number; satTo?: number }[] = [
-  { id: 'club', name: 'Reparto del club', hours: 'Lunes a sábado, 10:30 a.m. a 6:00 p.m.', note: 'Zonas cercanas al club, sujeto a disponibilidad.', days: [1, 2, 3, 4, 5, 6], from: 630, to: 1080 },
-  { id: 'chihua', name: 'Chihua', hours: 'Lunes a viernes, 10:30 a.m. a 6:00 p.m.; sábado hasta las 4:30 p.m.', note: 'Repartidor externo. Puede cobrar $20 extra si la entrega es en la calle o banqueta (no en casa, negocio o local). Espera 10 minutos; después cobra $20 por cada 10 minutos.', days: [1, 2, 3, 4, 5, 6], from: 630, to: 1080, satTo: 990 },
-  { id: 'ideo', name: 'Ideo Mercado', hours: '10:00 a.m. a 8:00 p.m. Horario variable, se confirma por WhatsApp.', note: 'Repartidor externo. Suele costar menos que Chihua.', days: [0, 1, 2, 3, 4, 5, 6], from: 600, to: 1200 },
+export const CARRIERS: { id: CarrierId; name: string; hours: string; note: string }[] = [
+  { id: 'club', name: 'Envío económico', hours: 'Lun, mié y vie: 8:00 a.m. a 6:00 p.m.\nMar, jue y sáb: 8:00 a.m. a 1:00 p.m.', note: 'Para zonas cercanas, según disponibilidad.' },
+  { id: 'chihua', name: 'Envío con más horarios', hours: 'Hasta las 8:00 p.m., según disponibilidad.', note: 'Puede haber cargo extra de $20 si se entrega en la calle o si hay que esperar más de 10 minutos.' },
 ];
+
+/** Horario del envío económico según el día (0 = domingo), en minutos desde medianoche. */
+export const economicoAt = (day: number, t: number) => day !== 0 && t >= 480 && t <= (day % 2 ? 1080 : 780);
+/** Horario del envío con más horarios, todos los días. */
+export const horariosAt = (t: number) => t >= 600 && t <= 1200;
 
 /** Distancia en línea recta desde el club. */
 export function kmFromClub(lat: number, lng: number) {

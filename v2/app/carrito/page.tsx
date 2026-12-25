@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
-import { CARRIERS, kmFromClub, shippingCeiling, shippingPrice, type CarrierId } from '@/lib/envios';
+import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingCeiling, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, waLink, type Method, type Now } from '@/lib/club';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
@@ -31,14 +31,18 @@ export default function CartPage() {
     return () => clearInterval(t);
   }, []);
 
-  const carrier = CARRIERS.find((c) => c.id === carrierId)!;
-  const days = now ? availableDays(method, now, carrier) : [];
+  const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
+  const far = km !== null && priceLabel('club', km) === 'Consultar';
+  const days = now ? availableDays(method, now, far) : [];
   const day = days.find((d) => d.date === date) ?? days[0];
   const slot = day?.times.includes(time) ? time : day?.times[0];
   const routeStop = ROUTE_STOPS.find((s) => s.id === stop && day?.stops.includes(s.id)) ?? ROUTE_STOPS.find((s) => day?.stops.includes(s.id));
-  const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
-  const quote = method === 'domicilio' ? shippingPrice(carrierId, km) : null;
-  const ceiling = method === 'domicilio' ? shippingCeiling(carrierId, km) : null;
+  // El económico solo se ofrece si el día y la hora pedidos caen en su horario.
+  const economico = !far && !!day && slot !== undefined && economicoAt(new Date(`${day.date}T12:00:00Z`).getUTCDay(), slot);
+  const shipId: CarrierId = economico ? carrierId : 'chihua';
+  const carrier = CARRIERS.find((c) => c.id === shipId)!;
+  const quote = method === 'domicilio' ? shippingPrice(shipId, km) : null;
+  const ceiling = method === 'domicilio' ? shippingCeiling(shipId, km) : null;
   const fee = method === 'ruta' ? ROUTE_FEE : quote ?? 0;
   const location = spot ? spotUrl(spot) : '';
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
@@ -52,12 +56,12 @@ export default function CartPage() {
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
       method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora preferida: ${clock(slot)}`,
-      method === 'domicilio' && `Repartidor preferido: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
+      method === 'domicilio' && `Tipo de envío: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && quote !== null && `Envío estimado: $${quote}${ceiling ? ` a $${ceiling}` : ''} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
-      method === 'domicilio' && 'Entiendo que repartidor, hora y costo se confirman según disponibilidad.',
+      method === 'domicilio' && 'Entiendo que hora y costo se confirman según disponibilidad.',
       method === 'ruta' && 'Quedo en espera de su confirmación para el punto.',
       method === 'recoger' && 'Quedo en espera de su confirmación de la hora.',
       '',
@@ -137,7 +141,7 @@ export default function CartPage() {
 
             {method === 'domicilio' && (
               <div className="mt-4 space-y-3">
-                <ShippingOptions spot={spot} onSpot={setSpot} value={carrierId} onChange={setCarrierId} />
+                <ShippingOptions spot={spot} onSpot={setSpot} value={shipId} onChange={setCarrierId} economico={economico} />
                 <label className="field">Dirección o referencias
                   <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Calle, colonia, color de la casa" />
                 </label>
@@ -166,7 +170,7 @@ export default function CartPage() {
           ) : (
             <a href={waLink(message())} className="btn btn-wa mt-5 w-full">{method === 'domicilio' ? 'Solicitar envío por WhatsApp' : 'Enviar pedido por WhatsApp'}</a>
           )}
-          <p className="mt-3 text-center text-sm text-white/70">{method === 'domicilio' ? 'Es una solicitud: el envío queda en firme cuando te confirmemos repartidor, hora y costo.' : 'Te confirmamos disponibilidad y pago en el chat.'}</p>
+          <p className="mt-3 text-center text-sm text-white/70">{method === 'domicilio' ? 'Es una solicitud: el envío queda en firme cuando te confirmemos hora y costo.' : 'Te confirmamos disponibilidad y pago en el chat.'}</p>
           <div className="mt-4 flex justify-between text-sm text-white/80"><Link href="/menu" className="py-2 underline">Seguir comprando</Link><button onClick={clear} className="py-2 underline">Vaciar</button></div>
         </aside>
       </div>
