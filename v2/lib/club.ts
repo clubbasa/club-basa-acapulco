@@ -16,11 +16,11 @@ export type Method = 'recoger' | 'ruta' | 'domicilio';
 
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
   { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m., sobre pedido.', price: 'Sin costo' },
-  { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima por la mañana, con día por confirmar. Todo sobre pedido.', price: `$${ROUTE_FEE}` },
+  { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
   { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco, con reparto del club, Chihua o Ideo Mercado. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
 
-// `start` es desde cuándo ya no se puede pedir para hoy; `weekdays` limita el punto a lunes a viernes.
+// `start` es desde cuándo ya no se puede pedir para hoy; `weekdays` limita el punto a lunes a viernes; los demás van de lunes a sábado.
 export const ROUTE_STOPS: { id: string; name: string; time: string; start: number; weekdays?: boolean }[] = [
   { id: 'lay', name: 'La Y', time: '8:30 a 8:45 a.m.', start: 510 },
   { id: 'cima', name: 'Plaza La Cima', time: '9:10 a 9:30 a.m.', start: 550 },
@@ -75,9 +75,9 @@ export function availableDays(method: Method, now: Now, carrier?: Window): DayOp
   for (let i = 0; i < 8 && out.length < 6; i++) {
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
-    const earliest = i === 0 ? now.minutes + (method === 'domicilio' ? COURIER_NOTICE_MIN : 30) : 0;
+    const earliest = i === 0 ? now.minutes + (method === 'recoger' ? 30 : COURIER_NOTICE_MIN) : 0;
     const times = slots(method, day, earliest, carrier);
-    const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => (!s.weekdays || (day >= 1 && day <= 5)) && s.start >= earliest).map((s) => s.id) : [];
+    const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
     out.push({ date: d.toISOString().slice(0, 10), label: i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : name, times, stops });

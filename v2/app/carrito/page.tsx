@@ -58,6 +58,7 @@ export default function CartPage() {
       method === 'domicilio' && location && `Ubicación: ${location}`,
       notes.trim() && `Notas: ${notes.trim()}`,
       method === 'domicilio' && 'Entiendo que repartidor, hora y costo se confirman según disponibilidad.',
+      method === 'ruta' && 'Quedo en espera de su confirmación para el punto.',
       '',
       method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee}${ceiling ? ` a $${total + ceiling}` : ''} MXN${fee ? ` (incluye $${fee}${ceiling ? ` a $${ceiling}` : ''} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
@@ -117,9 +118,12 @@ export default function CartPage() {
                 <select value={day?.date ?? ''} onChange={(e) => setDate(e.target.value)}>{days.map((d) => <option key={d.date} value={d.date}>{d.label}</option>)}</select>
               </label>
               {method === 'ruta' ? (
-                <label className="field">Elige el punto
+                <div className="space-y-2">
+                  <label className="field">Elige el punto
                   <select value={routeStop?.id ?? ''} onChange={(e) => setStop(e.target.value)}>{ROUTE_STOPS.filter((s) => day?.stops.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.time}</option>)}</select>
                 </label>
+                  <p className="text-sm text-ink/70">Agenda un día antes, o mínimo 2 horas antes del punto, para programar la ruta. Te confirmamos por WhatsApp.</p>
+                </div>
               ) : (
                 <label className="field">Hora
                   <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}</option>)}</select>
