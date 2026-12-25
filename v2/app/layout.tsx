@@ -9,7 +9,7 @@ const sans = DM_Sans({ subsets: ['latin'], variable: '--font-sans' });
 const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
 
 export const metadata: Metadata = { title: 'Club BASA Acapulco | Panquecitos y malteadas en La Garita', description: 'Pide panquecitos con proteína y avena: recoge en el club, en la ruta de entrega o a domicilio en Acapulco.' };
-export const viewport: Viewport = { themeColor: '#F5EBDD', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#FDEBCB', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

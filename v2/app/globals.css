@@ -4,17 +4,17 @@
 :root{color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#FFFDF9;color:#2F2A26;font-family:var(--font-sans),Arial,sans-serif}
+body{margin:0;background:#FFFAF0;color:#2B1B14;font-family:var(--font-sans),Arial,sans-serif}
 .container{width:min(1180px,calc(100% - 32px));margin:auto}
 .display{font-family:var(--font-display),Georgia,serif}
 .shadow-soft{box-shadow:0 20px 60px rgba(47,42,38,.10)}
 button,input,select,textarea{font:inherit}
-:focus-visible{outline:3px solid #2F6F5E;outline-offset:2px}
+:focus-visible{outline:3px solid #A64B00;outline-offset:2px}
 
 @layer components{
   .btn{@apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-center font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60}
   .btn-sm{@apply min-h-11 px-4 text-sm}
-  .btn-toast{@apply bg-toast text-white hover:bg-[#573627]}
+  .btn-toast{@apply bg-toast text-white hover:bg-[#7E2318]}
   .btn-mint{@apply bg-mintdark text-white}
   .btn-ghost{@apply border-2 border-toast/20 text-toast hover:border-toast}
   .btn-wa{@apply bg-[#1F9D55] text-white hover:bg-[#188046]}
@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit}
   .field input,.field select,.field textarea{@apply mt-1.5 block w-full min-w-0 rounded-xl border border-toast/20 bg-white p-3 text-base font-normal}
 }
 
-.sheet{width:min(560px,100%);max-width:100%;max-height:92dvh;padding:0;border:0;border-radius:28px;overflow:hidden;color:#2F2A26}
+.sheet{width:min(560px,100%);max-width:100%;max-height:92dvh;padding:0;border:0;border-radius:28px;overflow:hidden;color:#2B1B14}
 .sheet::backdrop{background:rgba(47,42,38,.55);backdrop-filter:blur(3px)}
 .sheet[open]{animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{transform:translateY(30px);opacity:0}}
@@ -36,16 +36,16 @@ button,input,select,textarea{font:inherit}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .sheet{margin:auto auto 0;border-radius:28px 28px 0 0}
 }
-.tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,253,249,.97);border-top:1px solid rgba(107,70,52,.12);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,250,240,.97);border-top:1px solid rgba(155,45,31,.12);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{display:flex;min-height:64px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:#6F655E}
-.tabbar a[aria-current]{color:#6B4634}
+.tabbar a[aria-current]{color:#9B2D1F}
 .tabbar i{position:absolute;top:-6px;right:-10px;min-width:18px;border-radius:9px;background:#C2510F;color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
-.cartbar{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:39;display:flex;min-height:52px;align-items:center;justify-content:space-between;border-radius:999px;background:#2F6F5E;color:#fff;padding:0 20px;font-weight:700;box-shadow:0 12px 30px rgba(47,42,38,.25);animation:rise .3s ease}
+.cartbar{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:39;display:flex;min-height:52px;align-items:center;justify-content:space-between;border-radius:999px;background:#A64B00;color:#fff;padding:0 20px;font-weight:700;box-shadow:0 12px 30px rgba(47,42,38,.25);animation:rise .3s ease}
 
 /* Croquis animado */
-.maptext{font-size:19px;font-weight:700;fill:#6B4634}
-.maplabel{font-size:16px;font-weight:700;fill:#2F2A26;paint-order:stroke;stroke:#EAF1EA;stroke-width:5px}
-.maptitle{font-size:26px;font-weight:800;fill:#2F2A26;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.maptext{font-size:19px;font-weight:700;fill:#9B2D1F}
+.maplabel{font-size:16px;font-weight:700;fill:#2B1B14;paint-order:stroke;stroke:#FFF0D9;stroke-width:5px}
+.maptitle{font-size:26px;font-weight:800;fill:#2B1B14;paint-order:stroke;stroke:#fff;stroke-width:6px}
 .arrive .route{stroke-dasharray:1;stroke-dashoffset:1}
 .arrive .pin,.arrive .ref,.arrive .pulse,.arrive .maptitle{opacity:0}
 .arrive .pin,.arrive .ref,.arrive .pulse{transform-box:fill-box;transform-origin:50% 100%}

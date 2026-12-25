@@ -19,7 +19,7 @@ export function ArriveMap() {
 
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
-      <div ref={box} className="relative overflow-hidden rounded-3xl bg-[#EAF1EA] shadow-soft">
+      <div ref={box} className="relative overflow-hidden rounded-3xl bg-[#FFF0D9] shadow-soft">
         <svg key={run} viewBox="0 0 600 420" className={`arrive w-full ${run ? 'go' : ''}`} role="img" aria-label="Croquis: Club BASA sobre Avenida Cuauhtémoc, a un lado del Oxxo y frente a la iglesia de La Garita">
           <g stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round">
             <path d="M40 40L250 150M150 0L190 110M330 0L350 90M480 0L430 130M0 330L150 420M380 420L470 300L600 280M90 420L170 300" />
@@ -29,18 +29,18 @@ export function ArriveMap() {
           <text transform="translate(40 310) rotate(-25.8)" className="maptext">Av. Cuauhtémoc</text>
 
           <g className="ref r1">
-            <rect x="360" y="232" width="74" height="54" rx="8" fill="#E9DCC9" /><path d="M356 236L397 205l41 31z" fill="#6B4634" /><path d="M397 188v22M389 196h16" stroke="#6B4634" strokeWidth="4" />
+            <rect x="360" y="232" width="74" height="54" rx="8" fill="#F6DDB4" /><path d="M356 236L397 205l41 31z" fill="#9B2D1F" /><path d="M397 188v22M389 196h16" stroke="#9B2D1F" strokeWidth="4" />
             <text x="397" y="308" textAnchor="middle" className="maplabel">Iglesia de La Garita</text>
           </g>
           <g className="ref r2">
             <rect x="338" y="104" width="78" height="40" rx="8" fill="#C8102E" /><text x="377" y="131" textAnchor="middle" fill="#fff" fontWeight="800" fontSize="20">OXXO</text>
           </g>
           <g className="ref r3">
-            <rect x="178" y="180" width="74" height="50" rx="6" fill="#3F8F5F" /><path d="M192 230v-38M208 230v-38M224 230v-38M240 230v-38" stroke="#EAF1EA" strokeWidth="3" />
+            <rect x="178" y="180" width="74" height="50" rx="6" fill="#3F8F5F" /><path d="M192 230v-38M208 230v-38M224 230v-38M240 230v-38" stroke="#FFF0D9" strokeWidth="3" />
             <text x="215" y="168" textAnchor="middle" className="maplabel">Fachada verde</text>
           </g>
 
-          <path className="route" pathLength="1" d="M20 331L292 199" fill="none" stroke="#2F6F5E" strokeWidth="8" strokeLinecap="round" />
+          <path className="route" pathLength="1" d="M20 331L292 199" fill="none" stroke="#A64B00" strokeWidth="8" strokeLinecap="round" />
 
           <ellipse className="pulse" cx="300" cy="196" rx="30" ry="12" fill="none" stroke="#E5631B" strokeWidth="4" />
           <g className="pin">
