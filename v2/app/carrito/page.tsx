@@ -168,7 +168,7 @@ export default function CartPage() {
           {missing || !day ? (
             <button disabled className="btn mt-5 w-full bg-white/15 text-white">{missing || 'Cargando horarios'}</button>
           ) : (
-            <a href={waLink(message())} className="btn btn-wa mt-5 w-full">{method === 'domicilio' ? 'Solicitar envío por WhatsApp' : 'Enviar pedido por WhatsApp'}</a>
+            <a href={waLink(message())} data-cuenta="pedido" className="btn btn-wa mt-5 w-full">{method === 'domicilio' ? 'Solicitar envío por WhatsApp' : 'Enviar pedido por WhatsApp'}</a>
           )}
           <p className="mt-3 text-center text-sm text-white/70">{method === 'domicilio' ? 'Es una solicitud: el envío queda en firme cuando te confirmemos hora y costo.' : 'Te confirmamos disponibilidad y pago en el chat.'}</p>
           <div className="mt-4 flex justify-between text-sm text-white/80"><Link href="/menu" className="py-2 underline">Seguir comprando</Link><button onClick={clear} className="py-2 underline">Vaciar</button></div>

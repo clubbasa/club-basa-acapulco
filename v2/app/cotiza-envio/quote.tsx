@@ -59,7 +59,7 @@ export function Quote() {
           <p className="text-sm text-ink/70">Costo aproximado. Pide con 2 horas de anticipación; te confirmamos precio y hora por WhatsApp.</p>
         </fieldset>
       )}
-      <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className={`btn mt-6 w-full ${spot ? 'btn-toast' : 'btn-ghost'}`}><MessageCircle size={18} aria-hidden /> {spot ? 'Pedir por WhatsApp' : 'Mandarla por WhatsApp'}</a>
+      <a href={waLink(message)} data-cuenta="envio" target="_blank" rel="noopener noreferrer" className={`btn mt-6 w-full ${spot ? 'btn-toast' : 'btn-ghost'}`}><MessageCircle size={18} aria-hidden /> {spot ? 'Pedir por WhatsApp' : 'Mandarla por WhatsApp'}</a>
       <p className="mt-6 text-center text-xs text-ink/60"><Link href="/privacidad" className="underline">Aviso de privacidad</Link></p>
     </main>
   );

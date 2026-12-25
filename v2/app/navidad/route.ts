@@ -106,6 +106,7 @@ ${arbol()}
 </main>
 <script>if(Date.now()>=${FIN})location.replace('/')</script>
 <script src="/navidad/campanitas.js" defer></script>
+<script>(function(){function c(t){if(!navigator.webdriver&&localStorage.getItem('basa-nocontar')!=='1')navigator.sendBeacon('/api/contar',JSON.stringify({tipo:t,pagina:'navidad'}))}if(!sessionStorage.getItem('basa-visita')){sessionStorage.setItem('basa-visita','1');c('visita')}document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="https://wa.me/"]'))c('mensaje')},true)})()</script>
 </body></html>`;
 
 export function GET(request: Request) {
