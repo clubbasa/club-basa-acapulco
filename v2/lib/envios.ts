@@ -21,7 +21,7 @@ export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number; hasta
     { hastaKm: 13, precio: 180 },
     { hastaKm: 17, precio: 200 },
   ],
-  ideo: [], // usa la tabla de Chihua (ver shippingPrice)
+  ideo: [], // usa la tabla de Chihua (ver shippingPrice) // usa la tabla de Chihua (ver shippingPrice)
 };
 
 // Horas en minutos desde medianoche; días con 0 = domingo.
@@ -48,5 +48,6 @@ export function shippingPrice(id: CarrierId, km: number | null) {
 /** Tope del rango cuando el costo varía (solo Chihua cerca del club), o null. */
 export function shippingCeiling(id: CarrierId, km: number | null) {
   if (km === null) return null;
-  return TARIFAS[id].find((t) => km <= t.hastaKm)?.hasta ?? null;
+  // Ideo Mercado suele cobrar menos que Chihua: su tabla sirve de tope.
+  return TARIFAS[id === 'ideo' ? 'chihua' : id].find((t) => km <= t.hastaKm)?.hasta ?? null;
 }
