@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LocateFixed, MessageCircle } from 'lucide-react';
+import { LocateFixed, MessageCircle, UtensilsCrossed } from 'lucide-react';
 import { kmFromClub, priceLabel } from '@/lib/envios';
 import { spotUrl, type Spot } from '@/components/shipping-options';
 import { waLink } from '@/lib/club';
@@ -60,6 +60,7 @@ export function Quote() {
         </fieldset>
       )}
       <a href={waLink(message)} data-cuenta="envio" target="_blank" rel="noopener noreferrer" className={`btn mt-6 w-full ${spot ? 'btn-toast' : 'btn-ghost'}`}><MessageCircle size={18} aria-hidden /> {spot ? 'Pedir por WhatsApp' : 'Mandarla por WhatsApp'}</a>
+      <Link href="/menu" className="btn btn-ghost mt-3 w-full"><UtensilsCrossed size={18} aria-hidden /> Ver el menú</Link>
       <p className="mt-6 text-center text-xs text-ink/60"><Link href="/privacidad" className="underline">Aviso de privacidad</Link></p>
     </main>
   );
