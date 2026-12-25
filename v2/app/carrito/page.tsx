@@ -56,7 +56,7 @@ export default function CartPage() {
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
       method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora preferida: ${clock(slot)}`,
-      method === 'domicilio' && `Tipo de envío: ${carrier.name}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
+      method === 'domicilio' && `Tipo de envío: ${economico ? carrier.name : 'Envío a domicilio'}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && quote !== null && `Envío estimado: $${quote}${ceiling ? ` a $${ceiling}` : ''} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
       method === 'domicilio' && location && `Ubicación: ${location}`,

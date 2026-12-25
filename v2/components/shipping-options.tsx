@@ -38,7 +38,7 @@ export function ShippingOptions({ spot, onSpot, value, onChange, fromLink = fals
           <label key={c.id} className="block cursor-pointer">
             <input type="radio" name="repartidor" className="peer sr-only" checked={chosen === c.id} onChange={() => onChange(c.id)} />
             <span className="block rounded-2xl border-2 border-toast/10 p-4 peer-checked:border-toast peer-checked:bg-oat/60 peer-focus-visible:ring-2 peer-focus-visible:ring-mint">
-              <span className="flex items-baseline justify-between gap-3"><b>{c.name}</b>{km !== null && <b className="shrink-0 text-toast">{priceLabel(c.id, km)}</b>}</span>
+              <span className="flex items-baseline justify-between gap-3"><b>{options.length === 1 ? 'Envío a domicilio' : c.name}</b>{km !== null && <b className="shrink-0 text-toast">{priceLabel(c.id, km)}</b>}</span>
               <span className="mt-1 block whitespace-pre-line text-sm text-ink/70">{c.hours}</span>
               <span className="block text-sm text-ink/60">{c.note}</span>
             </span>
