@@ -255,6 +255,11 @@ export default function AdminRastreoPage() {
   const [listError, setListError] = useState('');
   const [listBusy, setListBusy] = useState(false);
   const [actionBusy, setActionBusy] = useState('');
+  // Confirmación en la propia tarjeta (no window.confirm: algunos
+  // navegadores internos lo suprimen y el toque se cancela en silencio).
+  const [confirmDeliveredId, setConfirmDeliveredId] = useState('');
+  // Mensaje de éxito/error por tarjeta: el refresco de 15 s no lo borra.
+  const [cardMsg, setCardMsg] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [sessionLinks, setSessionLinks] = useState<Record<string, Links>>({});
   const [phoneDrafts, setPhoneDrafts] = useState<Record<string, { customer: string; courier: string }>>({});
   const [detailDrafts, setDetailDrafts] = useState<
@@ -430,9 +435,18 @@ export default function AdminRastreoPage() {
     }
   };
 
-  const patchDelivery = async (delivery: Delivery, body: Record<string, unknown>) => {
+  const patchDelivery = async (
+    delivery: Delivery,
+    body: Record<string, unknown>,
+    successMsg?: string,
+  ) => {
     setActionBusy(delivery.id);
     setListError('');
+    setCardMsg((prev) => {
+      const next = { ...prev };
+      delete next[delivery.id];
+      return next;
+    });
     try {
       const data = await api('PATCH', { id: delivery.id, ...body });
       if (data.delivery) {
@@ -446,10 +460,16 @@ export default function AdminRastreoPage() {
           [delivery.id]: { customerUrl: data.customerUrl, courierUrl: data.courierUrl },
         }));
       }
+      if (successMsg) {
+        setCardMsg((prev) => ({ ...prev, [delivery.id]: { ok: true, text: successMsg } }));
+      }
       setNowMs(Date.now());
       return data;
     } catch (e) {
-      setListError(e instanceof Error ? e.message : 'No se pudo actualizar la entrega.');
+      const text = e instanceof Error ? e.message : 'No se pudo actualizar la entrega.';
+      // Error visible en la propia tarjeta, no solo arriba de la lista.
+      setCardMsg((prev) => ({ ...prev, [delivery.id]: { ok: false, text: `⚠️ ${text}` } }));
+      setListError(text);
       return null;
     } finally {
       setActionBusy('');
@@ -457,10 +477,26 @@ export default function AdminRastreoPage() {
   };
 
   const changeStatus = (delivery: Delivery, status: DeliveryStatus) => {
-    if (status === 'delivered' && !window.confirm(
-      `¿Marcar como ENTREGADO el pedido «${delivery.orderRef}»? El repartidor ya no podrá compartir ubicación.`,
-    )) return;
-    void patchDelivery(delivery, { action: 'status', status });
+    if (status === 'delivered') {
+      // Primer toque: pide confirmación dentro de la tarjeta.
+      setConfirmDeliveredId(delivery.id);
+      return;
+    }
+    setConfirmDeliveredId('');
+    void patchDelivery(
+      delivery,
+      { action: 'status', status },
+      `✅ Estatus cambiado a «${STATUS_LABEL[status]}».`,
+    );
+  };
+
+  const confirmDelivered = (delivery: Delivery) => {
+    setConfirmDeliveredId('');
+    void patchDelivery(
+      delivery,
+      { action: 'status', status: 'delivered' },
+      '✅ Marcado como ENTREGADO. El repartidor ya no comparte ubicación.',
+    );
   };
 
   const regenerate = (delivery: Delivery) => {
@@ -859,10 +895,52 @@ export default function AdminRastreoPage() {
                   opacity: delivery.status === status ? 0.85 : 1,
                 }}
               >
-                {STATUS_LABEL[status]}
+                {working && status === 'delivered' ? 'Guardando…' : STATUS_LABEL[status]}
               </button>
             ))}
           </div>
+          {confirmDeliveredId === delivery.id && delivery.status !== 'delivered' && (
+            <div
+              style={{
+                marginTop: 10, background: '#3b2f0b', border: '1px solid #f59e0b',
+                borderRadius: 12, padding: 12, display: 'grid', gap: 10,
+              }}
+            >
+              <span style={{ fontSize: 14 }}>
+                ¿Marcar como <b>ENTREGADO</b> el pedido «{delivery.orderRef}»?
+                El repartidor ya no podrá compartir ubicación.
+              </span>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={working}
+                  onClick={() => confirmDelivered(delivery)}
+                  style={{ ...bigBtn, flex: '1 1 140px', background: '#22c55e', color: '#052e12' }}
+                >
+                  {working ? 'Guardando…' : '✅ Sí, entregado'}
+                </button>
+                <button
+                  type="button"
+                  disabled={working}
+                  onClick={() => setConfirmDeliveredId('')}
+                  style={{ ...bigBtn, flex: '1 1 120px', background: '#111', color: '#fff', border: '1px solid #374151' }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+          {cardMsg[delivery.id] && (
+            <p
+              role="status"
+              style={{
+                margin: '10px 0 0', fontSize: 14, fontWeight: 700,
+                color: cardMsg[delivery.id].ok ? '#4ade80' : '#fca5a5',
+              }}
+            >
+              {cardMsg[delivery.id].text}
+            </p>
+          )}
         </div>
       </article>
     );
