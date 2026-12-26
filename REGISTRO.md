@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 17:58 | Claude | Claude | [Aclara que v2 es la única versión oficial](https://github.com/clubbasa/club-basa-acapulco/commit/c40243c30cb5be35bf64ea1f8b7fa99ffbc33e11) |
+| 2026-12-26 17:58 | Claude | Claude | [Aclara que v2 es la única versión oficial](https://github.com/clubbasa/club-basa-acapulco/commit/78f7bca3274e3d8131f0112b6226cabd8b958235) |
 | 2026-12-26 17:57 | Claude | Claude | [Reglas para agentes y registro de cambios](https://github.com/clubbasa/club-basa-acapulco/commit/ff89507e83bdbcc3e82ea6ebcb0d218fd6282892) |
 | 2026-12-26 17:57 | Claude | Claude | [Reglas para agentes y registro de cambios](https://github.com/clubbasa/club-basa-acapulco/commit/05a799f097e25be8ef285119b28910abd5851d11) |
 | 2026-12-26 17:44 | Claude | Claude (deducido) | [Pasa el rastreo GPS de main a v2](https://github.com/clubbasa/club-basa-acapulco/commit/61d28550d8029038e33700c109103e8c9294ed58) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-20 18:32 | Luis Angel Bahena | sin identificar | [Fix "Crear mi cuenta" button pointing to the admin login page](https://github.com/clubbasa/club-basa-acapulco/commit/6ed3777e3ff39a253bf04e07396c26b0604e29ea) |
 | 2026-08-20 18:30 | Luis Angel Bahena | sin identificar | [Restore Firebase Storage image remote patterns](https://github.com/clubbasa/club-basa-acapulco/commit/efda7008cf006fc6bb5c7ff77d6e46bb3e10c1b7) |
 | 2026-08-20 16:15 | Luis Angel Bahena | sin identificar | [Add privacy-safe internal visit counter and clean up dead code](https://github.com/clubbasa/club-basa-acapulco/commit/af2b1c90675ca8da69dd5c810d68aafc6b551184) |
-| 2026-08-20 03:33 | clubbasa | sin identificar | [Fix responsive product quantity controls](https://github.com/clubbasa/club-basa-acapulco/commit/9f034a15eedcec79fed59e15d68e53bbd19cfd4c) |
-| 2026-08-20 03:24 | clubbasa | sin identificar | [Fix product add-to-cart flow without changing existing analytics](https://github.com/clubbasa/club-basa-acapulco/commit/cbd75e11a7a52c6f306641cebd83bc5fbd7d9040) |
