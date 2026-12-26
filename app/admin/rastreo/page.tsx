@@ -62,7 +62,7 @@ export default function AdminRastreoPage() {
       }
       return;
     }
-    setMapsMsg('No encontré coordenadas en ese enlace. Pega el enlace completo de Google Maps o escribe lat, lng abajo.');
+    setMapsMsg('No pude obtener las coordenadas de ese enlace. Abre el enlace en Maps, mantén presionado el pin y copia las coordenadas, o escríbelas abajo (lat, lng).');
   };
 
   const pasteFromClipboard = async () => {
