@@ -1,13 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase-auth';
 import { extractMapsCoords, firstUrl, formatCoords, isShortMapsUrl } from '@/lib/maps-link';
 import {
   STATUS_LABEL,
+  capMxPhoneInput,
   courierWhatsAppMessage,
   customerWhatsAppMessage,
+  extractMxPhone10,
+  isMxPhone10OrEmpty,
   whatsappHref,
   type DeliveryStatus,
 } from '@/lib/delivery-tracking';
@@ -64,6 +67,148 @@ function gpsState(delivery: Delivery, nowMs: number): string {
   if (ageSec < 60) return `🟢 Compartiendo en vivo (hace ${ageSec} s)`;
   const ageMin = Math.round(ageSec / 60);
   return `⏸️ Pausado o sin señal (última hace ${ageMin} min)`;
+}
+
+type PickedContact = { tel?: string[] };
+type ContactsManagerLike = {
+  select: (properties: string[], options?: { multiple?: boolean }) => Promise<PickedContact[]>;
+};
+
+/**
+ * Campo de WhatsApp con «📇 Cargar contacto» (libreta del celular/tablet vía
+ * Contact Picker API, Chrome Android) y «📋 Pegar número» (portapapeles).
+ * En iPhone/PC la libreta no se puede abrir desde la página: se explica en
+ * llano y se enfoca el campo para pegar a mano. Solo el número elegido entra
+ * al campo; se guarda únicamente al crear la entrega o tocar «Guardar
+ * WhatsApps», como ya funcionaba. La libreta completa nunca se sube.
+ */
+function PhoneField(props: {
+  label?: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const input: CSSProperties = {
+    width: '100%', padding: 14, paddingRight: 44, borderRadius: 12, border: '1px solid #374151',
+    background: '#1c2220', color: '#fff', fontSize: 16, boxSizing: 'border-box',
+  };
+  const toolBtn: CSSProperties = {
+    flex: '1 1 140px', borderRadius: 12, padding: '12px 8px', fontWeight: 800,
+    fontSize: 14, cursor: 'pointer', border: '1px solid #2dd4bf',
+    background: '#0f2e2a', color: '#2dd4bf',
+  };
+
+  const loadContact = async () => {
+    setMsg('');
+    const contacts = (navigator as Navigator & { contacts?: ContactsManagerLike }).contacts;
+    if (!contacts || typeof contacts.select !== 'function') {
+      setMsg('En iPhone/PC no se puede abrir la libreta desde la página; copia el número y toca «Pegar número», o mantén presionado el campo y toca Pegar.');
+      inputRef.current?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const picked = await contacts.select(['tel'], { multiple: false });
+      const tels = picked?.[0]?.tel || [];
+      if (!tels.length) {
+        setMsg('No elegiste contacto o ese contacto no trae teléfono. Puedes escribirlo o pegarlo.');
+        return;
+      }
+      const phone = extractMxPhone10(tels[0]);
+      if (!phone) {
+        setMsg('Ese contacto no trae un número mexicano válido de 10 dígitos. Revisa el campo y corrígelo.');
+        inputRef.current?.focus();
+        return;
+      }
+      props.onChange(phone);
+      setMsg(tels.length > 1
+        ? '✅ Contacto cargado con su primer número; si no es el de WhatsApp, corrígelo en el campo.'
+        : '✅ Contacto cargado. Se guarda al crear la entrega o tocar «Guardar WhatsApps».');
+    } catch {
+      setMsg('No se pudo abrir la libreta. Copia el número y toca «Pegar número».');
+      inputRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pasteNumber = async () => {
+    setMsg('');
+    try {
+      if (!navigator.clipboard?.readText) throw new Error('sin portapapeles');
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) {
+        setMsg('El portapapeles está vacío. Copia primero el número y vuelve a tocar «Pegar número».');
+        inputRef.current?.focus();
+        return;
+      }
+      const phone = extractMxPhone10(text);
+      if (!phone) {
+        setMsg('En lo pegado no encontré un número mexicano de 10 dígitos. Mantén presionado el campo y toca Pegar para revisarlo.');
+        inputRef.current?.focus();
+        return;
+      }
+      props.onChange(phone);
+      setMsg('✅ Número pegado. Se guarda al crear la entrega o tocar «Guardar WhatsApps».');
+    } catch {
+      setMsg('El navegador no dejó leer el portapapeles. Mantén presionado el campo y toca Pegar.');
+      inputRef.current?.focus();
+    }
+  };
+
+  return (
+    <div style={{ marginBottom: 12 }}>
+      {props.label && <label>{props.label}</label>}
+      <div style={{ position: 'relative', marginTop: props.label ? 4 : 0 }}>
+        <input
+          ref={inputRef}
+          style={input}
+          value={props.value}
+          onChange={(e) => props.onChange(capMxPhoneInput(e.target.value))}
+          placeholder={props.placeholder}
+          inputMode="numeric"
+          type="tel"
+          autoComplete="tel"
+        />
+        {props.value && (
+          <button
+            type="button"
+            aria-label="Borrar número"
+            onClick={() => props.onChange('')}
+            style={{
+              position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
+              width: 34, height: 34, borderRadius: 999, border: 0, background: '#374151',
+              color: '#fff', fontSize: 18, lineHeight: 1, cursor: 'pointer',
+            }}
+          >
+            ×
+          </button>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+        <button type="button" disabled={busy} onClick={() => void loadContact()} style={toolBtn}>
+          {busy ? 'Abriendo libreta…' : '📇 Cargar contacto'}
+        </button>
+        <button type="button" disabled={busy} onClick={() => void pasteNumber()} style={toolBtn}>
+          📋 Pegar número
+        </button>
+      </div>
+      {props.value.length > 0 && props.value.length < 10 && (
+        <p style={{ color: '#fbbf24', margin: '8px 0 0', fontSize: 13 }}>
+          Faltan dígitos: el WhatsApp debe tener 10 (van {props.value.length}).
+        </p>
+      )}
+      {msg && (
+        <p style={{ color: msg.startsWith('✅') ? '#4ade80' : '#fbbf24', margin: '8px 0 0', fontSize: 13 }}>
+          {msg}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -205,6 +350,10 @@ export default function AdminRastreoPage() {
       setError('Inicia sesión como administrador primero.');
       return;
     }
+    if (!isMxPhone10OrEmpty(customerWhatsApp) || !isMxPhone10OrEmpty(courierWhatsApp)) {
+      setError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
+      return;
+    }
     const [lat, lng] = coords.split(',').map((v) => Number(v.trim()));
     setBusy(true);
     try {
@@ -275,11 +424,18 @@ export default function AdminRastreoPage() {
     void patchDelivery(delivery, { action: 'regenerate' });
   };
 
+  // Lo guardado viene como 52 + 10 dígitos; en el campo se muestran solo los 10.
+  const fieldPhone = (stored: string) => extractMxPhone10(stored) || '';
+
   const savePhones = (delivery: Delivery) => {
     const draft = phoneDrafts[delivery.id] || {
-      customer: delivery.customerWhatsApp,
-      courier: delivery.courierWhatsApp,
+      customer: fieldPhone(delivery.customerWhatsApp),
+      courier: fieldPhone(delivery.courierWhatsApp),
     };
+    if (!isMxPhone10OrEmpty(draft.customer) || !isMxPhone10OrEmpty(draft.courier)) {
+      setListError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
+      return;
+    }
     void patchDelivery(delivery, {
       action: 'phones',
       customerWhatsApp: draft.customer,
@@ -334,13 +490,19 @@ export default function AdminRastreoPage() {
     </div>
   );
 
-  const linkCard = (which: string, title: string, url: string, href: string) => (
+  const linkCard = (which: string, title: string, url: string, href: string, phone: string) => (
     <div style={{ background: '#1c2220', borderRadius: 14, padding: 14 }}>
       <b>{title}</b>
       <div style={{ wordBreak: 'break-all', color: '#2dd4bf', marginTop: 6 }}>{url}</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
         <a
           href={href}
+          onClick={(e) => {
+            if (!isMxPhone10OrEmpty(phone)) {
+              e.preventDefault();
+              setError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número antes de enviar.');
+            }
+          }}
           target="_blank"
           rel="noopener noreferrer"
           style={{ ...bigBtn, background: '#22c55e', color: '#052e12' }}
@@ -367,8 +529,8 @@ export default function AdminRastreoPage() {
   const deliveryCard = (delivery: Delivery) => {
     const known = sessionLinks[delivery.id];
     const draft = phoneDrafts[delivery.id] || {
-      customer: delivery.customerWhatsApp,
-      courier: delivery.courierWhatsApp,
+      customer: fieldPhone(delivery.customerWhatsApp),
+      courier: fieldPhone(delivery.courierWhatsApp),
     };
     const statusKey = delivery.expired ? 'expired' : delivery.status;
     const customerMsg = customerWhatsAppMessage({
@@ -382,6 +544,13 @@ export default function AdminRastreoPage() {
       courierUrl: known?.courierUrl,
     });
     const working = actionBusy === delivery.id;
+    // Antes de abrir WhatsApp: número incompleto en el campo no se envía con error.
+    const guardWhatsApp = (draftPhone: string) => (e: MouseEvent) => {
+      if (!isMxPhone10OrEmpty(draftPhone)) {
+        e.preventDefault();
+        setListError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número y toca «Guardar WhatsApps» antes de enviar.');
+      }
+    };
     return (
       <article
         key={delivery.id}
@@ -421,6 +590,7 @@ export default function AdminRastreoPage() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a
             href={whatsappHref(delivery.customerWhatsApp, customerMsg)}
+            onClick={guardWhatsApp(draft.customer)}
             target="_blank"
             rel="noopener noreferrer"
             style={{ ...bigBtn, background: '#22c55e', color: '#052e12' }}
@@ -429,6 +599,7 @@ export default function AdminRastreoPage() {
           </a>
           <a
             href={whatsappHref(delivery.courierWhatsApp, courierMsg)}
+            onClick={guardWhatsApp(draft.courier)}
             target="_blank"
             rel="noopener noreferrer"
             style={{ ...bigBtn, background: '#0f766e', color: '#fff' }}
@@ -454,25 +625,27 @@ export default function AdminRastreoPage() {
         )}
 
         <div style={{ display: 'grid', gap: 8 }}>
-          <input
-            style={{ ...input, paddingRight: 14 }}
+          <PhoneField
             value={draft.customer}
-            inputMode="tel"
-            type="tel"
             placeholder="WhatsApp cliente (10 dígitos, opcional)"
-            onChange={(e) => setPhoneDrafts((prev) => ({
-              ...prev, [delivery.id]: { ...draft, customer: e.target.value },
-            }))}
+            onChange={(v) => setPhoneDrafts((prev) => {
+              const cur = prev[delivery.id] || {
+                customer: fieldPhone(delivery.customerWhatsApp),
+                courier: fieldPhone(delivery.courierWhatsApp),
+              };
+              return { ...prev, [delivery.id]: { ...cur, customer: v } };
+            })}
           />
-          <input
-            style={{ ...input, paddingRight: 14 }}
+          <PhoneField
             value={draft.courier}
-            inputMode="tel"
-            type="tel"
             placeholder="WhatsApp repartidor (10 dígitos, opcional)"
-            onChange={(e) => setPhoneDrafts((prev) => ({
-              ...prev, [delivery.id]: { ...draft, courier: e.target.value },
-            }))}
+            onChange={(v) => setPhoneDrafts((prev) => {
+              const cur = prev[delivery.id] || {
+                customer: fieldPhone(delivery.customerWhatsApp),
+                courier: fieldPhone(delivery.courierWhatsApp),
+              };
+              return { ...prev, [delivery.id]: { ...cur, courier: v } };
+            })}
           />
           <button
             type="button"
@@ -552,8 +725,18 @@ export default function AdminRastreoPage() {
           </p>
           {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
           {field('Destino visible para el cliente', destinationLabel, setDestinationLabel, 'Hotel Real Bananas')}
-          {field('WhatsApp del cliente (opcional, 10 dígitos)', customerWhatsApp, setCustomerWhatsApp, '744 123 4567', { inputMode: 'tel', type: 'tel' })}
-          {field('WhatsApp del repartidor (opcional, 10 dígitos)', courierWhatsApp, setCourierWhatsApp, '744 123 4567', { inputMode: 'tel', type: 'tel' })}
+          <PhoneField
+            label="WhatsApp del cliente (opcional, 10 dígitos)"
+            value={customerWhatsApp}
+            onChange={setCustomerWhatsApp}
+            placeholder="744 123 4567"
+          />
+          <PhoneField
+            label="WhatsApp del repartidor (opcional, 10 dígitos)"
+            value={courierWhatsApp}
+            onChange={setCourierWhatsApp}
+            placeholder="744 123 4567"
+          />
           <p style={{ color: '#9ca3af', fontSize: 13, marginTop: -4 }}>
             Los WhatsApp solo los ve el administrador para coordinar; no aparecen
             en la página del cliente ni en la del repartidor.
@@ -598,6 +781,7 @@ export default function AdminRastreoPage() {
                   status: 'preparing',
                   customerUrl: links.customerUrl,
                 })),
+                customerWhatsApp,
               )}
               {linkCard(
                 'repartidor',
@@ -608,6 +792,7 @@ export default function AdminRastreoPage() {
                   destinationLabel,
                   courierUrl: links.courierUrl,
                 })),
+                courierWhatsApp,
               )}
               <button
                 type="button"
