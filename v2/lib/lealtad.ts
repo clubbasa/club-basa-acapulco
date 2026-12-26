@@ -1,7 +1,7 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 
-// Un sello por cada six comprado. La meta y el premio son provisionales
-// (Luigi aún no los confirma): se cambian solo aquí.
+// Un sello por cada six comprado. Con 10 sellos, un six gratis que se entrega
+// junto con la compra de otro six. Meta y premio se cambian solo aquí.
 export const META_SELLOS = 10;
 export const PREMIO = 'Un six gratis';
 export const MAX_SIX_POR_REGISTRO = 10;
@@ -20,7 +20,8 @@ export async function registrar(db: Firestore, adminUid: string, r: Registro) {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(r.uid) || !/^[A-Za-z0-9_-]{8,64}$/.test(r.folio)) throw new LealtadError('Datos inválidos.');
   if (r.tipo !== 'compra' && r.tipo !== 'canje') throw new LealtadError('Datos inválidos.');
   const six = r.six ?? 0;
-  if (r.tipo === 'compra' && (!Number.isInteger(six) || six < 1 || six > MAX_SIX_POR_REGISTRO)) throw new LealtadError('Cantidad de six inválida.');
+  // El canje también lleva compra: el premio sale junto con otro six pagado.
+  if ((!Number.isInteger(six) || six < 1 || six > MAX_SIX_POR_REGISTRO)) throw new LealtadError('Cantidad de six inválida.');
 
   const saldo = db.doc(`loyalty/${r.uid}`);
   const movimiento = saldo.collection('movements').doc(r.folio);
@@ -29,11 +30,13 @@ export async function registrar(db: Firestore, adminUid: string, r: Registro) {
     if (!cliente.exists) throw new LealtadError('Ese cliente no existe.', 404);
     const sellos: number = actual.data()?.sellos ?? 0;
     if (previo.exists) return { sellos, repetido: true };
-    const cambio = r.tipo === 'compra' ? six : -META_SELLOS;
-    if (sellos + cambio < 0) throw new LealtadError('Todavía no junta los sellos del premio.', 409);
+    // Los sellos deben estar completos antes de la compra que acompaña al premio.
+    // Esa compra suma sus sellos; el six gratis no suma.
+    if (r.tipo === 'canje' && sellos < META_SELLOS) throw new LealtadError('Todavía no junta los sellos del premio.', 409);
+    const cambio = r.tipo === 'canje' ? six - META_SELLOS : six;
     const cuando = FieldValue.serverTimestamp();
     t.set(saldo, { sellos: sellos + cambio, updatedAt: cuando }, { merge: true });
-    t.create(movimiento, { tipo: r.tipo, cambio, ...(r.tipo === 'canje' ? { premio: PREMIO } : {}), by: adminUid, createdAt: cuando });
+    t.create(movimiento, { tipo: r.tipo, six, cambio, ...(r.tipo === 'canje' ? { premio: PREMIO } : {}), by: adminUid, createdAt: cuando });
     return { sellos: sellos + cambio, repetido: false };
   });
 }

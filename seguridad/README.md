@@ -8,4 +8,4 @@
 
 Los puntos se guardan en `loyalty/{uid}` y `loyalty/{uid}/movements`; solo el servidor los escribe.
 
-Sellos: uno por six. Meta y premio (provisionales) en `v2/lib/lealtad.ts`; los registra un administrador con `POST /api/admin/sellos` (aún sin pantalla).
+Sellos: uno por six. Con 10, un six gratis al comprar otro six. Meta y premio en `v2/lib/lealtad.ts`; los registra un administrador con `POST /api/admin/sellos` (aún sin pantalla).

@@ -21,10 +21,12 @@ test('solo un administrador registra, a clientes que existen y con cantidades vÃ
   for (const six of [0, -1, 1.5, 11]) await assert.rejects(registrar(db, 'jefe', compra('folio-003', six)), { status: 400 });
 });
 
-test('un sello por six, sin duplicar, y canje solo con la meta completa', async () => {
+test('un sello por six, sin duplicar, y canje solo con la meta completa y otro six', async () => {
   assert.equal((await registrar(db, 'jefe', compra('folio-010', 2))).sellos, 2);
   assert.deepEqual(await registrar(db, 'jefe', compra('folio-010', 2)), { sellos: 2, repetido: true });
-  await assert.rejects(registrar(db, 'jefe', { uid: 'ana', tipo: 'canje', folio: 'canje-001' }), { status: 409 });
+  const canje = (folio, six) => ({ uid: 'ana', tipo: 'canje', six, folio });
+  await assert.rejects(registrar(db, 'jefe', canje('canje-001', 1)), { status: 409 });
   await registrar(db, 'jefe', compra('folio-011', META_SELLOS - 2));
-  assert.equal((await registrar(db, 'jefe', { uid: 'ana', tipo: 'canje', folio: 'canje-002' })).sellos, 0);
+  await assert.rejects(registrar(db, 'jefe', canje('canje-002')), { status: 400 });
+  assert.equal((await registrar(db, 'jefe', canje('canje-003', 1))).sellos, 1);
 });
