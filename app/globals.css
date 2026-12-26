@@ -153,3 +153,14 @@
   --shadow:0 18px 50px rgba(0,0,0,.35);
 }
 :root[data-theme="dark"] .error,:root[data-theme="dark"] .cartLineRemove{color:#ff9478}
+
+/* Efecto "panquecito vuela al carrito": clon circular que vuela del botón
+   tocado a la barra del carrito (ver lib/fly-to-cart.ts). Va por encima del
+   modal (z 100) para que se vea aunque el diálogo se esté cerrando. */
+.flyToCartClone{position:fixed;z-index:200;pointer-events:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;background:var(--cream);box-shadow:0 16px 34px rgba(50,30,10,.35);will-change:transform,opacity}
+.flyToCartClone img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes cartBounce{0%{transform:scale(1)}35%{transform:scale(1.045)}65%{transform:scale(.985)}100%{transform:scale(1)}}
+.cart.cartBounce{animation:cartBounce .45s ease}
+.cart.cartMinimized.cartBounce{animation:cartBounceMinimized .45s ease}
+@keyframes cartBounceMinimized{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.07)}65%{transform:translateX(-50%) scale(.97)}100%{transform:translateX(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.cart.cartBounce,.cart.cartMinimized.cartBounce{animation:none}}

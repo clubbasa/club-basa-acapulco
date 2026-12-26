@@ -12,7 +12,7 @@ type Props = {
   groups: OptionGroup[];
   options: ProductOption[];
   initial?: { configuration: ConfigurationGroup[]; qty: number };
-  onAdd: (configuration: ConfigurationGroup[], unitPrice: number, qty: number) => void;
+  onAdd: (configuration: ConfigurationGroup[], unitPrice: number, qty: number, source: HTMLElement) => void;
   onCancel?: () => void;
 };
 
@@ -121,7 +121,7 @@ export default function ProductConfigurator({ product, groups, options, initial,
         <div className="comboNav">
           {groups.length > 0 && <button type="button" className="btn secondary" onClick={() => setStep(groups.length - 1)}>Atrás</button>}
           {onCancel && <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>}
-          <button type="button" className="btn primary productModalAdd" onClick={() => onAdd(buildConfiguration(), unitPrice, pendingQty)}>{initial ? 'Guardar cambios' : `Agregar — $${unitPrice * pendingQty}`}</button>
+          <button type="button" className="btn primary productModalAdd" onClick={(event) => onAdd(buildConfiguration(), unitPrice, pendingQty, event.currentTarget)}>{initial ? 'Guardar cambios' : `Agregar — $${unitPrice * pendingQty}`}</button>
         </div>
       </div>}
     </div>

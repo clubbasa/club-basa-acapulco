@@ -24,6 +24,7 @@ import FeaturedScenes from '@/components/FeaturedScenes';
 import MenuCatalogSection from '@/components/MenuCatalogSection';
 import ClosingScenes from '@/components/ClosingScenes';
 import ProductModal from '@/components/ProductModal';
+import { flyToCart } from '@/lib/fly-to-cart';
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>(getFallbackProducts());
@@ -179,10 +180,23 @@ export default function Home() {
   const configuredQtyFor = (productId: string) => cartLines.filter((line) => line.kind === 'configured' && line.productId === productId).reduce((sum, line) => sum + line.qty, 0);
   const groupsForProduct = (productId: string) => optionGroups.filter((group) => group.productId === productId && group.active !== false).sort((a, b) => a.sortOrder - b.sortOrder);
   const optionsForProduct = (productId: string) => productOptions.filter((option) => option.productId === productId && option.active !== false);
-  const addProduct = (product: CatalogProduct, delta: number) => {
-    if (delta > 0) { addSimple(product, delta); return; }
+  const addProduct = (product: CatalogProduct, delta: number, source?: HTMLElement) => {
+    if (delta > 0) {
+      addSimple(product, delta);
+      // Efecto restaurado: el producto vuela del botón + a la barra del carrito.
+      if (source) flyToCart({ source, imageSrc: product.image });
+      return;
+    }
     const line = cartLines.find((l) => l.kind === 'simple' && l.productId === product.id);
     if (line) setCartQty(line.lineId, line.qty + delta);
+  };
+  // Al agregar desde el modal, "Tu pedido" se abría de inmediato y tapaba el
+  // vuelo del panquecito; ahora espera a que el efecto termine (0 ms si el
+  // usuario prefiere movimiento reducido, y se abre como antes).
+  const openCartAfterFly = (source: HTMLElement, imageSrc?: string) => {
+    const flyMs = flyToCart({ source, imageSrc });
+    if (flyMs > 0) window.setTimeout(() => setCartDrawerOpen(true), flyMs);
+    else setCartDrawerOpen(true);
   };
   const incrementLine = (lineId: string) => {
     const line = cartLines.find((l) => l.lineId === lineId);
@@ -315,33 +329,33 @@ export default function Home() {
         addProduct(selectedProduct, delta);
         if (delta > 0) track('add_to_cart', { product: selectedProduct.id });
       }}
-      onAddConfigured={(configuration, unitPrice, qty) => {
+      onAddConfigured={(configuration, unitPrice, qty, source) => {
         if (editingLineId) {
           replaceConfigured(editingLineId, selectedProduct.id, selectedProduct.name, unitPrice, configuration, selectedProduct.sku, qty);
         } else {
           addConfigured(selectedProduct.id, selectedProduct.name, unitPrice, configuration, selectedProduct.sku, qty);
         }
         track('add_to_cart', { product: selectedProduct.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
         setEditingLineId(null);
-        setCartDrawerOpen(true);
       }}
-      onAddVariant={(option, qty) => {
+      onAddVariant={(option, qty, source) => {
         if (editingLineId) {
           replaceVariant(editingLineId, selectedProduct.id, option.id, `${selectedProduct.name} - ${option.label}`, resolveVariantPrice(selectedProduct, option), qty);
         } else {
           addVariant(selectedProduct.id, option.id, `${selectedProduct.name} - ${option.label}`, resolveVariantPrice(selectedProduct, option), qty);
         }
         track('add_to_cart', { product: selectedProduct.id, variant: option.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
         setEditingLineId(null);
-        setCartDrawerOpen(true);
       }}
-      onAddSimple={() => {
+      onAddSimple={(source) => {
         addProduct(selectedProduct, 1);
         track('add_to_cart', { product: selectedProduct.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
-        setCartDrawerOpen(true);
       }}
     />}
 

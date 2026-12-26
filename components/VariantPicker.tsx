@@ -8,7 +8,7 @@ type Props = {
   product: CatalogProduct;
   group: VariantGroup;
   initial?: { variantId: string; qty: number };
-  onAdd: (option: VariantOption, qty: number) => void;
+  onAdd: (option: VariantOption, qty: number, source: HTMLElement) => void;
 };
 
 export default function VariantPicker({ product, group, initial, onAdd }: Props) {
@@ -37,7 +37,7 @@ export default function VariantPicker({ product, group, initial, onAdd }: Props)
         <span>{pendingQty}</span>
         <button type="button" aria-label="Aumentar cantidad" onClick={() => setPendingQty((qty) => qty + 1)}>+</button>
       </div>
-      <button type="button" className="btn primary productModalAdd" onClick={() => selectedOption && onAdd(selectedOption, pendingQty)}>{initial ? 'Guardar cambios' : 'Agregar'} — ${unitPrice * pendingQty}</button>
+      <button type="button" className="btn primary productModalAdd" onClick={(event) => selectedOption && onAdd(selectedOption, pendingQty, event.currentTarget)}>{initial ? 'Guardar cambios' : 'Agregar'} — ${unitPrice * pendingQty}</button>
     </div>
   );
 }

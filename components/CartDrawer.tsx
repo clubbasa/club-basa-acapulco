@@ -35,6 +35,7 @@ export default function CartDrawer({ lines, subtotal, count, open, onOpenChange,
     <>
       {count > 0 && !open && (
         <div
+          data-cart-target
           className={`cart cartTrigger ${isCartExpanded ? 'cartExpanded' : 'cartMinimized'}`}
           role="button"
           tabIndex={0}
