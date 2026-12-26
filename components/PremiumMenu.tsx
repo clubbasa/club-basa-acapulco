@@ -256,7 +256,20 @@ export default function PremiumMenu() {
         </a>
       </header>
 
+      {/* Hero con la foto real del Six de fondo y velo oscuro cálido para
+          que el encabezado se lea impecable (Luigi, 26 dic 2026).
+          — Lolo (Muse) */}
       <section className="premiumHero container">
+        <Image
+          className="premiumHeroBg"
+          src={six?.image || SIX_IMAGE}
+          alt="Six de panquecitos Club BASA Acapulco"
+          fill
+          priority
+          sizes="(max-width: 850px) 100vw, 1120px"
+        />
+        <div className="premiumHeroVeil" aria-hidden="true" />
+        <span className="premiumHeroPrice">Six · $150</span>
         <div className="premiumHeroCopy">
           <span className="premiumBadge">Acapulco · Colonia Garita</span>
           <h1>
@@ -296,10 +309,6 @@ export default function PremiumMenu() {
           <button type="button" className="premiumHowTo" onClick={scrollToSteps}>
             ¿Cómo armo mi pedido? <span aria-hidden="true">↓</span>
           </button>
-        </div>
-        <div className="premiumHeroMedia">
-          <Image src={six?.image || SIX_IMAGE} alt="Six de panquecitos Club BASA Acapulco" fill priority sizes="(max-width: 850px) 100vw, 560px" />
-          <span className="premiumHeroPrice">Six · $150</span>
         </div>
       </section>
 

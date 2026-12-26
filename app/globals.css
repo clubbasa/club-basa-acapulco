@@ -372,3 +372,33 @@
 .premiumDelivery .premiumHowTo{display:inline-block;margin-top:18px}
 @media(max-width:700px){.premiumDeliveryGrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.premiumDelivery,.premiumDeliveryGrid button{transition:none}}
+
+/* Hero foto Six de fondo con contraste premium (Luigi, 26 dic 2026):
+   foto real a pantalla del panel, velo oscuro cálido tras el texto y
+   titular crema para lectura impecable en celular. — Lolo (Muse) */
+.premiumHero{position:relative;display:block;isolation:isolate;overflow:hidden;margin-top:26px;padding:72px 60px 48px;border-radius:40px;border:1px solid rgba(255,227,194,.55);box-shadow:0 38px 90px rgba(74,28,10,.32);background:#2b160b}
+.premiumHeroBg{z-index:-2;object-fit:cover;object-position:74% center}
+.premiumHeroVeil{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(24,10,4,.92) 0%,rgba(24,10,4,.82) 40%,rgba(24,10,4,.38) 68%,rgba(24,10,4,.08) 100%),linear-gradient(0deg,rgba(24,10,4,.62) 0%,transparent 46%)}
+.premiumHeroCopy{position:relative;max-width:650px;color:#fff8ed}
+.premiumHero .premiumBadge{background:rgba(255,227,194,.16);color:#ffd9b8;border:1px solid rgba(255,217,184,.45);backdrop-filter:blur(8px)}
+.premiumHeroCopy h1{color:#fffaf1;text-shadow:0 3px 26px rgba(0,0,0,.45)}
+.premiumHeroCopy h1 em{color:#ffb08a}
+.premiumHeroCopy p{color:rgba(255,244,230,.94);font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.premiumHero .btn.secondary{background:rgba(255,248,238,.96);color:#7a1c0e;border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.premiumHero .premiumTrust li{background:rgba(255,248,238,.97);border-color:rgba(255,255,255,.65);box-shadow:0 16px 36px rgba(0,0,0,.30)}
+.premiumHero .premiumHowTo{color:#ffd9b8}
+.premiumHero .premiumHowTo:hover{color:#fff}
+.premiumHeroPrice{left:auto;right:22px;top:22px;bottom:auto;z-index:2}
+@media(max-width:850px){
+  .premiumHero{margin-top:16px;padding:290px 22px 30px;border-radius:32px}
+  .premiumHeroBg{object-position:50% 12%}
+  .premiumHeroVeil{background:linear-gradient(180deg,rgba(24,10,4,.04) 0%,rgba(24,10,4,.18) 26%,rgba(24,10,4,.88) 52%,rgba(24,10,4,.96) 100%)}
+  .premiumHeroCopy h1{font-size:clamp(44px,12.5vw,60px)}
+  .premiumHeroCopy p{font-size:16.5px}
+  .premiumHero .premiumTrust li{flex:1 1 138px}
+  .premiumHeroPrice{right:16px;top:16px}
+}
+@media(max-width:560px){
+  .premiumHero{padding-top:238px}
+  .premiumHeroActions .btn{flex:1 1 150px}
+}
