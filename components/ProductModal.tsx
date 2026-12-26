@@ -39,9 +39,9 @@ export default function ProductModal({
   editingConfiguredLine?: ConfiguredCartLine;
   onClose: () => void;
   onQuantityChange: (delta: number) => void;
-  onAddConfigured: (configuration: ConfiguredCartLine['configuration'], unitPrice: number, qty: number) => void;
-  onAddVariant: (option: VariantOption, qty: number) => void;
-  onAddSimple: () => void;
+  onAddConfigured: (configuration: ConfiguredCartLine['configuration'], unitPrice: number, qty: number, source: HTMLElement) => void;
+  onAddVariant: (option: VariantOption, qty: number, source: HTMLElement) => void;
+  onAddSimple: (source: HTMLElement) => void;
 }) {
   // zoom+pan live in one state object so the wheel handler below can update
   // both in a single, pure setState call (see react-doctor/no-impure-state-updater).
@@ -163,7 +163,7 @@ export default function ProductModal({
           onAdd={onAddVariant}
         /> : <>
           <div className="productModalActions"><button aria-label={`Quitar ${product.name}`} onClick={() => onQuantityChange(-1)}>−</button><span>{quantity}</span><button aria-label={`Agregar ${product.name}`} onClick={() => onQuantityChange(1)}>+</button></div>
-          <button className="btn primary productModalAdd" onClick={onAddSimple}>Agregar al carrito</button>
+          <button className="btn primary productModalAdd" onClick={(event) => onAddSimple(event.currentTarget)}>Agregar al carrito</button>
         </>}
       </div>
     </section>

@@ -24,6 +24,10 @@ import FeaturedScenes from '@/components/FeaturedScenes';
 import MenuCatalogSection from '@/components/MenuCatalogSection';
 import ClosingScenes from '@/components/ClosingScenes';
 import ProductModal from '@/components/ProductModal';
+import BottomNav from '@/components/BottomNav';
+import { deliveryFee, type DeliveryMethod } from '@/lib/delivery';
+import { flyToCart } from '@/lib/fly-to-cart';
+import { soundAdd, soundArrive, soundOpen } from '@/lib/sounds';
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>(getFallbackProducts());
@@ -45,12 +49,15 @@ export default function Home() {
   const [editingComboSelections, setEditingComboSelections] = useState<ComboSelections | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroPassed, setHeroPassed] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [user, setUser] = useState<User | null>(null);
   const [profileContact, setProfileContact] = useState<{ name?: string; whatsapp?: string }>({});
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
+  // Entrega restaurada de la versión anterior: club / punto $30 / domicilio por cotizar.
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('club');
+  const [deliveryDay, setDeliveryDay] = useState('');
+  const [deliveryTime, setDeliveryTime] = useState('');
 
   useEffect(() => {
     const stored = localStorage.getItem('clubbasa-theme');
@@ -151,14 +158,6 @@ export default function Home() {
   }, [selectedProduct]);
 
   useEffect(() => {
-    const hero = document.getElementById('hero');
-    if (!hero) return;
-    const io = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting), { threshold: 0 });
-    io.observe(hero);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
     if (!sections.length) return;
     const seen = new Set<string>();
@@ -179,10 +178,26 @@ export default function Home() {
   const configuredQtyFor = (productId: string) => cartLines.filter((line) => line.kind === 'configured' && line.productId === productId).reduce((sum, line) => sum + line.qty, 0);
   const groupsForProduct = (productId: string) => optionGroups.filter((group) => group.productId === productId && group.active !== false).sort((a, b) => a.sortOrder - b.sortOrder);
   const optionsForProduct = (productId: string) => productOptions.filter((option) => option.productId === productId && option.active !== false);
-  const addProduct = (product: CatalogProduct, delta: number) => {
-    if (delta > 0) { addSimple(product, delta); return; }
+  const addProduct = (product: CatalogProduct, delta: number, source?: HTMLElement) => {
+    if (delta > 0) {
+      addSimple(product, delta);
+      // Efecto restaurado: el producto vuela del botón + a la barra del carrito.
+      soundAdd();
+      if (source) { const ms = flyToCart({ source, imageSrc: product.image }); if (ms > 0) window.setTimeout(soundArrive, ms); }
+      return;
+    }
     const line = cartLines.find((l) => l.kind === 'simple' && l.productId === product.id);
     if (line) setCartQty(line.lineId, line.qty + delta);
+  };
+  // Al agregar desde el modal, "Tu pedido" se abría de inmediato y tapaba el
+  // vuelo del panquecito; ahora espera a que el efecto termine (0 ms si el
+  // usuario prefiere movimiento reducido, y se abre como antes).
+  const openCartAfterFly = (source: HTMLElement, imageSrc?: string) => {
+    soundAdd();
+    const flyMs = flyToCart({ source, imageSrc });
+    if (flyMs > 0) window.setTimeout(soundArrive, flyMs);
+    if (flyMs > 0) window.setTimeout(() => setCartDrawerOpen(true), flyMs);
+    else setCartDrawerOpen(true);
   };
   const incrementLine = (lineId: string) => {
     const line = cartLines.find((l) => l.lineId === lineId);
@@ -193,16 +208,18 @@ export default function Home() {
     if (line) setCartQty(lineId, line.qty - 1);
   };
   const handleCheckout = () => {
-    track('whatsapp_order', { value: subtotal });
-    const message = buildOrder(cartLines);
+    const fee = deliveryFee(deliveryMethod);
+    track('whatsapp_order', { value: subtotal + (fee ?? 0) });
     const contact = user
       ? { name: profileContact.name, phone: profileContact.whatsapp }
       : { name: guestName.trim() || undefined, phone: guestPhone.trim() || undefined };
+    const delivery = { method: deliveryMethod, day: deliveryDay || undefined, time: deliveryTime || undefined };
+    const message = buildOrder(cartLines, { customerName: contact.name, delivery });
     // Registro del pedido en Firestore para historial/trazabilidad: es aditivo y
     // nunca debe bloquear ni retrasar la redirección a WhatsApp, que sigue siendo
     // el mecanismo real de confirmación del pedido.
     (user ? user.getIdToken() : Promise.resolve(undefined))
-      .then((token) => createOrderRequest(cartLines, contact, message, token))
+      .then((token) => createOrderRequest(cartLines, contact, message, token, delivery))
       .catch((error) => console.error('No se pudo registrar el pedido en el historial.', error));
     window.location.href = waLink(message);
   };
@@ -264,8 +281,10 @@ export default function Home() {
       onOpenMenu={openMenu}
     />
 
-    <main id="inicio">
+    <main id="inicio" className="videoTheme">
       <HeroSection products={products} imagesLocked={imagesLocked} onOpenMenu={openMenu} />
+
+      <section className="orderSteps" aria-label="Pide en 3 pasos"><div className="container"><h2>Pide en 3 pasos</h2><ol><li><span>1</span><strong>Elige tu menú</strong><p>Panquecitos, desayunos y bebidas.</p></li><li><span>2</span><strong>Personaliza tu pedido</strong><p>Sabores, cantidad y entrega.</p></li><li><span>3</span><strong>Envíalo por WhatsApp</strong><p>Confirmamos tu pedido al momento.</p></li></ol></div></section>
 
       <FeaturedScenes
         products={products}
@@ -295,13 +314,6 @@ export default function Home() {
 
     <Footer/>
 
-    {/* CTA sticky móvil: solo tras salir del hero, y solo si el carrito flotante no está ya visible (no compiten por espacio) */}
-    {heroPassed && cartLines.length === 0 && <a
-      className="stickyOrderCta"
-      href={waLink('Hola Club BASA, quiero hacer un pedido.')}
-      onClick={() => track('cta_click', { cta: 'sticky_order' })}
-    >🛒 Pedir ahora</a>}
-
     {selectedProduct && <ProductModal
       product={selectedProduct}
       imagesLocked={imagesLocked}
@@ -315,33 +327,33 @@ export default function Home() {
         addProduct(selectedProduct, delta);
         if (delta > 0) track('add_to_cart', { product: selectedProduct.id });
       }}
-      onAddConfigured={(configuration, unitPrice, qty) => {
+      onAddConfigured={(configuration, unitPrice, qty, source) => {
         if (editingLineId) {
           replaceConfigured(editingLineId, selectedProduct.id, selectedProduct.name, unitPrice, configuration, selectedProduct.sku, qty);
         } else {
           addConfigured(selectedProduct.id, selectedProduct.name, unitPrice, configuration, selectedProduct.sku, qty);
         }
         track('add_to_cart', { product: selectedProduct.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
         setEditingLineId(null);
-        setCartDrawerOpen(true);
       }}
-      onAddVariant={(option, qty) => {
+      onAddVariant={(option, qty, source) => {
         if (editingLineId) {
           replaceVariant(editingLineId, selectedProduct.id, option.id, `${selectedProduct.name} - ${option.label}`, resolveVariantPrice(selectedProduct, option), qty);
         } else {
           addVariant(selectedProduct.id, option.id, `${selectedProduct.name} - ${option.label}`, resolveVariantPrice(selectedProduct, option), qty);
         }
         track('add_to_cart', { product: selectedProduct.id, variant: option.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
         setEditingLineId(null);
-        setCartDrawerOpen(true);
       }}
-      onAddSimple={() => {
+      onAddSimple={(source) => {
         addProduct(selectedProduct, 1);
         track('add_to_cart', { product: selectedProduct.id });
+        openCartAfterFly(source, selectedProduct.image);
         setSelectedProduct(null);
-        setCartDrawerOpen(true);
       }}
     />}
 
@@ -389,6 +401,15 @@ export default function Home() {
       guestPhone={guestPhone}
       onGuestNameChange={setGuestName}
       onGuestPhoneChange={setGuestPhone}
+      deliveryMethod={deliveryMethod}
+      onDeliveryMethodChange={setDeliveryMethod}
+      deliveryDay={deliveryDay}
+      deliveryTime={deliveryTime}
+      onDeliveryDayChange={setDeliveryDay}
+      onDeliveryTimeChange={setDeliveryTime}
     />
+
+    {/* Barra inferior móvil restaurada: Inicio · Menú · Envío · Llegar · Pedido */}
+    <BottomNav count={cartCount} onOpenMenu={openMenu} onOpenCart={() => { soundOpen(); setCartDrawerOpen(true); }} />
   </>;
 }
