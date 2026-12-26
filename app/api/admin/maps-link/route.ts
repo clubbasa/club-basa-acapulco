@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminAuth, getAdminDb } from '@/lib/firebase-admin';
+import { isAuthError, requireAdmin } from '@/lib/admin-auth';
 import {
   embedQueries,
   extractCoordsFromEmbedHtml,
@@ -99,15 +99,8 @@ async function followGoogle(start: string, maxHops = 6): Promise<{ finalUrl: str
  */
 export async function POST(request: Request) {
   try {
-    const authorization = request.headers.get('authorization') || '';
-    const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
-    if (!token) return NextResponse.json({ error: 'No autenticado.' }, { status: 401 });
-
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    const adminDoc = await getAdminDb().collection('admins').doc(decoded.uid).get();
-    if (!adminDoc.exists || adminDoc.data()?.enabled !== true) {
-      return NextResponse.json({ error: 'No tienes permisos de administrador.' }, { status: 403 });
-    }
+    const admin = await requireAdmin(request);
+    if (isAuthError(admin)) return admin;
 
     const body = (await request.json().catch(() => ({}))) as { url?: string };
     const url = firstUrl(typeof body.url === 'string' ? body.url.slice(0, 2000) : '');

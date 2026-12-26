@@ -31,6 +31,14 @@ export type TrackingDoc = {
   createdAt: string;
   expiresAt: string;
   createdBy: string;
+  /**
+   * WhatsApp de coordinación (52 + 10 dígitos). SOLO para el panel admin:
+   * nunca se incluyen en toPublicTracking ni en la vista del repartidor.
+   */
+  customerWhatsApp?: string;
+  courierWhatsApp?: string;
+  deliveredAt?: string;
+  linksRegeneratedAt?: string;
 };
 
 export function newToken(): string {
@@ -83,5 +91,31 @@ export function toPublicTracking(data: TrackingDoc): DeliveryTracking {
         : undefined,
     events: data.events,
     whatsapp: '527445887237',
+  };
+}
+
+/**
+ * Vista de una entrega para el panel admin.
+ * Nunca incluye hashes de tokens, tokens ni createdBy: los enlaces no se
+ * pueden recuperar (solo hay hash), se regeneran rotando los tokens.
+ */
+export function toAdminDelivery(id: string, data: TrackingDoc) {
+  const expired = Date.now() > Date.parse(data.expiresAt) && data.status !== 'delivered';
+  return {
+    id,
+    orderRef: data.orderRef,
+    status: data.status,
+    destinationLabel: data.destination.label || '',
+    customerWhatsApp: data.customerWhatsApp || '',
+    courierWhatsApp: data.courierWhatsApp || '',
+    createdAt: data.createdAt,
+    expiresAt: data.expiresAt,
+    expired,
+    courierUpdatedAt: data.courier?.updatedAt || null,
+    deliveredAt:
+      data.deliveredAt ||
+      data.events.filter((e) => e.status === 'delivered').at(-1)?.at ||
+      null,
+    linksRegeneratedAt: data.linksRegeneratedAt || null,
   };
 }

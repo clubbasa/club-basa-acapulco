@@ -1,32 +1,295 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase-auth';
 import { extractMapsCoords, firstUrl, formatCoords, isShortMapsUrl } from '@/lib/maps-link';
+import {
+  STATUS_LABEL,
+  capMxPhoneInput,
+  courierWhatsAppMessage,
+  customerWhatsAppMessage,
+  extractMxPhone10,
+  isMxPhone10OrEmpty,
+  whatsappHref,
+  type DeliveryStatus,
+} from '@/lib/delivery-tracking';
+
+type Delivery = {
+  id: string;
+  orderRef: string;
+  status: DeliveryStatus;
+  destinationLabel: string;
+  customerWhatsApp: string;
+  courierWhatsApp: string;
+  createdAt: string;
+  expiresAt: string;
+  expired: boolean;
+  courierUpdatedAt: string | null;
+  deliveredAt: string | null;
+  linksRegeneratedAt: string | null;
+};
+
+type Links = { customerUrl: string; courierUrl: string };
+type Filter = 'all' | DeliveryStatus | 'expired';
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'Todas' },
+  { key: 'received', label: 'Recibido' },
+  { key: 'preparing', label: 'Preparando' },
+  { key: 'on_the_way', label: 'En camino' },
+  { key: 'delivered', label: 'Entregado' },
+  { key: 'expired', label: 'Expiradas' },
+];
+
+const STATUS_COLOR: Record<string, string> = {
+  received: '#93c5fd',
+  preparing: '#fbbf24',
+  on_the_way: '#2dd4bf',
+  delivered: '#4ade80',
+  cancelled: '#fca5a5',
+  expired: '#9ca3af',
+};
+
+function fmtTime(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('es-MX', {
+    day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit',
+  });
+}
+
+function gpsState(delivery: Delivery, nowMs: number): string {
+  if (delivery.status === 'delivered') return 'Entrega terminada';
+  if (!delivery.courierUpdatedAt) return 'Sin ubicación todavía';
+  const ageSec = Math.max(0, Math.round((nowMs - Date.parse(delivery.courierUpdatedAt)) / 1000));
+  if (ageSec < 60) return `🟢 Compartiendo en vivo (hace ${ageSec} s)`;
+  const ageMin = Math.round(ageSec / 60);
+  return `⏸️ Pausado o sin señal (última hace ${ageMin} min)`;
+}
+
+type PickedContact = { tel?: string[] };
+type ContactsManagerLike = {
+  select: (properties: string[], options?: { multiple?: boolean }) => Promise<PickedContact[]>;
+};
 
 /**
- * Admin: crea los enlaces de rastreo de una entrega.
- * 1) Enlace del cliente para mandar por WhatsApp.
- * 2) Enlace del repartidor para que comparta su GPS.
- * Requiere sesión de administrador (la API lo verifica en el servidor).
+ * Campo de WhatsApp con «📇 Cargar contacto» (libreta del celular/tablet vía
+ * Contact Picker API, Chrome Android) y «📋 Pegar número» (portapapeles).
+ * En iPhone/PC la libreta no se puede abrir desde la página: se explica en
+ * llano y se enfoca el campo para pegar a mano. Solo el número elegido entra
+ * al campo; se guarda únicamente al crear la entrega o tocar «Guardar
+ * WhatsApps», como ya funcionaba. La libreta completa nunca se sube.
+ */
+function PhoneField(props: {
+  label?: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const input: CSSProperties = {
+    width: '100%', padding: 14, paddingRight: 44, borderRadius: 12, border: '1px solid #374151',
+    background: '#1c2220', color: '#fff', fontSize: 16, boxSizing: 'border-box',
+  };
+  const toolBtn: CSSProperties = {
+    flex: '1 1 140px', borderRadius: 12, padding: '12px 8px', fontWeight: 800,
+    fontSize: 14, cursor: 'pointer', border: '1px solid #2dd4bf',
+    background: '#0f2e2a', color: '#2dd4bf',
+  };
+
+  const loadContact = async () => {
+    setMsg('');
+    const contacts = (navigator as Navigator & { contacts?: ContactsManagerLike }).contacts;
+    if (!contacts || typeof contacts.select !== 'function') {
+      setMsg('En iPhone/PC no se puede abrir la libreta desde la página; copia el número y toca «Pegar número», o mantén presionado el campo y toca Pegar.');
+      inputRef.current?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const picked = await contacts.select(['tel'], { multiple: false });
+      const tels = picked?.[0]?.tel || [];
+      if (!tels.length) {
+        setMsg('No elegiste contacto o ese contacto no trae teléfono. Puedes escribirlo o pegarlo.');
+        return;
+      }
+      const phone = extractMxPhone10(tels[0]);
+      if (!phone) {
+        setMsg('Ese contacto no trae un número mexicano válido de 10 dígitos. Revisa el campo y corrígelo.');
+        inputRef.current?.focus();
+        return;
+      }
+      props.onChange(phone);
+      setMsg(tels.length > 1
+        ? '✅ Contacto cargado con su primer número; si no es el de WhatsApp, corrígelo en el campo.'
+        : '✅ Contacto cargado. Se guarda al crear la entrega o tocar «Guardar WhatsApps».');
+    } catch {
+      setMsg('No se pudo abrir la libreta. Copia el número y toca «Pegar número».');
+      inputRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pasteNumber = async () => {
+    setMsg('');
+    try {
+      if (!navigator.clipboard?.readText) throw new Error('sin portapapeles');
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) {
+        setMsg('El portapapeles está vacío. Copia primero el número y vuelve a tocar «Pegar número».');
+        inputRef.current?.focus();
+        return;
+      }
+      const phone = extractMxPhone10(text);
+      if (!phone) {
+        setMsg('En lo pegado no encontré un número mexicano de 10 dígitos. Mantén presionado el campo y toca Pegar para revisarlo.');
+        inputRef.current?.focus();
+        return;
+      }
+      props.onChange(phone);
+      setMsg('✅ Número pegado. Se guarda al crear la entrega o tocar «Guardar WhatsApps».');
+    } catch {
+      setMsg('El navegador no dejó leer el portapapeles. Mantén presionado el campo y toca Pegar.');
+      inputRef.current?.focus();
+    }
+  };
+
+  return (
+    <div style={{ marginBottom: 12 }}>
+      {props.label && <label>{props.label}</label>}
+      <div style={{ position: 'relative', marginTop: props.label ? 4 : 0 }}>
+        <input
+          ref={inputRef}
+          style={input}
+          value={props.value}
+          onChange={(e) => props.onChange(capMxPhoneInput(e.target.value))}
+          placeholder={props.placeholder}
+          inputMode="numeric"
+          type="tel"
+          autoComplete="tel"
+        />
+        {props.value && (
+          <button
+            type="button"
+            aria-label="Borrar número"
+            onClick={() => props.onChange('')}
+            style={{
+              position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
+              width: 34, height: 34, borderRadius: 999, border: 0, background: '#374151',
+              color: '#fff', fontSize: 18, lineHeight: 1, cursor: 'pointer',
+            }}
+          >
+            ×
+          </button>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+        <button type="button" disabled={busy} onClick={() => void loadContact()} style={toolBtn}>
+          {busy ? 'Abriendo libreta…' : '📇 Cargar contacto'}
+        </button>
+        <button type="button" disabled={busy} onClick={() => void pasteNumber()} style={toolBtn}>
+          📋 Pegar número
+        </button>
+      </div>
+      {props.value.length > 0 && props.value.length < 10 && (
+        <p style={{ color: '#fbbf24', margin: '8px 0 0', fontSize: 13 }}>
+          Faltan dígitos: el WhatsApp debe tener 10 (van {props.value.length}).
+        </p>
+      )}
+      {msg && (
+        <p style={{ color: msg.startsWith('✅') ? '#4ade80' : '#fbbf24', margin: '8px 0 0', fontSize: 13 }}>
+          {msg}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Panel exclusivo de administrador: entregas GPS.
+ * Pestaña «Nueva entrega» crea enlaces; «Entregas» lista por estatus con
+ * WhatsApp para cliente y repartidor. La API verifica rol admin en servidor;
+ * esta pantalla solo es la interfaz.
+ *
+ * Los enlaces no se pueden recuperar de la lista (en la base solo hay hash):
+ * si no están en memoria de esta sesión, «Regenerar links» crea unos nuevos
+ * y los anteriores dejan de funcionar.
  */
 export default function AdminRastreoPage() {
   const [user, setUser] = useState<User | null>(null);
+  const [tab, setTab] = useState<'new' | 'list'>('new');
   const [orderRef, setOrderRef] = useState('');
   const [destinationLabel, setDestinationLabel] = useState('');
+  const [customerWhatsApp, setCustomerWhatsApp] = useState('');
+  const [courierWhatsApp, setCourierWhatsApp] = useState('');
   const [mapsLink, setMapsLink] = useState('');
   const [coords, setCoords] = useState('');
   const [mapsMsg, setMapsMsg] = useState('');
   const [mapsBusy, setMapsBusy] = useState(false);
-  const [links, setLinks] = useState<{ customerUrl: string; courierUrl: string } | null>(null);
+  const [links, setLinks] = useState<Links | null>(null);
   const [copied, setCopied] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [listError, setListError] = useState('');
+  const [listBusy, setListBusy] = useState(false);
+  const [actionBusy, setActionBusy] = useState('');
+  const [sessionLinks, setSessionLinks] = useState<Record<string, Links>>({});
+  const [phoneDrafts, setPhoneDrafts] = useState<Record<string, { customer: string; courier: string }>>({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
-  /** Aplica un texto pegado: si trae coordenadas, rellena lat,lng. */
+  const api = useCallback(
+    async (method: string, body?: unknown) => {
+      if (!user) throw new Error('Inicia sesión como administrador primero.');
+      const token = await user.getIdToken();
+      const res = await fetch('/api/admin/tracking', {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo completar la acción.');
+      return data;
+    },
+    [user],
+  );
+
+  const loadDeliveries = useCallback(async () => {
+    if (!user) return;
+    setListBusy(true);
+    try {
+      const data = await api('GET');
+      setDeliveries(Array.isArray(data.deliveries) ? data.deliveries : []);
+      setListError('');
+      setNowMs(Date.now());
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : 'No se pudieron cargar las entregas.');
+    } finally {
+      setListBusy(false);
+    }
+  }, [api, user]);
+
+  // Lista viva sin recargar: refresco suave cada 15 s en la pestaña Entregas.
+  useEffect(() => {
+    if (tab !== 'list' || !user) return;
+    void loadDeliveries();
+    const timer = setInterval(() => void loadDeliveries(), 15000);
+    return () => clearInterval(timer);
+  }, [tab, user, loadDeliveries]);
+
   const applyMapsText = async (text: string) => {
     const value = text.trim();
     if (!value) return;
@@ -87,24 +350,25 @@ export default function AdminRastreoPage() {
       setError('Inicia sesión como administrador primero.');
       return;
     }
+    if (!isMxPhone10OrEmpty(customerWhatsApp) || !isMxPhone10OrEmpty(courierWhatsApp)) {
+      setError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
+      return;
+    }
     const [lat, lng] = coords.split(',').map((v) => Number(v.trim()));
     setBusy(true);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/admin/tracking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          orderRef,
-          destinationLabel,
-          ...(Number.isFinite(lat) && Number.isFinite(lng)
-            ? { destinationLat: lat, destinationLng: lng }
-            : {}),
-        }),
+      const data = await api('POST', {
+        orderRef,
+        destinationLabel,
+        customerWhatsApp,
+        courierWhatsApp,
+        ...(Number.isFinite(lat) && Number.isFinite(lng)
+          ? { destinationLat: lat, destinationLng: lng }
+          : {}),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'No se pudo crear el rastreo.');
-      setLinks(data);
+      const created: Links = { customerUrl: data.customerUrl, courierUrl: data.courierUrl };
+      setLinks(created);
+      if (data.id) setSessionLinks((prev) => ({ ...prev, [data.id]: created }));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo crear el rastreo.');
     } finally {
@@ -122,18 +386,75 @@ export default function AdminRastreoPage() {
     }
   };
 
-  const whatsappHref = (message: string) =>
-    `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+  const patchDelivery = async (delivery: Delivery, body: Record<string, unknown>) => {
+    setActionBusy(delivery.id);
+    setListError('');
+    try {
+      const data = await api('PATCH', { id: delivery.id, ...body });
+      if (data.delivery) {
+        setDeliveries((prev) =>
+          prev.map((d) => (d.id === delivery.id ? data.delivery : d)),
+        );
+      }
+      if (data.customerUrl && data.courierUrl) {
+        setSessionLinks((prev) => ({
+          ...prev,
+          [delivery.id]: { customerUrl: data.customerUrl, courierUrl: data.courierUrl },
+        }));
+      }
+      setNowMs(Date.now());
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : 'No se pudo actualizar la entrega.');
+    } finally {
+      setActionBusy('');
+    }
+  };
+
+  const changeStatus = (delivery: Delivery, status: DeliveryStatus) => {
+    if (status === 'delivered' && !window.confirm(
+      `¿Marcar como ENTREGADO el pedido «${delivery.orderRef}»? El repartidor ya no podrá compartir ubicación.`,
+    )) return;
+    void patchDelivery(delivery, { action: 'status', status });
+  };
+
+  const regenerate = (delivery: Delivery) => {
+    if (!window.confirm(
+      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vigencia 6 horas). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
+    )) return;
+    void patchDelivery(delivery, { action: 'regenerate' });
+  };
+
+  // Lo guardado viene como 52 + 10 dígitos; en el campo se muestran solo los 10.
+  const fieldPhone = (stored: string) => extractMxPhone10(stored) || '';
+
+  const savePhones = (delivery: Delivery) => {
+    const draft = phoneDrafts[delivery.id] || {
+      customer: fieldPhone(delivery.customerWhatsApp),
+      courier: fieldPhone(delivery.courierWhatsApp),
+    };
+    if (!isMxPhone10OrEmpty(draft.customer) || !isMxPhone10OrEmpty(draft.courier)) {
+      setListError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
+      return;
+    }
+    void patchDelivery(delivery, {
+      action: 'phones',
+      customerWhatsApp: draft.customer,
+      courierWhatsApp: draft.courier,
+    });
+  };
 
   const input: CSSProperties = {
     width: '100%', padding: 14, paddingRight: 44, borderRadius: 12, border: '1px solid #374151',
     background: '#1c2220', color: '#fff', fontSize: 16, boxSizing: 'border-box',
   };
-
   const clearBtn: CSSProperties = {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
     width: 34, height: 34, borderRadius: 999, border: 0, background: '#374151',
     color: '#fff', fontSize: 18, lineHeight: 1, cursor: 'pointer',
+  };
+  const bigBtn: CSSProperties = {
+    flex: '1 1 150px', textAlign: 'center', borderRadius: 12, padding: '13px 10px',
+    fontWeight: 800, textDecoration: 'none', border: 0, cursor: 'pointer', fontSize: 15,
   };
 
   const field = (
@@ -141,7 +462,7 @@ export default function AdminRastreoPage() {
     value: string,
     setValue: (v: string) => void,
     placeholder: string,
-    extra?: { inputMode?: 'decimal'; onBlur?: () => void },
+    extra?: { inputMode?: 'decimal' | 'tel'; type?: string; onBlur?: () => void },
   ) => (
     <div style={{ marginBottom: 12 }}>
       <label>{label}</label>
@@ -153,6 +474,7 @@ export default function AdminRastreoPage() {
           onBlur={extra?.onBlur}
           placeholder={placeholder}
           inputMode={extra?.inputMode}
+          type={extra?.type || 'text'}
         />
         {value && (
           <button
@@ -168,34 +490,29 @@ export default function AdminRastreoPage() {
     </div>
   );
 
-  const linkCard = (
-    which: string,
-    title: string,
-    url: string,
-    whatsappMessage: string,
-  ) => (
+  const linkCard = (which: string, title: string, url: string, href: string, phone: string) => (
     <div style={{ background: '#1c2220', borderRadius: 14, padding: 14 }}>
       <b>{title}</b>
       <div style={{ wordBreak: 'break-all', color: '#2dd4bf', marginTop: 6 }}>{url}</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
         <a
-          href={whatsappHref(whatsappMessage)}
+          href={href}
+          onClick={(e) => {
+            if (!isMxPhone10OrEmpty(phone)) {
+              e.preventDefault();
+              setError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número antes de enviar.');
+            }
+          }}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            flex: '1 1 160px', textAlign: 'center', borderRadius: 12, padding: '12px 10px',
-            background: '#22c55e', color: '#052e12', fontWeight: 800, textDecoration: 'none',
-          }}
+          style={{ ...bigBtn, background: '#22c55e', color: '#052e12' }}
         >
           Enviar por WhatsApp
         </a>
         <button
           type="button"
           onClick={() => copyLink(which, url)}
-          style={{
-            flex: '1 1 120px', borderRadius: 12, padding: '12px 10px', border: '1px solid #374151',
-            background: '#111', color: '#fff', fontWeight: 700, cursor: 'pointer',
-          }}
+          style={{ ...bigBtn, flex: '1 1 120px', border: '1px solid #374151', background: '#111', color: '#fff' }}
         >
           {copied === which ? '✅ Copiado' : 'Copiar enlace'}
         </button>
@@ -203,65 +520,338 @@ export default function AdminRastreoPage() {
     </div>
   );
 
+  const visible = deliveries.filter((d) => {
+    if (filter === 'all') return true;
+    if (filter === 'expired') return d.expired;
+    return d.status === filter && !d.expired;
+  });
+
+  const deliveryCard = (delivery: Delivery) => {
+    const known = sessionLinks[delivery.id];
+    const draft = phoneDrafts[delivery.id] || {
+      customer: fieldPhone(delivery.customerWhatsApp),
+      courier: fieldPhone(delivery.courierWhatsApp),
+    };
+    const statusKey = delivery.expired ? 'expired' : delivery.status;
+    const customerMsg = customerWhatsAppMessage({
+      orderRef: delivery.orderRef,
+      status: delivery.status,
+      customerUrl: known?.customerUrl,
+    });
+    const courierMsg = courierWhatsAppMessage({
+      orderRef: delivery.orderRef,
+      destinationLabel: delivery.destinationLabel,
+      courierUrl: known?.courierUrl,
+    });
+    const working = actionBusy === delivery.id;
+    // Antes de abrir WhatsApp: número incompleto en el campo no se envía con error.
+    const guardWhatsApp = (draftPhone: string) => (e: MouseEvent) => {
+      if (!isMxPhone10OrEmpty(draftPhone)) {
+        e.preventDefault();
+        setListError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número y toca «Guardar WhatsApps» antes de enviar.');
+      }
+    };
+    return (
+      <article
+        key={delivery.id}
+        style={{ background: '#1c2220', borderRadius: 16, padding: 16, display: 'grid', gap: 10 }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          <b style={{ fontSize: 17 }}>{delivery.orderRef}</b>
+          <span
+            style={{
+              color: '#052e12', background: STATUS_COLOR[statusKey], borderRadius: 999,
+              padding: '3px 12px', fontWeight: 800, fontSize: 13, height: 'fit-content',
+            }}
+          >
+            {delivery.expired ? 'Expirada' : STATUS_LABEL[delivery.status]}
+          </span>
+        </div>
+        <div style={{ color: '#d1d5db', fontSize: 14, display: 'grid', gap: 3 }}>
+          <span>📍 {delivery.destinationLabel || 'Destino sin etiqueta'}</span>
+          <span>Creada: {fmtTime(delivery.createdAt)} · Vence: {fmtTime(delivery.expiresAt)}</span>
+          <span>Última ubicación: {fmtTime(delivery.courierUpdatedAt)} · {gpsState(delivery, nowMs)}</span>
+          {delivery.deliveredAt && <span>✅ Entregado: {fmtTime(delivery.deliveredAt)}</span>}
+        </div>
+
+        {!known && delivery.status !== 'delivered' && (
+          <p style={{ color: '#fbbf24', margin: 0, fontSize: 14 }}>
+            Los links de esta entrega no están en esta sesión y no se pueden recuperar.
+            Toca «Regenerar links» para crear unos nuevos: <b>el link anterior deja de funcionar</b>.
+          </p>
+        )}
+        {known && (
+          <div style={{ color: '#2dd4bf', fontSize: 13, wordBreak: 'break-all', display: 'grid', gap: 4 }}>
+            <span>Cliente: {known.customerUrl}</span>
+            <span>Repartidor: {known.courierUrl}</span>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a
+            href={whatsappHref(delivery.customerWhatsApp, customerMsg)}
+            onClick={guardWhatsApp(draft.customer)}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...bigBtn, background: '#22c55e', color: '#052e12' }}
+          >
+            📲 WhatsApp cliente
+          </a>
+          <a
+            href={whatsappHref(delivery.courierWhatsApp, courierMsg)}
+            onClick={guardWhatsApp(draft.courier)}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...bigBtn, background: '#0f766e', color: '#fff' }}
+          >
+            🛵 WhatsApp repartidor
+          </a>
+          {delivery.status !== 'delivered' && (
+            <button
+              type="button"
+              disabled={working}
+              onClick={() => regenerate(delivery)}
+              style={{ ...bigBtn, background: '#374151', color: '#fff' }}
+            >
+              {working ? 'Trabajando…' : '🔁 Regenerar links'}
+            </button>
+          )}
+        </div>
+        {(!delivery.customerWhatsApp || !delivery.courierWhatsApp) && (
+          <p style={{ color: '#9ca3af', margin: 0, fontSize: 13 }}>
+            Sin WhatsApp guardado, el botón abre WhatsApp para elegir contacto.
+            Guarda los números abajo para enviar directo la próxima vez.
+          </p>
+        )}
+
+        <div style={{ display: 'grid', gap: 8 }}>
+          <PhoneField
+            value={draft.customer}
+            placeholder="WhatsApp cliente (10 dígitos, opcional)"
+            onChange={(v) => setPhoneDrafts((prev) => {
+              const cur = prev[delivery.id] || {
+                customer: fieldPhone(delivery.customerWhatsApp),
+                courier: fieldPhone(delivery.courierWhatsApp),
+              };
+              return { ...prev, [delivery.id]: { ...cur, customer: v } };
+            })}
+          />
+          <PhoneField
+            value={draft.courier}
+            placeholder="WhatsApp repartidor (10 dígitos, opcional)"
+            onChange={(v) => setPhoneDrafts((prev) => {
+              const cur = prev[delivery.id] || {
+                customer: fieldPhone(delivery.customerWhatsApp),
+                courier: fieldPhone(delivery.courierWhatsApp),
+              };
+              return { ...prev, [delivery.id]: { ...cur, courier: v } };
+            })}
+          />
+          <button
+            type="button"
+            disabled={working}
+            onClick={() => savePhones(delivery)}
+            style={{ ...bigBtn, background: '#111', color: '#fff', border: '1px solid #374151' }}
+          >
+            Guardar WhatsApps
+          </button>
+        </div>
+
+        <div>
+          <div style={{ color: '#9ca3af', fontSize: 13, marginBottom: 6 }}>Cambiar estatus:</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {(['received', 'preparing', 'on_the_way', 'delivered'] as DeliveryStatus[]).map((status) => (
+              <button
+                key={status}
+                type="button"
+                disabled={working || delivery.status === status}
+                onClick={() => changeStatus(delivery, status)}
+                style={{
+                  flex: '1 1 110px', borderRadius: 12, padding: '11px 8px', fontWeight: 800,
+                  border: '1px solid #374151', cursor: 'pointer',
+                  background: delivery.status === status ? STATUS_COLOR[status] : '#111',
+                  color: delivery.status === status ? '#052e12' : '#fff',
+                  opacity: delivery.status === status ? 0.85 : 1,
+                }}
+              >
+                {STATUS_LABEL[status]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
-    <main style={{ maxWidth: 560, margin: '0 auto', minHeight: '100dvh', background: '#111', color: '#fff', fontFamily: 'system-ui,sans-serif', padding: 24 }}>
-      <h1 style={{ fontSize: 24 }}>🛵 Rastreo GPS de entrega</h1>
+    <main style={{ maxWidth: 640, margin: '0 auto', minHeight: '100dvh', background: '#111', color: '#fff', fontFamily: 'system-ui,sans-serif', padding: 24, boxSizing: 'border-box' }}>
+      <h1 style={{ fontSize: 24 }}>🛵 Entregas GPS · Admin</h1>
       <p style={{ color: '#9ca3af' }}>
-        Crea los enlaces de esta entrega. El del cliente va por WhatsApp; el del
-        repartidor lo abre quien entrega y toca “Compartir mi ubicación”.
-        Vencen en 6 horas.
+        Sección exclusiva de administrador. Crea enlaces, revisa entregas por
+        estatus y coordina por WhatsApp con cliente y repartidor.
       </p>
       {!user && (
         <p style={{ color: '#fca5a5' }}>
-          No hay sesión. <a href="/login?next=/admin/rastreo" style={{ color: '#2dd4bf', fontWeight: 800 }}>Inicia sesión</a> y regresas aquí automáticamente para generar los links.
+          No hay sesión. <a href="/login?next=/admin/rastreo" style={{ color: '#2dd4bf', fontWeight: 800 }}>Inicia sesión</a> y regresas aquí automáticamente.
         </p>
       )}
-      {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
-      {field('Destino visible para el cliente', destinationLabel, setDestinationLabel, 'Hotel Real Bananas')}
-      {field(
-        'Enlace de Google Maps del destino (opcional)',
-        mapsLink,
-        (v) => { setMapsLink(v); setMapsMsg(''); },
-        'Pega aquí el enlace de Google Maps',
-        { onBlur: () => { if (mapsLink.trim()) void applyMapsText(mapsLink); } },
+
+      <div style={{ display: 'flex', gap: 8, margin: '16px 0' }}>
+        {([
+          { key: 'new', label: '➕ Nueva entrega' },
+          { key: 'list', label: '📋 Entregas' },
+        ] as const).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => setTab(item.key)}
+            style={{
+              flex: 1, borderRadius: 14, padding: 14, fontSize: 16, fontWeight: 800,
+              cursor: 'pointer', border: '1px solid #374151',
+              background: tab === item.key ? '#22c55e' : '#1c2220',
+              color: tab === item.key ? '#052e12' : '#fff',
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'new' && (
+        <section>
+          <p style={{ color: '#9ca3af', marginTop: 0 }}>
+            El enlace del cliente va por WhatsApp; el del repartidor lo abre quien
+            entrega y toca “Compartir mi ubicación”. Vencen en 6 horas.
+          </p>
+          {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
+          {field('Destino visible para el cliente', destinationLabel, setDestinationLabel, 'Hotel Real Bananas')}
+          <PhoneField
+            label="WhatsApp del cliente (opcional, 10 dígitos)"
+            value={customerWhatsApp}
+            onChange={setCustomerWhatsApp}
+            placeholder="744 123 4567"
+          />
+          <PhoneField
+            label="WhatsApp del repartidor (opcional, 10 dígitos)"
+            value={courierWhatsApp}
+            onChange={setCourierWhatsApp}
+            placeholder="744 123 4567"
+          />
+          <p style={{ color: '#9ca3af', fontSize: 13, marginTop: -4 }}>
+            Los WhatsApp solo los ve el administrador para coordinar; no aparecen
+            en la página del cliente ni en la del repartidor.
+          </p>
+          {field(
+            'Enlace de Google Maps del destino (opcional)',
+            mapsLink,
+            (v) => { setMapsLink(v); setMapsMsg(''); },
+            'Pega aquí el enlace de Google Maps',
+            { onBlur: () => { if (mapsLink.trim()) void applyMapsText(mapsLink); } },
+          )}
+          <button
+            type="button"
+            onClick={pasteFromClipboard}
+            disabled={mapsBusy}
+            style={{
+              width: '100%', border: '1px solid #2dd4bf', borderRadius: 14, padding: 14,
+              fontSize: 16, fontWeight: 800, background: '#0f2e2a', color: '#2dd4bf',
+              cursor: 'pointer', marginBottom: 12,
+            }}
+          >
+            {mapsBusy ? 'Resolviendo enlace…' : '📍 Pegar enlace de Google Maps'}
+          </button>
+          {mapsMsg && <p style={{ color: mapsMsg.startsWith('✅') ? '#4ade80' : '#fca5a5', marginTop: 0 }}>{mapsMsg}</p>}
+          {field('Coordenadas del destino (opcional: lat, lng)', coords, setCoords, '16.8620, -99.8820', { inputMode: 'decimal' })}
+          <button
+            onClick={create}
+            disabled={busy}
+            style={{ width: '100%', border: 0, borderRadius: 14, padding: 16, fontSize: 17, fontWeight: 800, background: '#22c55e', color: '#052e12', cursor: 'pointer' }}
+          >
+            {busy ? 'Creando…' : 'Crear enlaces de rastreo'}
+          </button>
+          {error && <p style={{ color: '#fca5a5' }}>{error}</p>}
+          {links && (
+            <div style={{ marginTop: 20, display: 'grid', gap: 12 }}>
+              {linkCard(
+                'cliente',
+                '📲 Para el cliente (WhatsApp)',
+                links.customerUrl,
+                whatsappHref(customerWhatsApp, customerWhatsAppMessage({
+                  orderRef: orderRef || 'Pedido Club BASA',
+                  status: 'preparing',
+                  customerUrl: links.customerUrl,
+                })),
+                customerWhatsApp,
+              )}
+              {linkCard(
+                'repartidor',
+                '🛵 Para el repartidor (GPS)',
+                links.courierUrl,
+                whatsappHref(courierWhatsApp, courierWhatsAppMessage({
+                  orderRef: orderRef || 'Pedido Club BASA',
+                  destinationLabel,
+                  courierUrl: links.courierUrl,
+                })),
+                courierWhatsApp,
+              )}
+              <button
+                type="button"
+                onClick={() => setTab('list')}
+                style={{ ...bigBtn, background: '#1c2220', color: '#fff', border: '1px solid #374151' }}
+              >
+                📋 Ver en Entregas
+              </button>
+            </div>
+          )}
+        </section>
       )}
-      <button
-        type="button"
-        onClick={pasteFromClipboard}
-        disabled={mapsBusy}
-        style={{
-          width: '100%', border: '1px solid #2dd4bf', borderRadius: 14, padding: 14,
-          fontSize: 16, fontWeight: 800, background: '#0f2e2a', color: '#2dd4bf',
-          cursor: 'pointer', marginBottom: 12,
-        }}
-      >
-        {mapsBusy ? 'Resolviendo enlace…' : '📍 Pegar enlace de Google Maps'}
-      </button>
-      {mapsMsg && <p style={{ color: mapsMsg.startsWith('✅') ? '#4ade80' : '#fca5a5', marginTop: 0 }}>{mapsMsg}</p>}
-      {field('Coordenadas del destino (opcional: lat, lng)', coords, setCoords, '16.8620, -99.8820', { inputMode: 'decimal' })}
-      <button
-        onClick={create}
-        disabled={busy}
-        style={{ width: '100%', border: 0, borderRadius: 14, padding: 16, fontSize: 17, fontWeight: 800, background: '#22c55e', color: '#052e12', cursor: 'pointer' }}
-      >
-        {busy ? 'Creando…' : 'Crear enlaces de rastreo'}
-      </button>
-      {error && <p style={{ color: '#fca5a5' }}>{error}</p>}
-      {links && (
-        <div style={{ marginTop: 20, display: 'grid', gap: 12 }}>
-          {linkCard(
-            'cliente',
-            '📲 Para el cliente (WhatsApp)',
-            links.customerUrl,
-            `Hola 💚 Tu pedido de Club BASA va en camino. Puedes seguir tu entrega en vivo aquí: ${links.customerUrl}`,
+
+      {tab === 'list' && (
+        <section>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+            {FILTERS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setFilter(item.key)}
+                style={{
+                  borderRadius: 999, padding: '10px 14px', fontWeight: 800, cursor: 'pointer',
+                  border: '1px solid #374151',
+                  background: filter === item.key ? '#22c55e' : '#1c2220',
+                  color: filter === item.key ? '#052e12' : '#fff',
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => void loadDeliveries()}
+              style={{
+                borderRadius: 999, padding: '10px 14px', fontWeight: 800, cursor: 'pointer',
+                border: '1px solid #2dd4bf', background: '#0f2e2a', color: '#2dd4bf',
+              }}
+            >
+              {listBusy ? 'Actualizando…' : '↻ Actualizar'}
+            </button>
+          </div>
+          {listError && <p style={{ color: '#fca5a5' }}>{listError}</p>}
+          {!user && <p style={{ color: '#9ca3af' }}>Inicia sesión como administrador para ver las entregas.</p>}
+          {user && !listBusy && visible.length === 0 && (
+            <div style={{ background: '#1c2220', borderRadius: 16, padding: 24, textAlign: 'center', color: '#d1d5db' }}>
+              <div style={{ fontSize: 36 }}>🛵</div>
+              <p>No hay entregas en «{FILTERS.find((f) => f.key === filter)?.label}».</p>
+              <p style={{ color: '#9ca3af' }}>Crea una en la pestaña «Nueva entrega».</p>
+            </div>
           )}
-          {linkCard(
-            'repartidor',
-            '🛵 Para el repartidor (GPS)',
-            links.courierUrl,
-            `Entrega Club BASA 🛵 Abre este enlace y toca “Compartir mi ubicación” para que el cliente siga tu ruta: ${links.courierUrl}`,
-          )}
-        </div>
+          <div style={{ display: 'grid', gap: 14 }}>
+            {visible.map(deliveryCard)}
+          </div>
+          <p style={{ color: '#6b7280', fontSize: 13 }}>
+            La lista se actualiza sola cada 15 segundos. Los enlaces no se guardan
+            recuperables: solo su huella segura; por eso se regeneran cuando hace falta.
+          </p>
+        </section>
       )}
     </main>
   );

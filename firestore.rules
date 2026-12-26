@@ -81,5 +81,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    match /deliveryTracking/{id} {
+      // Entregas GPS: contienen hashes de tokens y WhatsApps de coordinación.
+      // Ningún cliente (ni admin desde el navegador) lee o escribe directo:
+      // todo pasa por /api/admin/tracking y /api/tracking/* con Admin SDK,
+      // que verifican rol admin o el token secreto del enlace en servidor.
+      allow read, write: if false;
+    }
   }
 }
