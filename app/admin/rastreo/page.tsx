@@ -7,9 +7,13 @@ import { extractMapsCoords, firstUrl, formatCoords, isShortMapsUrl } from '@/lib
 import {
   STATUS_LABEL,
   capMxPhoneInput,
+  courierConfirmMessage,
+  courierQuoteMessage,
   courierWhatsAppMessage,
   customerWhatsAppMessage,
   extractMxPhone10,
+  googleMapsDirectionsUrl,
+  isGoogleMapsUrl,
   isMxPhone10OrEmpty,
   whatsappHref,
   type DeliveryStatus,
@@ -20,6 +24,12 @@ type Delivery = {
   orderRef: string;
   status: DeliveryStatus;
   destinationLabel: string;
+  destinationLat: number;
+  destinationLng: number;
+  destinationMapsUrl: string;
+  customerName: string;
+  deliveryTime: string;
+  amountDue: number | null;
   customerWhatsApp: string;
   courierWhatsApp: string;
   createdAt: string;
@@ -228,6 +238,9 @@ export default function AdminRastreoPage() {
   const [destinationLabel, setDestinationLabel] = useState('');
   const [customerWhatsApp, setCustomerWhatsApp] = useState('');
   const [courierWhatsApp, setCourierWhatsApp] = useState('');
+  const [deliveryTime, setDeliveryTime] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [amountDue, setAmountDue] = useState('');
   const [mapsLink, setMapsLink] = useState('');
   const [coords, setCoords] = useState('');
   const [mapsMsg, setMapsMsg] = useState('');
@@ -244,6 +257,9 @@ export default function AdminRastreoPage() {
   const [actionBusy, setActionBusy] = useState('');
   const [sessionLinks, setSessionLinks] = useState<Record<string, Links>>({});
   const [phoneDrafts, setPhoneDrafts] = useState<Record<string, { customer: string; courier: string }>>({});
+  const [detailDrafts, setDetailDrafts] = useState<
+    Record<string, { customerName: string; deliveryTime: string; amountDue: string }>
+  >({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
@@ -343,6 +359,25 @@ export default function AdminRastreoPage() {
     }
   };
 
+  const parseAmount = (value: string): number | null | 'invalid' => {
+    const clean = value.trim().replace(/[$,\s]/g, '');
+    if (!clean) return null;
+    const amount = Number(clean);
+    return Number.isFinite(amount) && amount >= 0 ? amount : 'invalid';
+  };
+
+  // Enlace Maps para el repartidor desde el formulario: el original pegado
+  // si es de Google; si no, ruta a las coordenadas capturadas.
+  const formMapsUrl = (): string => {
+    const original = firstUrl(mapsLink.trim());
+    if (original && isGoogleMapsUrl(original)) return original;
+    const [lat, lng] = coords.split(',').map((v) => Number(v.trim()));
+    if (Number.isFinite(lat) && Number.isFinite(lng) && coords.trim()) {
+      return googleMapsDirectionsUrl({ lat, lng });
+    }
+    return '';
+  };
+
   const create = async () => {
     setError('');
     setLinks(null);
@@ -354,6 +389,11 @@ export default function AdminRastreoPage() {
       setError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
       return;
     }
+    const amount = parseAmount(amountDue);
+    if (amount === 'invalid') {
+      setError('La resta por pagar debe ser un monto válido (ej. 155) o dejarse vacía.');
+      return;
+    }
     const [lat, lng] = coords.split(',').map((v) => Number(v.trim()));
     setBusy(true);
     try {
@@ -362,6 +402,10 @@ export default function AdminRastreoPage() {
         destinationLabel,
         customerWhatsApp,
         courierWhatsApp,
+        customerName,
+        deliveryTime,
+        amountDue: amount,
+        destinationMapsUrl: firstUrl(mapsLink.trim()) || '',
         ...(Number.isFinite(lat) && Number.isFinite(lng)
           ? { destinationLat: lat, destinationLng: lng }
           : {}),
@@ -403,8 +447,10 @@ export default function AdminRastreoPage() {
         }));
       }
       setNowMs(Date.now());
+      return data;
     } catch (e) {
       setListError(e instanceof Error ? e.message : 'No se pudo actualizar la entrega.');
+      return null;
     } finally {
       setActionBusy('');
     }
@@ -436,11 +482,49 @@ export default function AdminRastreoPage() {
       setListError('Faltan dígitos: el WhatsApp debe tener 10. Revisa el número del cliente y del repartidor, o déjalos vacíos.');
       return;
     }
+    const details = detailDrafts[delivery.id] || {
+      customerName: delivery.customerName,
+      deliveryTime: delivery.deliveryTime,
+      amountDue: delivery.amountDue != null ? String(delivery.amountDue) : '',
+    };
+    const amount = parseAmount(details.amountDue);
+    if (amount === 'invalid') {
+      setListError('La resta por pagar debe ser un monto válido (ej. 155) o dejarse vacía.');
+      return;
+    }
     void patchDelivery(delivery, {
       action: 'phones',
       customerWhatsApp: draft.customer,
       courierWhatsApp: draft.courier,
+      customerName: details.customerName,
+      deliveryTime: details.deliveryTime,
+      amountDue: amount,
     });
+  };
+
+  const deliveryMapsUrl = (delivery: Delivery) =>
+    googleMapsDirectionsUrl(
+      { lat: delivery.destinationLat, lng: delivery.destinationLng, label: delivery.destinationLabel },
+      delivery.destinationMapsUrl,
+    );
+
+  // Tiempo 2 sin links en sesión: regenera (aviso existente) y abre WhatsApp
+  // ya con el link nuevo del repartidor.
+  const confirmCourier = async (
+    delivery: Delivery,
+    buildMessage: (courierUrl?: string) => string,
+  ) => {
+    if (!window.confirm(
+      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vigencia 6 horas). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
+    )) return;
+    const data = await patchDelivery(delivery, { action: 'regenerate' });
+    if (data?.courierUrl) {
+      window.open(
+        whatsappHref(delivery.courierWhatsApp, buildMessage(data.courierUrl)),
+        '_blank',
+        'noopener,noreferrer',
+      );
+    }
   };
 
   const input: CSSProperties = {
@@ -543,6 +627,37 @@ export default function AdminRastreoPage() {
       destinationLabel: delivery.destinationLabel,
       courierUrl: known?.courierUrl,
     });
+    const details = detailDrafts[delivery.id] || {
+      customerName: delivery.customerName,
+      deliveryTime: delivery.deliveryTime,
+      amountDue: delivery.amountDue != null ? String(delivery.amountDue) : '',
+    };
+    const setDetail = (key: 'customerName' | 'deliveryTime' | 'amountDue', value: string) =>
+      setDetailDrafts((prev) => {
+        const cur = prev[delivery.id] || {
+          customerName: delivery.customerName,
+          deliveryTime: delivery.deliveryTime,
+          amountDue: delivery.amountDue != null ? String(delivery.amountDue) : '',
+        };
+        return { ...prev, [delivery.id]: { ...cur, [key]: value } };
+      });
+    const mapsUrl = deliveryMapsUrl(delivery);
+    const quoteMsg = courierQuoteMessage({
+      orderRef: delivery.orderRef,
+      destinationLabel: delivery.destinationLabel,
+      mapsUrl,
+      deliveryTime: details.deliveryTime,
+    });
+    const confirmMsg = (courierUrl?: string) => courierConfirmMessage({
+      orderRef: delivery.orderRef,
+      customerName: details.customerName,
+      customerPhone10: draft.customer,
+      deliveryTime: details.deliveryTime,
+      destinationLabel: delivery.destinationLabel,
+      mapsUrl,
+      amountDue: (() => { const a = parseAmount(details.amountDue); return a === 'invalid' ? null : a; })(),
+      courierUrl,
+    });
     const working = actionBusy === delivery.id;
     // Antes de abrir WhatsApp: número incompleto en el campo no se envía con error.
     const guardWhatsApp = (draftPhone: string) => (e: MouseEvent) => {
@@ -569,6 +684,13 @@ export default function AdminRastreoPage() {
         </div>
         <div style={{ color: '#d1d5db', fontSize: 14, display: 'grid', gap: 3 }}>
           <span>📍 {delivery.destinationLabel || 'Destino sin etiqueta'}</span>
+          {(delivery.deliveryTime || delivery.customerName || delivery.amountDue != null) && (
+            <span>
+              {delivery.deliveryTime ? `🕙 ${delivery.deliveryTime}` : ''}
+              {delivery.customerName ? ` · 👤 ${delivery.customerName}` : ''}
+              {delivery.amountDue != null ? ` · Resta por pagar $${delivery.amountDue.toLocaleString('es-MX')}` : ''}
+            </span>
+          )}
           <span>Creada: {fmtTime(delivery.createdAt)} · Vence: {fmtTime(delivery.expiresAt)}</span>
           <span>Última ubicación: {fmtTime(delivery.courierUpdatedAt)} · {gpsState(delivery, nowMs)}</span>
           {delivery.deliveredAt && <span>✅ Entregado: {fmtTime(delivery.deliveredAt)}</span>}
@@ -606,6 +728,41 @@ export default function AdminRastreoPage() {
           >
             🛵 WhatsApp repartidor
           </a>
+          <a
+            href={whatsappHref(delivery.courierWhatsApp, quoteMsg)}
+            onClick={guardWhatsApp(draft.courier)}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...bigBtn, background: '#f59e0b', color: '#451a03' }}
+          >
+            💬 Cotizar con repartidor
+          </a>
+          {known ? (
+            <a
+              href={whatsappHref(delivery.courierWhatsApp, confirmMsg(known.courierUrl))}
+              onClick={guardWhatsApp(draft.courier)}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ ...bigBtn, background: '#16a34a', color: '#fff' }}
+            >
+              ✅ Confirmar al repartidor
+            </a>
+          ) : delivery.status !== 'delivered' ? (
+            <button
+              type="button"
+              disabled={working}
+              onClick={() => {
+                if (!isMxPhone10OrEmpty(draft.courier)) {
+                  setListError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número y toca «Guardar WhatsApps y datos» antes de enviar.');
+                  return;
+                }
+                void confirmCourier(delivery, confirmMsg);
+              }}
+              style={{ ...bigBtn, background: '#16a34a', color: '#fff' }}
+            >
+              ✅ Confirmar al repartidor
+            </button>
+          ) : null}
           {delivery.status !== 'delivered' && (
             <button
               type="button"
@@ -617,6 +774,11 @@ export default function AdminRastreoPage() {
             </button>
           )}
         </div>
+        <p style={{ color: '#9ca3af', margin: 0, fontSize: 13 }}>
+          «Cotizar con repartidor» va antes del anticipo y no lleva nombre ni teléfono
+          del cliente. «Confirmar al repartidor» úsalo cuando el cliente ya transfirió
+          el anticipo: ahí sí van su nombre y teléfono.
+        </p>
         {(!delivery.customerWhatsApp || !delivery.courierWhatsApp) && (
           <p style={{ color: '#9ca3af', margin: 0, fontSize: 13 }}>
             Sin WhatsApp guardado, el botón abre WhatsApp para elegir contacto.
@@ -647,13 +809,36 @@ export default function AdminRastreoPage() {
               return { ...prev, [delivery.id]: { ...cur, courier: v } };
             })}
           />
+          <div style={{ display: 'grid', gap: 8 }}>
+            <input
+              style={input}
+              value={details.customerName}
+              onChange={(e) => setDetail('customerName', e.target.value)}
+              placeholder="Nombre del cliente (opcional, solo para confirmar al repartidor)"
+            />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <input
+                style={{ ...input, flex: '1 1 150px', width: 'auto' }}
+                value={details.deliveryTime}
+                onChange={(e) => setDetail('deliveryTime', e.target.value)}
+                placeholder="Hora de entrega (ej. 10:30 a. m.)"
+              />
+              <input
+                style={{ ...input, flex: '1 1 150px', width: 'auto' }}
+                value={details.amountDue}
+                onChange={(e) => setDetail('amountDue', e.target.value)}
+                placeholder="Resta por pagar $ (opcional)"
+                inputMode="decimal"
+              />
+            </div>
+          </div>
           <button
             type="button"
             disabled={working}
             onClick={() => savePhones(delivery)}
             style={{ ...bigBtn, background: '#111', color: '#fff', border: '1px solid #374151' }}
           >
-            Guardar WhatsApps
+            Guardar WhatsApps y datos
           </button>
         </div>
 
@@ -725,6 +910,9 @@ export default function AdminRastreoPage() {
           </p>
           {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
           {field('Destino visible para el cliente', destinationLabel, setDestinationLabel, 'Hotel Real Bananas')}
+          {field('Hora de entrega (opcional)', deliveryTime, setDeliveryTime, '10:30 a. m.')}
+          {field('Nombre del cliente (opcional)', customerName, setCustomerName, 'Solo se envía al confirmar, tras el anticipo')}
+          {field('Resta por pagar $ (opcional)', amountDue, setAmountDue, '155', { inputMode: 'decimal' })}
           <PhoneField
             label="WhatsApp del cliente (opcional, 10 dígitos)"
             value={customerWhatsApp}
@@ -762,6 +950,36 @@ export default function AdminRastreoPage() {
           </button>
           {mapsMsg && <p style={{ color: mapsMsg.startsWith('✅') ? '#4ade80' : '#fca5a5', marginTop: 0 }}>{mapsMsg}</p>}
           {field('Coordenadas del destino (opcional: lat, lng)', coords, setCoords, '16.8620, -99.8820', { inputMode: 'decimal' })}
+          <div style={{ background: '#1c2220', borderRadius: 14, padding: 14, marginBottom: 12 }}>
+            <b>Flujo repartidor · Tiempo 1: cotizar</b>
+            <p style={{ color: '#9ca3af', fontSize: 13, margin: '6px 0 10px' }}>
+              Antes del anticipo: le preguntas si puede entregar en el enlace de
+              Google Maps a la hora indicada y cuánto cobra. No lleva nombre ni
+              teléfono del cliente. Pega primero el enlace de Maps o las coordenadas.
+            </p>
+            <a
+              href={whatsappHref(courierWhatsApp, courierQuoteMessage({
+                orderRef: orderRef || 'Pedido Club BASA',
+                destinationLabel,
+                mapsUrl: formMapsUrl(),
+                deliveryTime,
+              }))}
+              onClick={(e) => {
+                if (!isMxPhone10OrEmpty(courierWhatsApp)) {
+                  e.preventDefault();
+                  setError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número del repartidor antes de enviar.');
+                } else if (!formMapsUrl()) {
+                  e.preventDefault();
+                  setError('Pega primero el enlace de Google Maps del destino (o las coordenadas) para cotizar con el repartidor.');
+                }
+              }}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ ...bigBtn, display: 'block', background: '#f59e0b', color: '#451a03' }}
+            >
+              💬 Cotizar con repartidor
+            </a>
+          </div>
           <button
             onClick={create}
             disabled={busy}
@@ -794,6 +1012,39 @@ export default function AdminRastreoPage() {
                 })),
                 courierWhatsApp,
               )}
+              <div style={{ background: '#1c2220', borderRadius: 14, padding: 14 }}>
+                <b>Flujo repartidor · Tiempo 2: confirmar</b>
+                <p style={{ color: '#9ca3af', fontSize: 13, margin: '6px 0 10px' }}>
+                  Úsalo cuando el cliente ya transfirió el anticipo: lleva su nombre,
+                  teléfono, hora, destino, resta por pagar y el link del repartidor.
+                </p>
+                <a
+                  href={whatsappHref(courierWhatsApp, courierConfirmMessage({
+                    orderRef: orderRef || 'Pedido Club BASA',
+                    customerName,
+                    customerPhone10: customerWhatsApp,
+                    deliveryTime,
+                    destinationLabel,
+                    mapsUrl: formMapsUrl() || googleMapsDirectionsUrl({
+                      lat: Number(coords.split(',')[0]) || 0,
+                      lng: Number(coords.split(',')[1]) || 0,
+                    }),
+                    amountDue: (() => { const a = parseAmount(amountDue); return a === 'invalid' ? null : a; })(),
+                    courierUrl: links.courierUrl,
+                  }))}
+                  onClick={(e) => {
+                    if (!isMxPhone10OrEmpty(courierWhatsApp)) {
+                      e.preventDefault();
+                      setError('Faltan dígitos: el WhatsApp debe tener 10. Completa el número del repartidor antes de enviar.');
+                    }
+                  }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ ...bigBtn, display: 'block', background: '#16a34a', color: '#fff' }}
+                >
+                  ✅ Confirmar al repartidor
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => setTab('list')}

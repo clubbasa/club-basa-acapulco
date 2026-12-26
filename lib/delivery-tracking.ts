@@ -21,6 +21,14 @@ export type DeliveryTracking = {
   etaMinutes?: number;
   events: DeliveryEvent[];
   whatsapp: string;
+  /** Enlace original de Google Maps del destino, si el admin lo pegó. */
+  destinationMapsUrl?: string;
+  /** Folio corto público de la entrega (nunca texto de prueba). */
+  folio?: string;
+  /** Contenido del pedido para el cliente, sin nombre ni teléfono. */
+  orderSummary?: string;
+  /** Resta por pagar en pesos, solo si el admin la registró. */
+  amountDue?: number;
 };
 
 export const CLUB_BASA_ORIGIN: DeliveryPoint = {
@@ -175,5 +183,145 @@ export function courierWhatsAppMessage(args: {
   const link = args.courierUrl
     ? `\nAbre este enlace y toca “Compartir mi ubicación” para que el cliente siga tu ruta: ${args.courierUrl}`
     : '\nAbre tu enlace de repartidor y toca “Compartir mi ubicación”.';
-  return `Entrega Club BASA 🛵 Pedido: ${args.orderRef}${destino}${link}`;
+  return `Hola Amigo 🛵 Entrega Club BASA. Pedido: ${args.orderRef}${destino}${link}`;
+}
+
+/**
+ * Enlace «Cómo llegar» de Google Maps: el enlace original que pegó el admin
+ * si existe y es de Google; si no, ruta a las coordenadas del destino.
+ */
+export function googleMapsDirectionsUrl(
+  destination: DeliveryPoint,
+  mapsUrl?: string | null,
+): string {
+  const original = (mapsUrl || '').trim();
+  if (isGoogleMapsUrl(original)) return original;
+  return `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}`;
+}
+
+/** true solo para enlaces https de Google Maps (no cualquier URL pegada). */
+export function isGoogleMapsUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:') return false;
+    const host = url.hostname.toLowerCase();
+    return (
+      host === 'maps.app.goo.gl' ||
+      host === 'goo.gl' ||
+      host === 'maps.google.com' ||
+      ((host === 'google.com' || host === 'www.google.com') &&
+        url.pathname.startsWith('/maps'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tiempo 1 del flujo repartidor: cotizar la entrega ANTES del anticipo.
+ * Solo lleva destino (enlace Maps), hora y pedido: nunca nombre ni
+ * teléfono del cliente.
+ */
+export function courierQuoteMessage(args: {
+  orderRef: string;
+  destinationLabel?: string;
+  mapsUrl: string;
+  deliveryTime?: string;
+}): string {
+  const hora = args.deliveryTime?.trim() ? ` a las ${args.deliveryTime.trim()}` : '';
+  const destino = args.destinationLabel?.trim() ? ` (${args.destinationLabel.trim()})` : '';
+  return (
+    `Hola Amigo, ¿puedes entregar aquí${hora}?${destino}\n${args.mapsUrl}\n` +
+    `Es ${args.orderRef} de Club BASA. ¿Cuánto cobras por la entrega?`
+  );
+}
+
+/**
+ * Tiempo 2 del flujo repartidor: confirmar la entrega cuando el cliente ya
+ * transfirió el anticipo. Recién aquí van nombre y teléfono del cliente,
+ * para que el repartidor se comunique directo por llamada o WhatsApp.
+ */
+export function courierConfirmMessage(args: {
+  orderRef: string;
+  customerName?: string;
+  customerPhone10?: string;
+  deliveryTime?: string;
+  destinationLabel?: string;
+  mapsUrl: string;
+  amountDue?: number | null;
+  courierUrl?: string;
+}): string {
+  const lines = ['Hola Amigo, entrega confirmada 🛵'];
+  if (args.customerName?.trim()) lines.push(`Cliente: ${args.customerName.trim()}`);
+  if (args.customerPhone10?.trim()) lines.push(`Teléfono: ${args.customerPhone10.trim()}`);
+  if (args.deliveryTime?.trim()) lines.push(`Hora: ${args.deliveryTime.trim()}`);
+  const destino = args.destinationLabel?.trim() ? `Destino: ${args.destinationLabel.trim()}\n` : '';
+  lines.push(`${destino}${args.mapsUrl}`);
+  lines.push(`Pedido: ${args.orderRef}`);
+  if (typeof args.amountDue === 'number' && Number.isFinite(args.amountDue) && args.amountDue > 0) {
+    lines.push(`Resta por pagar: $${args.amountDue.toLocaleString('es-MX')}`);
+  }
+  if (args.courierUrl) {
+    lines.push(
+      `Tu enlace para compartir tu ubicación: ${args.courierUrl}\n` +
+      'Ábrelo y toca “Compartir mi ubicación” para que el cliente siga tu ruta.',
+    );
+  }
+  return lines.join('\n');
+}
+
+/** Quita estados duplicados consecutivos del historial (datos viejos incluidos). */
+export function dedupeConsecutiveEvents(events: DeliveryEvent[]): DeliveryEvent[] {
+  const out: DeliveryEvent[] = [];
+  for (const event of events || []) {
+    if (out.length && out[out.length - 1].status === event.status) continue;
+    out.push(event);
+  }
+  return out;
+}
+
+/** Agrega un evento solo si cambia el estado respecto al último registrado. */
+export function appendEventIfChanged(
+  events: DeliveryEvent[],
+  event: DeliveryEvent,
+): DeliveryEvent[] {
+  const clean = dedupeConsecutiveEvents(events || []);
+  if (clean.length && clean[clean.length - 1].status === event.status) return clean;
+  return [...clean, event];
+}
+
+const TEST_REF = /^(test|prueba|demo)\b/i;
+
+/**
+ * Contenido del pedido visible para el cliente. Nunca devuelve texto de
+ * prueba («Test 2»), el genérico ni el nombre del cliente si venía en la
+ * referencia admin (ej. «Six surtido · Gloria» -> «Six surtido»).
+ */
+export function publicOrderSummary(
+  orderRef: unknown,
+  customerName?: string | null,
+): string | undefined {
+  if (typeof orderRef !== 'string') return undefined;
+  let value = orderRef.trim();
+  if (!value || TEST_REF.test(value) || value === 'Pedido Club BASA') return undefined;
+  const name = (customerName || '').trim();
+  if (name) {
+    value = value.split(name).join(' ');
+  }
+  value = value
+    .replace(/\s*[·|,-]\s*$/g, '')
+    .replace(/^\s*[·|,-]\s*/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  if (!value || TEST_REF.test(value)) return undefined;
+  return value.slice(0, 80);
+}
+
+/** Folio corto público desde el id interno; vacío si no hay id real. */
+export function publicFolio(id: unknown): string | undefined {
+  if (typeof id !== 'string') return undefined;
+  const clean = id.replace(/[^A-Za-z0-9]/g, '');
+  if (clean.length < 4) return undefined;
+  return `Folio ${clean.slice(0, 6).toUpperCase()}`;
 }

@@ -2,7 +2,10 @@ import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { getAdminDb } from '@/lib/firebase-admin';
 import {
   CLUB_BASA_ORIGIN,
+  dedupeConsecutiveEvents,
   etaMinutes,
+  publicFolio,
+  publicOrderSummary,
   type DeliveryStatus,
   type DeliveryTracking,
 } from '@/lib/delivery-tracking';
@@ -37,6 +40,12 @@ export type TrackingDoc = {
    */
   customerWhatsApp?: string;
   courierWhatsApp?: string;
+  /** Datos de coordinación SOLO admin (flujo repartidor en dos tiempos). */
+  customerName?: string;
+  deliveryTime?: string;
+  amountDue?: number;
+  /** Enlace original de Google Maps del destino pegado por el admin. */
+  destinationMapsUrl?: string;
   deliveredAt?: string;
   linksRegeneratedAt?: string;
 };
@@ -75,12 +84,12 @@ export const findByCustomerToken = (token: string) => findByHash('customerTokenH
 export const findByCourierToken = (token: string) => findByHash('courierTokenHash', token);
 
 /** Lo único que ve el cliente: sin teléfono, sin nombre, sin tokens. */
-export function toPublicTracking(data: TrackingDoc): DeliveryTracking {
+export function toPublicTracking(data: TrackingDoc, id?: string): DeliveryTracking {
   const courier = data.courier
     ? { lat: data.courier.lat, lng: data.courier.lng, updatedAt: data.courier.updatedAt, label: 'Ubicación en vivo' }
     : undefined;
   return {
-    orderId: data.orderRef,
+    orderId: publicFolio(id) || 'Pedido Club BASA',
     status: data.status,
     origin: CLUB_BASA_ORIGIN,
     destination: data.destination,
@@ -89,8 +98,14 @@ export function toPublicTracking(data: TrackingDoc): DeliveryTracking {
       courier && data.status === 'on_the_way'
         ? etaMinutes(courier, data.destination)
         : undefined,
-    events: data.events,
+    events: dedupeConsecutiveEvents(data.events),
     whatsapp: '527445887237',
+    destinationMapsUrl: data.destinationMapsUrl,
+    folio: publicFolio(id),
+    orderSummary: publicOrderSummary(data.orderRef, data.customerName),
+    ...(typeof data.amountDue === 'number' && data.amountDue > 0
+      ? { amountDue: data.amountDue }
+      : {}),
   };
 }
 
@@ -106,6 +121,12 @@ export function toAdminDelivery(id: string, data: TrackingDoc) {
     orderRef: data.orderRef,
     status: data.status,
     destinationLabel: data.destination.label || '',
+    destinationLat: data.destination.lat,
+    destinationLng: data.destination.lng,
+    destinationMapsUrl: data.destinationMapsUrl || '',
+    customerName: data.customerName || '',
+    deliveryTime: data.deliveryTime || '',
+    amountDue: typeof data.amountDue === 'number' ? data.amountDue : null,
     customerWhatsApp: data.customerWhatsApp || '',
     courierWhatsApp: data.courierWhatsApp || '',
     createdAt: data.createdAt,
