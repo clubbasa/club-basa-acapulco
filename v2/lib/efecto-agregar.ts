@@ -33,8 +33,9 @@ function sonar(llega: number) {
 
 const visible = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector)).find((el) => el.getBoundingClientRect().width > 0);
 
-export function efectoAgregar(imagen?: string) {
-  const destino = visible('.tabbar a[href="/carrito"], header nav a[href="/carrito"]');
+/** `hacia` cambia el destino: así las piezas del six caen en su hueco de la caja. */
+export function efectoAgregar(imagen?: string, hacia?: HTMLElement | null) {
+  const destino = hacia ?? visible('.tabbar a[href="/carrito"], header nav a[href="/carrito"]');
   const vuela = !!destino && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   sonar(vuela ? 0.6 : 0);
   if (!destino || !vuela) return;
