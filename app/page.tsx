@@ -24,6 +24,8 @@ import FeaturedScenes from '@/components/FeaturedScenes';
 import MenuCatalogSection from '@/components/MenuCatalogSection';
 import ClosingScenes from '@/components/ClosingScenes';
 import ProductModal from '@/components/ProductModal';
+import BottomNav from '@/components/BottomNav';
+import { deliveryFee, type DeliveryMethod } from '@/lib/delivery';
 import { flyToCart } from '@/lib/fly-to-cart';
 
 export default function Home() {
@@ -46,12 +48,15 @@ export default function Home() {
   const [editingComboSelections, setEditingComboSelections] = useState<ComboSelections | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [heroPassed, setHeroPassed] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [user, setUser] = useState<User | null>(null);
   const [profileContact, setProfileContact] = useState<{ name?: string; whatsapp?: string }>({});
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
+  // Entrega restaurada de la versión anterior: club / punto $30 / domicilio por cotizar.
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('club');
+  const [deliveryDay, setDeliveryDay] = useState('');
+  const [deliveryTime, setDeliveryTime] = useState('');
 
   useEffect(() => {
     const stored = localStorage.getItem('clubbasa-theme');
@@ -152,14 +157,6 @@ export default function Home() {
   }, [selectedProduct]);
 
   useEffect(() => {
-    const hero = document.getElementById('hero');
-    if (!hero) return;
-    const io = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting), { threshold: 0 });
-    io.observe(hero);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
     if (!sections.length) return;
     const seen = new Set<string>();
@@ -207,16 +204,18 @@ export default function Home() {
     if (line) setCartQty(lineId, line.qty - 1);
   };
   const handleCheckout = () => {
-    track('whatsapp_order', { value: subtotal });
-    const message = buildOrder(cartLines);
+    const fee = deliveryFee(deliveryMethod);
+    track('whatsapp_order', { value: subtotal + (fee ?? 0) });
     const contact = user
       ? { name: profileContact.name, phone: profileContact.whatsapp }
       : { name: guestName.trim() || undefined, phone: guestPhone.trim() || undefined };
+    const delivery = { method: deliveryMethod, day: deliveryDay || undefined, time: deliveryTime || undefined };
+    const message = buildOrder(cartLines, { customerName: contact.name, delivery });
     // Registro del pedido en Firestore para historial/trazabilidad: es aditivo y
     // nunca debe bloquear ni retrasar la redirección a WhatsApp, que sigue siendo
     // el mecanismo real de confirmación del pedido.
     (user ? user.getIdToken() : Promise.resolve(undefined))
-      .then((token) => createOrderRequest(cartLines, contact, message, token))
+      .then((token) => createOrderRequest(cartLines, contact, message, token, delivery))
       .catch((error) => console.error('No se pudo registrar el pedido en el historial.', error));
     window.location.href = waLink(message);
   };
@@ -309,13 +308,6 @@ export default function Home() {
 
     <Footer/>
 
-    {/* CTA sticky móvil: solo tras salir del hero, y solo si el carrito flotante no está ya visible (no compiten por espacio) */}
-    {heroPassed && cartLines.length === 0 && <a
-      className="stickyOrderCta"
-      href={waLink('Hola Club BASA, quiero hacer un pedido.')}
-      onClick={() => track('cta_click', { cta: 'sticky_order' })}
-    >🛒 Pedir ahora</a>}
-
     {selectedProduct && <ProductModal
       product={selectedProduct}
       imagesLocked={imagesLocked}
@@ -403,6 +395,15 @@ export default function Home() {
       guestPhone={guestPhone}
       onGuestNameChange={setGuestName}
       onGuestPhoneChange={setGuestPhone}
+      deliveryMethod={deliveryMethod}
+      onDeliveryMethodChange={setDeliveryMethod}
+      deliveryDay={deliveryDay}
+      deliveryTime={deliveryTime}
+      onDeliveryDayChange={setDeliveryDay}
+      onDeliveryTimeChange={setDeliveryTime}
     />
+
+    {/* Barra inferior móvil restaurada: Inicio · Menú · Envío · Llegar · Pedido */}
+    <BottomNav count={cartCount} onOpenMenu={openMenu} onOpenCart={() => setCartDrawerOpen(true)} />
   </>;
 }

@@ -48,11 +48,17 @@ export function flyToCart({ source, imageSrc }: FlyOptions): number {
   }
   document.body.appendChild(clone);
 
-  // La barra del carrito puede no existir todavía (primer producto): React la
-  // pinta tras agregar, así que esperamos dos frames para medir su posición
-  // real; si aun así no aparece, volamos a donde aparecerá, abajo al centro.
+  // Destino: el ícono Pedido de la barra inferior en móvil o la barra del
+  // carrito en escritorio; ambos llevan data-cart-target y solo uno está
+  // visible según el ancho. Esperamos dos frames para que React pinte la
+  // barra del carrito si es el primer producto; si aun así no hay destino
+  // visible, volamos abajo al centro.
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const target = document.querySelector<HTMLElement>('[data-cart-target]');
+    const candidates = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-target]'));
+    const target = candidates.find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+    });
     const rect = target?.getBoundingClientRect();
     const endX = rect ? rect.left + Math.min(56, rect.width / 2) - size / 2 : window.innerWidth / 2 - size / 2;
     const endY = rect ? rect.top + rect.height / 2 - size / 2 : window.innerHeight - 64 - size / 2;

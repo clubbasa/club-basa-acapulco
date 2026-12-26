@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { CartLine } from '@/lib/cart';
+import { DELIVERY_OPTIONS, deliveryFee, type DeliveryMethod } from '@/lib/delivery';
 import ConfirmDialog from './ConfirmDialog';
 
 type Props = {
@@ -23,13 +24,23 @@ type Props = {
   guestPhone: string;
   onGuestNameChange: (value: string) => void;
   onGuestPhoneChange: (value: string) => void;
+  deliveryMethod: DeliveryMethod;
+  onDeliveryMethodChange: (method: DeliveryMethod) => void;
+  deliveryDay: string;
+  deliveryTime: string;
+  onDeliveryDayChange: (value: string) => void;
+  onDeliveryTimeChange: (value: string) => void;
 };
 
-export default function CartDrawer({ lines, subtotal, count, open, onOpenChange, onIncrement, onDecrement, onRemove, onDuplicate, onEdit, onClear, onCheckout, onViewMenu, showGuestFields, guestName, guestPhone, onGuestNameChange, onGuestPhoneChange }: Props) {
+export default function CartDrawer({ lines, subtotal, count, open, onOpenChange, onIncrement, onDecrement, onRemove, onDuplicate, onEdit, onClear, onCheckout, onViewMenu, showGuestFields, guestName, guestPhone, onGuestNameChange, onGuestPhoneChange, deliveryMethod, onDeliveryMethodChange, deliveryDay, deliveryTime, onDeliveryDayChange, onDeliveryTimeChange }: Props) {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [isCartExpanded, setIsCartExpanded] = useState(true);
 
   const cartInfo = `${count} ${count === 1 ? 'artículo' : 'artículos'}, $${subtotal}`;
+  // Solo el costo fijo de la ruta ($30) suma al total; a domicilio se cotiza
+  // con la ubicación y nunca se suma una tarifa sin confirmar.
+  const fee = deliveryFee(deliveryMethod);
+  const total = subtotal + (fee ?? 0);
 
   return (
     <>
@@ -99,10 +110,48 @@ export default function CartDrawer({ lines, subtotal, count, open, onOpenChange,
                 ))}
               </ul>
 
+              {/* Entrega restaurada de la versión anterior: En el club / En un punto $30 / A domicilio: se cotiza */}
+              <fieldset className="deliveryOptions">
+                <legend>¿Cómo lo recibes?</legend>
+                <div className="deliveryGrid" role="radiogroup" aria-label="Forma de entrega">
+                  {DELIVERY_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={deliveryMethod === option.id}
+                      className={`deliveryOption${deliveryMethod === option.id ? ' active' : ''}`}
+                      onClick={() => onDeliveryMethodChange(option.id)}
+                    >
+                      <strong>{option.label}</strong>
+                      <span>{option.detail}</span>
+                    </button>
+                  ))}
+                </div>
+                {deliveryMethod === 'domicilio' && (
+                  <p className="small deliveryNote">
+                    Zonas de referencia: cercana $60 aprox. · ampliada $80 aprox. El costo final se cotiza con tu ubicación. <a href="/cotiza-envio">Cotizar envío</a>
+                  </p>
+                )}
+                <div className="deliveryWhen">
+                  <div className="field">
+                    <label htmlFor="delivery-day">Día (opcional)</label>
+                    <input id="delivery-day" type="date" value={deliveryDay} onChange={(event) => onDeliveryDayChange(event.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="delivery-time">Hora (opcional)</label>
+                    <input id="delivery-time" type="time" value={deliveryTime} onChange={(event) => onDeliveryTimeChange(event.target.value)} />
+                  </div>
+                </div>
+              </fieldset>
+
               <div className="cartSummary">
                 <div className="cartSummaryRow"><span>Subtotal</span><span>${subtotal}</span></div>
-                <div className="cartSummaryRow"><span>Envío</span><span>Por confirmar</span></div>
-                <div className="cartSummaryRow cartSummaryTotal"><span>Total</span><span>${subtotal}</span></div>
+                <div className="cartSummaryRow">
+                  <span>{deliveryMethod === 'club' ? 'Recoger en el club' : deliveryMethod === 'punto' ? 'Entrega en un punto' : 'Envío a domicilio'}</span>
+                  <span>{fee === null ? 'Por cotizar' : fee === 0 ? 'Sin costo' : `$${fee}`}</span>
+                </div>
+                <div className="cartSummaryRow cartSummaryTotal"><span>Total</span><span>${total}{fee === null ? ' + envío' : ''}</span></div>
               </div>
 
               {showGuestFields && <div className="cartGuestFields">

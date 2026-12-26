@@ -2,6 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase-admin';
 import { getCombo } from '@/lib/combos';
 import { VARIANT_GROUPS } from '@/lib/variants';
+import { deliveryFee, isDeliveryMethod } from '@/lib/delivery';
 import { enforceRateLimit, errorResponse, readJsonBody, successResponse } from '@/lib/api-abuse';
 
 export const runtime = 'nodejs';
@@ -164,7 +165,7 @@ export async function POST(req: Request) {
   const body = parsed.data;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('Solicitud inválida.', 400);
 
-  const { items: rawItems, customer: rawCustomer, whatsappMessage: rawWhatsappMessage } = body as Record<string, unknown>;
+  const { items: rawItems, customer: rawCustomer, whatsappMessage: rawWhatsappMessage, delivery: rawDelivery } = body as Record<string, unknown>;
   if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 30) return errorResponse('El pedido no tiene artículos válidos.', 400);
 
   let customerId: string | null = null;
@@ -194,6 +195,15 @@ export async function POST(req: Request) {
 
   const subtotal = items.reduce((sum, item) => sum + (item.lineTotal as number), 0);
 
+  // Entrega: el método se valida contra la lista cerrada y el costo fijo
+  // ($30 en un punto) lo pone el servidor, nunca el cliente. A domicilio el
+  // costo queda por cotizar (null) y no suma al total.
+  const deliveryInput = rawDelivery && typeof rawDelivery === 'object' ? rawDelivery as Record<string, unknown> : {};
+  const deliveryMethod = isDeliveryMethod(deliveryInput.method) ? deliveryInput.method : 'club';
+  const fee = deliveryFee(deliveryMethod);
+  const deliveryDay = typeof deliveryInput.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(deliveryInput.day) ? deliveryInput.day : undefined;
+  const deliveryTime = typeof deliveryInput.time === 'string' && /^\d{2}:\d{2}$/.test(deliveryInput.time) ? deliveryInput.time : undefined;
+
   const customerInput = rawCustomer && typeof rawCustomer === 'object' ? rawCustomer as Record<string, unknown> : {};
   const name = typeof customerInput.name === 'string' ? customerInput.name.trim().slice(0, 200) : '';
   const phone = typeof customerInput.phone === 'string' ? customerInput.phone.trim().slice(0, 40) : '';
@@ -207,7 +217,11 @@ export async function POST(req: Request) {
       customer: stripUndefined({ name: name || undefined, phone: phone || undefined, email: email || undefined }),
       items,
       subtotal,
-      total: subtotal,
+      deliveryMethod,
+      deliveryFee: fee,
+      ...(deliveryDay ? { deliveryDay } : {}),
+      ...(deliveryTime ? { deliveryTime } : {}),
+      total: subtotal + (fee ?? 0),
       status: 'pending',
       whatsappMessage,
       createdAt: FieldValue.serverTimestamp(),

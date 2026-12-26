@@ -1,6 +1,7 @@
 import { collection, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore';
 import { db } from './firebase';
 import type { CartLine, ComboComponent, ConfigurationGroup } from './cart';
+import type { DeliveryMethod, DeliverySelection } from './delivery';
 
 export type OrderCustomer = { name?: string; phone?: string; email?: string };
 
@@ -25,6 +26,10 @@ export type Order = {
   customer?: OrderCustomer;
   items: OrderItem[];
   subtotal: number;
+  deliveryMethod?: DeliveryMethod;
+  deliveryFee?: number | null;
+  deliveryDay?: string;
+  deliveryTime?: string;
   total: number;
   status: string;
   whatsappMessage?: string;
@@ -50,12 +55,13 @@ export async function createOrderRequest(
   customer: OrderCustomer,
   whatsappMessage: string,
   idToken?: string,
+  delivery?: DeliverySelection,
 ): Promise<{ ok: true; orderId: string } | { ok: false; error: string }> {
   try {
     const response = await fetch('/api/orders/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
-      body: JSON.stringify({ items: lines.filter((line) => line.qty > 0).map(cartLineToOrderInput), customer, whatsappMessage }),
+      body: JSON.stringify({ items: lines.filter((line) => line.qty > 0).map(cartLineToOrderInput), customer, whatsappMessage, delivery }),
     });
     const payload = await response.json();
     if (!response.ok || !payload.ok) return { ok: false, error: payload.error || 'No se pudo registrar el pedido.' };
