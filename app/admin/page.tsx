@@ -488,7 +488,7 @@ export default function Admin() {
   };
 
   if (loading) return <main className="container" style={{ padding: '80px 0' }}><h1>Panel de administración</h1><p>Cargando permisos…</p></main>;
-  if (!user) return <main className="container" style={{ padding: '80px 0' }}><h1>Panel de administración</h1><p>Inicia sesión para continuar.</p><a className="btn primary" href="/login">Entrar</a></main>;
+  if (!user) return <main className="container" style={{ padding: '80px 0' }}><h1>Panel de administración</h1><p>Inicia sesión para continuar.</p><a className="btn primary" href="/login?next=/admin">Entrar</a></main>;
   if (!isAdmin) return <main className="container" style={{ padding: '80px 0' }}><h1>Panel de administración</h1><p>Redirigiendo…</p></main>;
 
   const customerTags = Array.from(new Set(customers.map((item) => item.tag).filter((tag): tag is string => !!tag))).sort();
@@ -497,7 +497,10 @@ export default function Admin() {
   return <main className="container" style={{ padding: '50px 0 90px' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
       <div><span className="eyebrow">Admin • Firestore + Cloudflare R2</span><h1>Catálogo Club BASA</h1><p>Productos, categorías, precios, imágenes y videos se administran desde aquí.</p></div>
-      <button type="button" className="btn secondary" onClick={() => signOut(auth)}>Cerrar sesión</button>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <a className="btn primary" href="/admin/rastreo">🛵 Generar links de rastreo</a>
+        <button type="button" className="btn secondary" onClick={() => signOut(auth)}>Cerrar sesión</button>
+      </div>
     </div>
     {message && <div className="card" style={{ margin: '18px 0' }}>{message}</div>}
 

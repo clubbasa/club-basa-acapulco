@@ -3,6 +3,23 @@
 import { useState } from 'react';
 import Footer from '@/components/Footer';
 
+/**
+ * Destinos permitidos tras iniciar sesión (parámetro ?next=).
+ * Lista cerrada de rutas internas: cualquier otro valor (URL externa,
+ * //otro-dominio, etc.) se ignora y se entra al panel, sin open redirect.
+ */
+const ALLOWED_NEXT = new Set(['/admin', '/admin/rastreo', '/mi-cuenta']);
+
+function safeNextPath(): string {
+  try {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && ALLOWED_NEXT.has(next)) return next;
+  } catch {
+    // Sin parámetro válido se entra al panel como siempre.
+  }
+  return '/admin';
+}
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +40,7 @@ export default function Login() {
       ]);
 
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      window.location.assign('/admin');
+      window.location.assign(safeNextPath());
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
       const rawMessage = err instanceof Error ? err.message : '';

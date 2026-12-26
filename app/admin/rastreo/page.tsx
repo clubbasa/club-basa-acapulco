@@ -213,7 +213,7 @@ export default function AdminRastreoPage() {
       </p>
       {!user && (
         <p style={{ color: '#fca5a5' }}>
-          No hay sesión. Entra primero en <a href="/login" style={{ color: '#2dd4bf' }}>/login</a> y regresa aquí.
+          No hay sesión. <a href="/login?next=/admin/rastreo" style={{ color: '#2dd4bf', fontWeight: 800 }}>Inicia sesión</a> y regresas aquí automáticamente para generar los links.
         </p>
       )}
       {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
