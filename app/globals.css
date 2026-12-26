@@ -157,8 +157,8 @@
 /* Efecto "panquecito vuela al carrito": clon circular que vuela del botón
    tocado a la barra del carrito (ver lib/fly-to-cart.ts). Va por encima del
    modal (z 100) para que se vea aunque el diálogo se esté cerrando. */
-.flyToCartClone{position:fixed;z-index:200;pointer-events:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;background:var(--cream);box-shadow:0 16px 34px rgba(50,30,10,.35);will-change:transform,opacity}
-.flyToCartClone img{width:100%;height:100%;object-fit:cover;display:block}
+.flyToCartClone{position:fixed;z-index:200;pointer-events:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;background:#fff7ec;border:3px solid #fff;box-shadow:0 16px 34px rgba(143,29,18,.35);will-change:transform,opacity}
+.flyToCartClone img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:opacity .12s ease}
 @keyframes cartBounce{0%{transform:scale(1)}35%{transform:scale(1.045)}65%{transform:scale(.985)}100%{transform:scale(1)}}
 .cart.cartBounce{animation:cartBounce .45s ease}
 .cart.cartMinimized.cartBounce{animation:cartBounceMinimized .45s ease}
@@ -344,3 +344,31 @@
 .introVideoCard video{display:block;width:100%;max-height:68vh;background:#1c1008;object-fit:contain}
 .introVideoActions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:18px}
 @media(prefers-reduced-motion:reduce){.premiumLoaderInner,.premiumLoaderBar span,.premiumToast{animation:none}.premiumCard,.premiumCardMedia img{transition:none}}
+
+/* Hero accionable + mini tutorial (Luigi, 26 dic 2026) — Lolo (Muse) */
+.premiumTrust li{padding:0;overflow:hidden}
+.premiumTrust button{appearance:none;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:12px 16px;width:100%;border-radius:18px;transition:transform .18s ease,box-shadow .18s ease}
+.premiumTrust button:hover,.premiumTrust button:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px rgba(198,40,18,.16);outline:none}
+.premiumTrust button:active{transform:scale(.98)}
+.premiumTrust em{display:block;margin-top:6px;font-style:normal;font-size:13px;font-weight:900;color:#c62812}
+.premiumHowTo{appearance:none;border:0;background:none;font:inherit;margin-top:16px;padding:4px 2px;cursor:pointer;font-weight:900;color:#8f1d12;text-decoration:underline;text-underline-offset:4px}
+.premiumHowTo:hover{color:#c62812}
+.orderSteps{border-radius:28px;transition:box-shadow .35s ease,background .35s ease}
+.orderSteps.stepsHighlight{box-shadow:0 0 0 3px rgba(198,40,18,.55),0 18px 44px rgba(143,29,18,.18);background:rgba(255,243,224,.75)}
+@media(prefers-reduced-motion:reduce){.premiumTrust button{transition:none}}
+
+/* Categoría de envío «¿Cómo obtengo mi pedido?» — Lolo (Muse) */
+.premiumDelivery{text-align:center;padding:44px 0 8px;border-radius:28px;transition:box-shadow .35s ease,background .35s ease}
+.premiumDelivery.stepsHighlight{box-shadow:0 0 0 3px rgba(198,40,18,.55),0 18px 44px rgba(143,29,18,.18);background:rgba(255,243,224,.75)}
+.premiumDelivery h2{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,4.4vw,46px);color:#8f1d12;margin:0 0 8px}
+.premiumDelivery>p{color:#6b5546;line-height:1.6;max-width:620px;margin:0 auto 22px}
+.premiumDeliveryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.premiumDeliveryGrid button{appearance:none;font:inherit;cursor:pointer;background:#fff;border:2px solid #f3ddc4;border-radius:24px;padding:22px 18px;box-shadow:0 10px 28px rgba(143,29,18,.08);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.premiumDeliveryGrid button:hover,.premiumDeliveryGrid button:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 16px 34px rgba(198,40,18,.16)}
+.premiumDeliveryGrid button.active{border-color:#c62812;background:#fff7ec}
+.premiumDeliveryGrid strong{display:block;font-size:18px;color:#3a2418;margin-bottom:6px}
+.premiumDeliveryGrid span{display:block;color:#6b5546;font-weight:700}
+.premiumDeliveryGrid em{display:block;margin-top:12px;font-style:normal;font-weight:900;color:#c62812}
+.premiumDelivery .premiumHowTo{display:inline-block;margin-top:18px}
+@media(max-width:700px){.premiumDeliveryGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.premiumDelivery,.premiumDeliveryGrid button{transition:none}}

@@ -24,6 +24,12 @@ import { buildOrder, waLink } from '@/lib/whatsapp';
 
 const SIX_IMAGE =
   'https://res.cloudinary.com/m71breje/image/upload/w_1400,h_1050,c_fill,g_auto,q_auto,f_auto/v1786171381/panquecitos_sin_logo_i59l6l.jpg';
+// Recorte circular para el vuelo al carrito: misma foto real del Six,
+// centrada y cuadrada para que se vea el panquecito durante todo el vuelo.
+// No hay foto específica de arándano en el repo (verificado 26 dic 2026).
+// — Lolo (Muse)
+const FLY_IMAGE =
+  'https://res.cloudinary.com/m71breje/image/upload/w_300,h_300,c_fill,g_auto,q_auto,f_auto/v1786171381/panquecitos_sin_logo_i59l6l.jpg';
 const FLAVORS = VARIANT_GROUPS.find((group) => group.productId === 'single')?.options ?? [];
 
 // Precios confirmados por Luigi en memoria (26 dic 2026). Si el catálogo vivo
@@ -80,6 +86,10 @@ export default function PremiumMenu() {
   const [deliveryTime, setDeliveryTime] = useState('');
   const toastTimer = useRef<number | undefined>(undefined);
   const menuRef = useRef<HTMLElement>(null);
+  const stepsRef = useRef<HTMLElement>(null);
+  const deliveryRef = useRef<HTMLElement>(null);
+  const [stepsHighlight, setStepsHighlight] = useState(false);
+  const [deliveryHighlight, setDeliveryHighlight] = useState(false);
 
   const cart = useCart(products);
 
@@ -161,7 +171,7 @@ export default function PremiumMenu() {
       const name = `${single.name} (${selectedFlavor.label})`;
       if (editingLineId) cart.replaceVariant(editingLineId, 'single', selectedFlavor.id, name, single.price, singleQty);
       else cart.addVariant('single', selectedFlavor.id, name, single.price, singleQty);
-      celebrate(event.currentTarget, single.image || SIX_IMAGE);
+      celebrate(event.currentTarget, FLY_IMAGE);
       showToast(`Panquecito ${selectedFlavor.label} agregado`);
     }
     if (flavorMode === 'six' && six && flavorTotal === 6) {
@@ -178,7 +188,7 @@ export default function PremiumMenu() {
       ];
       if (editingLineId) cart.replaceConfigured(editingLineId, 'six', six.name, six.price, configuration, six.sku, singleQty);
       else cart.addConfigured('six', six.name, six.price, configuration, six.sku, singleQty);
-      celebrate(event.currentTarget, six.image || SIX_IMAGE);
+      celebrate(event.currentTarget, FLY_IMAGE);
       showToast('Six agregado a tu pedido');
     }
     setFlavorMode(null);
@@ -187,7 +197,7 @@ export default function PremiumMenu() {
 
   const addSimple = (product: CatalogProduct, event: React.MouseEvent<HTMLButtonElement>) => {
     cart.addSimple(product);
-    celebrate(event.currentTarget, product.image);
+    celebrate(event.currentTarget, product.image || FLY_IMAGE);
     showToast(`${product.name} agregado`);
   };
 
@@ -200,6 +210,33 @@ export default function PremiumMenu() {
   };
 
   const scrollToMenu = () => menuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Mini tutorial «Pide en 3 pasos» (Luigi, 26 dic 2026): scroll suave y
+  // resaltado breve para que el cliente lo ubique. — Lolo (Muse)
+  const scrollToSteps = () => {
+    stepsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setStepsHighlight(true);
+    window.setTimeout(() => setStepsHighlight(false), 1800);
+    soundOpen();
+  };
+
+  // Categoría de envío «¿Cómo obtengo mi pedido?» (Luigi, 26 dic 2026):
+  // Ruta $30 no es producto; al tocarla se muestran las tres formas de
+  // obtener el pedido. La elección vive en deliveryMethod y se refleja en
+  // Tu pedido y en el mensaje de WhatsApp. — Lolo (Muse)
+  const scrollToDelivery = () => {
+    deliveryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setDeliveryHighlight(true);
+    window.setTimeout(() => setDeliveryHighlight(false), 1800);
+    soundOpen();
+  };
+
+  const chooseDelivery = (method: DeliveryMethod, label: string) => {
+    setDeliveryMethod(method);
+    showToast(`${label} seleccionado`);
+    soundOpen();
+    if (cart.count > 0) window.setTimeout(() => setCartOpen(true), 650);
+  };
 
   return (
     <main className="premiumTheme videoTheme" id="inicio">
@@ -214,7 +251,7 @@ export default function PremiumMenu() {
           <a href="/cotiza-envio">Cotiza tu envío</a>
           <a href="https://g.page/clubbasa" target="_blank" rel="noreferrer">Cómo llegar</a>
         </nav>
-        <a className="premiumTopWa" href="https://wa.me/527445887237" target="_blank" rel="noreferrer">
+        <a className="premiumTopWa" href={waLink('Hola Club BASA 👋 Vengo desde el menú de Club BASA y quiero hacer un pedido.')} target="_blank" rel="noreferrer">
           WhatsApp 744 588 7237
         </a>
       </header>
@@ -237,11 +274,28 @@ export default function PremiumMenu() {
               Cotiza tu envío
             </a>
           </div>
+          {/* Tarjetas del hero accionables (Luigi, 26 dic 2026): desde aquí
+              empieza el pedido. — Lolo (Muse) */}
           <ul className="premiumTrust">
-            <li><strong>Six $150</strong><span>anticipo $75</span></li>
-            <li><strong>Individual $25</strong><span>7 sabores</span></li>
-            <li><strong>Ruta $30</strong><span>en un punto</span></li>
+            <li>
+              <button type="button" onClick={() => openFlavors('six')} aria-label="Agregar Six de panquecitos, 150 pesos">
+                <strong>Six $150</strong><span>anticipo $75</span><em>+ Agregar pedido</em>
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => openFlavors('single')} aria-label="Agregar panquecito individual, 25 pesos">
+                <strong>Individual $25</strong><span>7 sabores</span><em>+ Elegir sabor</em>
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={scrollToDelivery} aria-label="Ver cómo obtengo mi pedido: ruta en puntos, envío a domicilio o recoger en el club">
+                <strong>Ruta $30</strong><span>puntos de entrega</span><em>¿Cómo obtengo mi pedido?</em>
+              </button>
+            </li>
           </ul>
+          <button type="button" className="premiumHowTo" onClick={scrollToSteps}>
+            ¿Cómo armo mi pedido? <span aria-hidden="true">↓</span>
+          </button>
         </div>
         <div className="premiumHeroMedia">
           <Image src={six?.image || SIX_IMAGE} alt="Six de panquecitos Club BASA Acapulco" fill priority sizes="(max-width: 850px) 100vw, 560px" />
@@ -249,13 +303,30 @@ export default function PremiumMenu() {
         </div>
       </section>
 
-      <section className="orderSteps container" aria-label="Pide en 3 pasos">
+      <section className={`orderSteps container${stepsHighlight ? ' stepsHighlight' : ''}`} ref={stepsRef} id="como-pedir" aria-label="Pide en 3 pasos">
         <h2>Pide en 3 pasos</h2>
         <ol>
           <li><span>1</span><strong>Elige tu menú</strong><p>Panquecitos, desayunos y bebidas.</p></li>
           <li><span>2</span><strong>Personaliza tu pedido</strong><p>Sabores, entrega, día y hora.</p></li>
           <li><span>3</span><strong>Envíalo por WhatsApp</strong><p>Te confirmamos disponibilidad y total.</p></li>
         </ol>
+      </section>
+
+      <section className={`premiumDelivery container${deliveryHighlight ? ' stepsHighlight' : ''}`} ref={deliveryRef} id="como-obtengo" aria-label="Cómo obtengo mi pedido">
+        <h2>¿Cómo obtengo mi pedido?</h2>
+        <p>Elige una forma de entrega; queda guardada en Tu pedido y en tu mensaje de WhatsApp.</p>
+        <div className="premiumDeliveryGrid">
+          <button type="button" className={deliveryMethod === 'punto' ? 'active' : ''} aria-pressed={deliveryMethod === 'punto'} onClick={() => chooseDelivery('punto', 'Ruta en puntos de entrega $30')}>
+            <strong>🛵 Ruta en puntos de entrega</strong><span>$30 · ruta fija</span><em>{deliveryMethod === 'punto' ? '✓ Seleccionada' : 'Elegir ruta'}</em>
+          </button>
+          <button type="button" className={deliveryMethod === 'domicilio' ? 'active' : ''} aria-pressed={deliveryMethod === 'domicilio'} onClick={() => chooseDelivery('domicilio', 'Envío a domicilio')}>
+            <strong>🏠 Envío a domicilio</strong><span>Se cotiza por ubicación</span><em>{deliveryMethod === 'domicilio' ? '✓ Seleccionado' : 'Elegir domicilio'}</em>
+          </button>
+          <button type="button" className={deliveryMethod === 'club' ? 'active' : ''} aria-pressed={deliveryMethod === 'club'} onClick={() => chooseDelivery('club', 'Recoger en el club')}>
+            <strong>📍 Recoger en el club</strong><span>Sin costo · Garita</span><em>{deliveryMethod === 'club' ? '✓ Seleccionado' : 'Elegir recoger'}</em>
+          </button>
+        </div>
+        <a className="premiumHowTo" href="/cotiza-envio">Cotiza tu envío a domicilio →</a>
       </section>
 
       <section className="premiumMenu container" ref={menuRef} id="menu" aria-label="Menú Club BASA">

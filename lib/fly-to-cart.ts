@@ -37,14 +37,21 @@ export function flyToCart({ source, imageSrc }: FlyOptions): number {
   clone.style.top = `${startY}px`;
   clone.style.width = `${size}px`;
   clone.style.height = `${size}px`;
+  // Sin fondo negro (Luigi, 26 dic 2026): crema explícito mientras la foto
+  // carga, para que nunca se vea un círculo oscuro. — Lolo (Muse)
+  clone.style.background = '#fff7ec';
+  clone.textContent = '🧁';
   if (imageSrc) {
     const img = document.createElement('img');
-    img.src = imageSrc;
     img.alt = '';
     img.draggable = false;
+    img.style.position = 'absolute';
+    img.style.inset = '0';
+    img.style.opacity = '0';
+    img.onload = () => { img.style.opacity = '1'; };
+    img.onerror = () => { img.remove(); };
+    img.src = imageSrc;
     clone.appendChild(img);
-  } else {
-    clone.textContent = '🧁';
   }
   document.body.appendChild(clone);
 
