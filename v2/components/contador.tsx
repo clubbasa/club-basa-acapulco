@@ -1,12 +1,13 @@
 'use client';
 import { useEffect } from 'react';
+import { esRastreo } from '@/lib/es-rastreo';
 
 const PAGINAS: Record<string, string> = { '/': 'inicio', '/menu': 'menu', '/carrito': 'carrito', '/envio': 'envio', '/cotiza-envio': 'cotiza-envio' };
 
 function contar(tipo: string) {
   if (navigator.webdriver || localStorage.getItem('basa-nocontar') === '1') return;
   const path = location.pathname;
-  if (path.startsWith('/admin') || path === '/contador') return;
+  if (path.startsWith('/admin') || path === '/contador' || esRastreo(path)) return;
   navigator.sendBeacon('/api/contar', JSON.stringify({ tipo, pagina: PAGINAS[path] ?? 'otra' }));
 }
 
@@ -14,7 +15,7 @@ function contar(tipo: string) {
 export function Contador() {
   useEffect(() => {
     const path = location.pathname;
-    if (path !== '/contador' && !path.startsWith('/admin') && !sessionStorage.getItem('basa-visita')) {
+    if (path !== '/contador' && !path.startsWith('/admin') && !esRastreo(path) && !sessionStorage.getItem('basa-visita')) {
       sessionStorage.setItem('basa-visita', '1');
       contar('visita');
     }

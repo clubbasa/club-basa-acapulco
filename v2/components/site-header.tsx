@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Bike, Home, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCart } from './cart-provider';
+import { esRastreo } from '@/lib/es-rastreo';
 
 export function SiteHeader() {
   const { items, total } = useCart();
@@ -20,7 +21,7 @@ export function SiteHeader() {
     { href: '/carrito', label: 'Pedido', Icon: ShoppingBag },
   ];
   // /cotiza-envio se manda a prospectos: sin menú ni barra de abajo.
-  if (path === '/cotiza-envio') return null;
+  if (path === '/cotiza-envio' || esRastreo(path)) return null;
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-toast/10 bg-cream/95 backdrop-blur">
