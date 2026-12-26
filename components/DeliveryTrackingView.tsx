@@ -1,8 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   DELIVERY_STEPS,
+  dedupeConsecutiveEvents,
+  googleMapsDirectionsUrl,
   type DeliveryPoint,
   type DeliveryTracking,
 } from '@/lib/delivery-tracking';
@@ -15,7 +17,6 @@ import {
  * alimentar `courier` desde el GPS del repartidor o actualización manual.
  */
 export default function DeliveryTrackingView({ tracking }: { tracking: DeliveryTracking }) {
-  const [playing, setPlaying] = useState(true);
   const stepIndex = Math.max(
     0,
     DELIVERY_STEPS.findIndex((s) => s.status === tracking.status),
@@ -45,7 +46,7 @@ export default function DeliveryTrackingView({ tracking }: { tracking: DeliveryT
             <path d="M70-20V500" /><path d="M180-20V500" /><path d="M300-20V500" /><path d="M410-20V500" />
           </g>
           <path d={path} fill="none" stroke="#14b8a6" strokeWidth="7" strokeLinecap="round" strokeDasharray="10 8">
-            {playing && <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite" />}
+            <animate attributeName="stroke-dashoffset" from="18" to="0" dur="1.2s" repeatCount="indefinite" />
           </path>
           <circle cx={projected[0].x} cy={projected[0].y} r="13" fill="#fff" />
           <circle cx={projected[0].x} cy={projected[0].y} r="7" fill="#f5820b" />
@@ -88,12 +89,23 @@ export default function DeliveryTrackingView({ tracking }: { tracking: DeliveryT
         </div>
 
         <div style={{ borderTop: '1px solid #2b3230', marginTop: 18, paddingTop: 14, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-          <div><b>Entrega a domicilio</b><div style={{ color: '#9ca3af', fontSize: 14 }}>{tracking.destination.label ?? 'Destino confirmado por WhatsApp'}</div></div>
-          <code>{tracking.orderId}</code>
+          <div>
+            <b>Entrega a domicilio</b>
+            <div style={{ color: '#9ca3af', fontSize: 14 }}>{tracking.destination.label ?? 'Destino confirmado por WhatsApp'}</div>
+            {(tracking.orderSummary || (tracking.amountDue != null && tracking.amountDue > 0)) && (
+              <div style={{ color: '#d1d5db', fontSize: 14, marginTop: 4 }}>
+                {[tracking.orderSummary,
+                  tracking.amountDue != null && tracking.amountDue > 0
+                    ? `Resta por pagar $${tracking.amountDue.toLocaleString('es-MX')}`
+                    : null].filter(Boolean).join(' · ')}
+              </div>
+            )}
+          </div>
+          {tracking.folio && <code style={{ whiteSpace: 'nowrap' }}>{tracking.folio}</code>}
         </div>
 
         <div>
-          {[...tracking.events].reverse().map((event, i) => (
+          {[...dedupeConsecutiveEvents(tracking.events)].reverse().map((event, i) => (
             <div key={`${event.status}-${event.at}`} style={{ display: 'grid', gridTemplateColumns: '74px 22px 1fr', gap: 8, padding: '10px 0' }}>
               <span style={{ color: '#9ca3af', fontSize: 14 }}>
                 {new Date(event.at).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}
@@ -108,14 +120,15 @@ export default function DeliveryTrackingView({ tracking }: { tracking: DeliveryT
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 16 }}>
-          <a href={`https://wa.me/${tracking.whatsapp}?text=${encodeURIComponent(`Hola Club BASA, quiero preguntar por mi entrega ${tracking.orderId}`)}`}
+          <a href={`https://wa.me/${tracking.whatsapp}?text=${encodeURIComponent(`Hola Club BASA, quiero preguntar por mi entrega${tracking.folio ? ` (${tracking.folio})` : ''}`)}`}
              style={{ textAlign: 'center', textDecoration: 'none', borderRadius: 14, padding: 14, fontWeight: 800, background: '#22c55e', color: '#052e12' }}>
             WhatsApp
           </a>
-          <button onClick={() => setPlaying((v) => !v)}
-                  style={{ border: 0, borderRadius: 14, padding: 14, fontWeight: 800, background: '#242b29', color: '#fff', cursor: 'pointer' }}>
-            {playing ? 'Pausar ruta' : 'Ver ruta'}
-          </button>
+          <a href={googleMapsDirectionsUrl(tracking.destination, tracking.destinationMapsUrl)}
+             target="_blank" rel="noopener noreferrer"
+             style={{ textAlign: 'center', textDecoration: 'none', borderRadius: 14, padding: 14, fontWeight: 800, background: '#242b29', color: '#fff' }}>
+            📍 Cómo llegar
+          </a>
         </div>
       </section>
     </main>

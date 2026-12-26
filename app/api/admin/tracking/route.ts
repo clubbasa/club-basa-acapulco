@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/lib/firebase-admin';
 import { isAuthError, requireAdmin } from '@/lib/admin-auth';
 import {
+  appendEventIfChanged,
+  isGoogleMapsUrl,
   isOptionalMxWhatsApp,
   isValidPoint,
   normalizeMxWhatsApp,
@@ -27,6 +29,42 @@ const STATUS_NOTE: Record<string, string> = {
   on_the_way: 'Tu pedido va en camino',
   delivered: 'Pedido entregado. ¡Gracias!',
 };
+
+type CoordinationDetails = {
+  customerName?: string;
+  deliveryTime?: string;
+  amountDue?: number | null;
+  destinationMapsUrl?: string;
+};
+
+/** Limpia/valida los datos de coordinación; devuelve error legible o campos. */
+function cleanDetails(body: CoordinationDetails): { error: string } | Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (body.customerName !== undefined) {
+    if (typeof body.customerName !== 'string') return { error: 'Nombre del cliente no válido.' };
+    out.customerName = body.customerName.trim().slice(0, 80);
+  }
+  if (body.deliveryTime !== undefined) {
+    if (typeof body.deliveryTime !== 'string') return { error: 'Hora de entrega no válida.' };
+    out.deliveryTime = body.deliveryTime.trim().slice(0, 40);
+  }
+  if (body.amountDue !== undefined) {
+    if (body.amountDue === null) out.amountDue = null;
+    else if (
+      typeof body.amountDue !== 'number' || !Number.isFinite(body.amountDue) ||
+      body.amountDue < 0 || body.amountDue > 100000
+    ) return { error: 'La resta por pagar debe ser un monto válido.' };
+    else out.amountDue = Math.round(body.amountDue * 100) / 100;
+  }
+  if (body.destinationMapsUrl !== undefined) {
+    const value = typeof body.destinationMapsUrl === 'string' ? body.destinationMapsUrl.trim() : '';
+    if (value && !isGoogleMapsUrl(value)) {
+      return { error: 'El enlace del destino debe ser de Google Maps.' };
+    }
+    out.destinationMapsUrl = value.slice(0, 500);
+  }
+  return out;
+}
 
 function links(origin: string, customerToken: string, courierToken: string) {
   return {
@@ -77,13 +115,17 @@ export async function POST(request: Request) {
       destinationLng?: number;
       customerWhatsApp?: string;
       courierWhatsApp?: string;
-    };
+    } & CoordinationDetails;
 
     if (!isOptionalMxWhatsApp(body.customerWhatsApp) || !isOptionalMxWhatsApp(body.courierWhatsApp)) {
       return NextResponse.json(
         { error: 'Revisa los WhatsApp: deben ser números mexicanos de 10 dígitos.' },
         { status: 400 },
       );
+    }
+    const details = cleanDetails(body);
+    if ('error' in details) {
+      return NextResponse.json({ error: details.error }, { status: 400 });
     }
 
     const destination =
@@ -114,6 +156,14 @@ export async function POST(request: Request) {
       createdBy: admin.uid,
       ...(customerWhatsApp ? { customerWhatsApp } : {}),
       ...(courierWhatsApp ? { courierWhatsApp } : {}),
+      ...(details.customerName ? { customerName: details.customerName as string } : {}),
+      ...(details.deliveryTime ? { deliveryTime: details.deliveryTime as string } : {}),
+      ...(typeof details.amountDue === 'number' && details.amountDue > 0
+        ? { amountDue: details.amountDue }
+        : {}),
+      ...(details.destinationMapsUrl
+        ? { destinationMapsUrl: details.destinationMapsUrl as string }
+        : {}),
     };
 
     const ref = await getAdminDb().collection(TRACKING_COLLECTION).add(doc);
@@ -139,7 +189,7 @@ export async function PATCH(request: Request) {
       status?: DeliveryStatus;
       customerWhatsApp?: string;
       courierWhatsApp?: string;
-    };
+    } & CoordinationDetails;
     const id = typeof body.id === 'string' ? body.id.trim() : '';
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
       return NextResponse.json({ error: 'Entrega no válida.' }, { status: 400 });
@@ -160,13 +210,19 @@ export async function PATCH(request: Request) {
           { status: 400 },
         );
       }
+      const details = cleanDetails(body);
+      if ('error' in details) {
+        return NextResponse.json({ error: details.error }, { status: 400 });
+      }
       const customerWhatsApp = normalizeMxWhatsApp(body.customerWhatsApp || '');
       const courierWhatsApp = normalizeMxWhatsApp(body.courierWhatsApp || '');
-      await ref.update({
+      const update = {
         customerWhatsApp: customerWhatsApp || '',
         courierWhatsApp: courierWhatsApp || '',
-      });
-      const updated = { ...data, customerWhatsApp: customerWhatsApp || '', courierWhatsApp: courierWhatsApp || '' };
+        ...details,
+      };
+      await ref.update(update);
+      const updated = { ...data, ...update } as TrackingDoc;
       return NextResponse.json({ delivery: toAdminDelivery(id, updated) }, NO_STORE);
     }
 
@@ -177,10 +233,11 @@ export async function PATCH(request: Request) {
       if (data.status === 'cancelled') {
         return NextResponse.json({ error: 'Esta entrega está cancelada.' }, { status: 409 });
       }
-      const events = [...data.events];
-      if (body.status !== data.status) {
-        events.push({ status: body.status, at: now.toISOString(), note: STATUS_NOTE[body.status] });
-      }
+      const events = appendEventIfChanged(data.events, {
+        status: body.status,
+        at: now.toISOString(),
+        note: STATUS_NOTE[body.status],
+      });
       const update: Record<string, unknown> = {
         status: body.status,
         events: events.slice(-20),

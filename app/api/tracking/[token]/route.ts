@@ -15,7 +15,7 @@ export async function GET(
       return NextResponse.json({ error: 'Rastreo no encontrado o expirado.' }, { status: 404 });
     }
     return NextResponse.json(
-      { tracking: toPublicTracking(found.data) },
+      { tracking: toPublicTracking(found.data, found.id) },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {

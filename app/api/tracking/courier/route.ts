@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isValidPoint, type DeliveryStatus } from '@/lib/delivery-tracking';
+import { appendEventIfChanged, isValidPoint, type DeliveryStatus } from '@/lib/delivery-tracking';
 import { findByCourierToken } from '@/lib/tracking-server';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
     const update: Record<string, unknown> = {};
     const now = new Date().toISOString();
-    const events = [...found.data.events];
+    let events = [...found.data.events];
 
     if (typeof body.lat === 'number' && typeof body.lng === 'number') {
       const point = { lat: body.lat, lng: body.lng };
@@ -44,13 +44,13 @@ export async function POST(request: Request) {
       };
       if (found.data.status === 'preparing') {
         update.status = 'on_the_way';
-        events.push({ status: 'on_the_way', at: now, note: 'Tu pedido va en camino' });
+        events = appendEventIfChanged(events, { status: 'on_the_way', at: now, note: 'Tu pedido va en camino' });
       }
     }
 
     if (body.status && ALLOWED.includes(body.status) && body.status !== found.data.status) {
       update.status = body.status;
-      events.push({
+      events = appendEventIfChanged(events, {
         status: body.status,
         at: now,
         note:
