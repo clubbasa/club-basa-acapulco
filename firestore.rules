@@ -23,12 +23,44 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Perfil del cliente. Aquí NUNCA van puntos, sellos ni premios: ver /loyalty.
+    // El cliente solo puede guardar estos campos; rol, estado y todo lo demás
+    // quedan reservados al administrador.
+    function validContact() {
+      return request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() <= 30;
+    }
+
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.enabled == false;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'whatsapp', 'enabled', 'tag', 'createdAt'])
+        && request.resource.data.get('uid', uid) == uid
+        && request.resource.data.enabled == false
+        && request.resource.data.get('tag', 'Distribuidor') == 'Distribuidor'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && validContact();
       allow update: if isAdmin()
-        || (signedIn() && request.auth.uid == uid && request.resource.data.enabled == resource.data.enabled);
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'whatsapp'])
+          && validContact());
       allow delete: if isAdmin();
+    }
+
+    // Programa de lealtad: saldo y movimientos. Cada cliente ve lo suyo y nadie
+    // escribe desde el navegador, ni el administrador. Los puntos solo los podrá
+    // mover el servidor (Admin SDK) después de comprobar quién lo pide.
+    match /loyalty/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+
+      match /movements/{id} {
+        allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+        allow write: if false;
+      }
     }
 
     match /products/{id} {
@@ -80,6 +112,14 @@ service cloud.firestore {
     match /productOptions/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    match /deliveryTracking/{id} {
+      // Entregas GPS: contienen hashes de tokens y WhatsApps de coordinación.
+      // Ningún cliente (ni admin desde el navegador) lee o escribe directo:
+      // todo pasa por /api/admin/tracking y /api/tracking/* con Admin SDK,
+      // que verifican rol admin o el token secreto del enlace en servidor.
+      allow read, write: if false;
     }
   }
 }
