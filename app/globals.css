@@ -237,3 +237,18 @@
 .videoTheme .btn.primary{background:linear-gradient(180deg,#f0512a,#d92d16)}
 .videoTheme .qty .qtyAdd{width:auto;padding:0 16px;border-radius:999px;background:#d92d16;border-color:#d92d16;color:#fff;font-weight:900}
 .videoTheme .tag{background:#ffe8d6;color:#8f1d12}
+
+/* Cotiza envío: ubicación + pegar Maps (crema/rojo, móvil primero) */
+.cotizaForm{margin-top:22px;background:#fff8ed;border:1px solid #f3d9bd;border-radius:24px}
+.cotizaForm h3{color:#c81e1e;font-size:24px;margin-top:0}
+.cotizaTutorial{background:#fff1df;border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.cotizaTutorial p{margin:6px 0;color:var(--ink)}
+.cotizaLocate{width:100%;background:linear-gradient(180deg,#e53224,#c81e1e);margin-bottom:16px}
+.cotizaLabel{display:block;font-weight:800;margin-bottom:8px}
+.cotizaRow{display:flex;gap:8px;flex-wrap:wrap}
+.cotizaRow input{flex:1 1 220px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.cotizaRow input:focus{border-color:#e53224;outline:none;box-shadow:0 0 0 3px rgba(229,50,36,.15)}
+.cotizaIconBtn{padding:12px 16px}
+.cotizaMsg{font-weight:700;color:#9a3412}
+.cotizaWa{width:100%;margin-top:14px;background:linear-gradient(180deg,#22c55e,#16a34a)}
+.cotizaWaDisabled{opacity:.45}

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { waLink } from '@/lib/whatsapp';
+import CotizaEnvioForm from '@/components/CotizaEnvioForm';
 
 export const metadata: Metadata = {
   title: 'Cotiza tu envío | Club BASA Acapulco',
@@ -47,17 +47,9 @@ export default function CotizaEnvio() {
             </div>
           </div>
 
+          <CotizaEnvioForm />
+
           <div className="actions">
-            <a
-              className="btn primary"
-              href={waLink(
-                'Hola Club BASA, quiero cotizar mi envío. Les comparto mi ubicación.',
-              )}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Cotizar envío por WhatsApp · 744 588 7237
-            </a>
             <Link className="btn secondary" href="/">
               Ver el menú
             </Link>
