@@ -27,6 +27,7 @@ import ProductModal from '@/components/ProductModal';
 import BottomNav from '@/components/BottomNav';
 import { deliveryFee, type DeliveryMethod } from '@/lib/delivery';
 import { flyToCart } from '@/lib/fly-to-cart';
+import { soundAdd, soundArrive, soundOpen } from '@/lib/sounds';
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>(getFallbackProducts());
@@ -181,7 +182,8 @@ export default function Home() {
     if (delta > 0) {
       addSimple(product, delta);
       // Efecto restaurado: el producto vuela del botón + a la barra del carrito.
-      if (source) flyToCart({ source, imageSrc: product.image });
+      soundAdd();
+      if (source) { const ms = flyToCart({ source, imageSrc: product.image }); if (ms > 0) window.setTimeout(soundArrive, ms); }
       return;
     }
     const line = cartLines.find((l) => l.kind === 'simple' && l.productId === product.id);
@@ -191,7 +193,9 @@ export default function Home() {
   // vuelo del panquecito; ahora espera a que el efecto termine (0 ms si el
   // usuario prefiere movimiento reducido, y se abre como antes).
   const openCartAfterFly = (source: HTMLElement, imageSrc?: string) => {
+    soundAdd();
     const flyMs = flyToCart({ source, imageSrc });
+    if (flyMs > 0) window.setTimeout(soundArrive, flyMs);
     if (flyMs > 0) window.setTimeout(() => setCartDrawerOpen(true), flyMs);
     else setCartDrawerOpen(true);
   };
@@ -277,8 +281,10 @@ export default function Home() {
       onOpenMenu={openMenu}
     />
 
-    <main id="inicio">
+    <main id="inicio" className="videoTheme">
       <HeroSection products={products} imagesLocked={imagesLocked} onOpenMenu={openMenu} />
+
+      <section className="orderSteps" aria-label="Pide en 3 pasos"><div className="container"><h2>Pide en 3 pasos</h2><ol><li><span>1</span><strong>Elige tu menú</strong><p>Panquecitos, desayunos y bebidas.</p></li><li><span>2</span><strong>Personaliza tu pedido</strong><p>Sabores, cantidad y entrega.</p></li><li><span>3</span><strong>Envíalo por WhatsApp</strong><p>Confirmamos tu pedido al momento.</p></li></ol></div></section>
 
       <FeaturedScenes
         products={products}
@@ -404,6 +410,6 @@ export default function Home() {
     />
 
     {/* Barra inferior móvil restaurada: Inicio · Menú · Envío · Llegar · Pedido */}
-    <BottomNav count={cartCount} onOpenMenu={openMenu} onOpenCart={() => setCartDrawerOpen(true)} />
+    <BottomNav count={cartCount} onOpenMenu={openMenu} onOpenCart={() => { soundOpen(); setCartDrawerOpen(true); }} />
   </>;
 }
