@@ -498,7 +498,7 @@ export default function Admin() {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
       <div><span className="eyebrow">Admin • Firestore + Cloudflare R2</span><h1>Catálogo Club BASA</h1><p>Productos, categorías, precios, imágenes y videos se administran desde aquí.</p></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <a className="btn primary" href="/admin/rastreo">🛵 Generar links de rastreo</a>
+        <a className="btn primary" href="/admin/rastreo">🛵 Entregas y rastreo GPS</a>
         <button type="button" className="btn secondary" onClick={() => signOut(auth)}>Cerrar sesión</button>
       </div>
     </div>
