@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 15:48 | Claude | Claude | [Une v2 (cotizador, pedido y panel de productos) con los arreglos del panel](https://github.com/clubbasa/club-basa-acapulco/commit/a1028a944e80c2c39f83750d6455bfcadf84f0d0) |
 | 2026-12-27 15:39 | clubbasa | Claude | [Merge pull request #98 from clubbasa/claude/panel-productos](https://github.com/clubbasa/club-basa-acapulco/commit/227406509595494aad3cf6de6b7b7336c2951024) |
 | 2026-12-27 14:56 | Claude | Claude | [Subida de fotos y videos: sin suma CRC32 vacía y avisos claros si falla](https://github.com/clubbasa/club-basa-acapulco/commit/f786e5b5f38442bd5b63e94b97260ff0840696b7) |
 | 2026-12-27 13:58 | Claude | Claude | [Panel de productos y fichas: fotos, videos, descripciones y precios](https://github.com/clubbasa/club-basa-acapulco/commit/8340f74b798354d42a123407899954cb44ac800f) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 11:52 | clubbasa | sin identificar | [Merge pull request #26 from clubbasa/fix/reduce-scene-repetition](https://github.com/clubbasa/club-basa-acapulco/commit/8c1991f1ec3109e5c9e0b2f3d3b53b87a377b8f5) |
 | 2026-08-22 11:50 | Luis Angel Bahena | sin identificar | [Reducir la sensación de repetición entre escenas 3 y 4](https://github.com/clubbasa/club-basa-acapulco/commit/60bdf23bb614cb8c5e6a62d88067e33edee25a0a) |
 | 2026-08-22 11:08 | clubbasa | sin identificar | [Merge pull request #25 from clubbasa/feature/og-share-image](https://github.com/clubbasa/club-basa-acapulco/commit/a717b8f8e6db44a15ee2ab1a0cf3e67a0c15721c) |
-| 2026-08-22 11:07 | Luis Angel Bahena | sin identificar | [Agregar imagen a la vista previa al compartir el link (Open Graph)](https://github.com/clubbasa/club-basa-acapulco/commit/fe64daca96213a65887bacb6969162c5c404e437) |
