@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 12:21 | Claude | Claude | [Cotizador de admin: pegar link, boton Ir y mapa para mover el pin](https://github.com/clubbasa/club-basa-acapulco/commit/40c014a62dc6df420f5fb3070070fb27d8c593ad) |
 | 2026-12-27 11:42 | clubbasa | Claude | [Publica: cotizador de admin (#96)](https://github.com/clubbasa/club-basa-acapulco/commit/5c20b02eb2b39af02e18dfbe3c68c5af462fc13a) |
 | 2026-12-27 11:42 | Claude | Claude | [Admin: cotizador de envios sin horario limite para Luigi](https://github.com/clubbasa/club-basa-acapulco/commit/0c11def95c5946b88d7dc4d16ed99e0547dfd773) |
 | 2026-12-27 08:00 | clubbasa | Claude | [Publica: horario nocturno, sin el cotizador (#95)](https://github.com/clubbasa/club-basa-acapulco/commit/19eddf620ee1a1906090b73ad005cf603d0ba82b) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 18:36 | Luis Angel Bahena | sin identificar | [Redirigir automáticamente a un cliente que llega a /admin sin permisos](https://github.com/clubbasa/club-basa-acapulco/commit/9902ce06f53f2592c5e169fe09e066660a2f4d5e) |
 | 2026-08-21 18:30 | clubbasa | sin identificar | [Merge pull request #20 from clubbasa/feature/edit-account-profile](https://github.com/clubbasa/club-basa-acapulco/commit/4c985d9a29bd00f1001632786655830cb6cb2231) |
 | 2026-08-21 18:29 | Luis Angel Bahena | sin identificar | [Permitir a los clientes editar su nombre y WhatsApp en Mi cuenta](https://github.com/clubbasa/club-basa-acapulco/commit/0a81113b9726f4cbf81bd951c478b3ae31198dad) |
-| 2026-08-21 18:11 | clubbasa | sin identificar | [Merge pull request #19 from clubbasa/feature/account-logout](https://github.com/clubbasa/club-basa-acapulco/commit/4d17908dd322d40491abc581bccb217f6e32bc7e) |
