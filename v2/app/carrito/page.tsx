@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { AvisoNocturno } from '@/components/aviso-nocturno';
 import { useCart } from '@/components/cart-provider';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
 import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingPrice, type CarrierId } from '@/lib/envios';
-import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, waLink, type Method, type Now } from '@/lib/club';
+import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, soloEntrega, waLink, type Method, type Now } from '@/lib/club';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
 
@@ -22,6 +22,9 @@ export default function CartPage() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [carrierId, setCarrierId] = useState<CarrierId>('club');
   const [notes, setNotes] = useState('');
+  const campoNombre = useRef<HTMLInputElement>(null);
+  const campoLugar = useRef<HTMLInputElement>(null);
+  const ventana = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setNow(acapulcoNow());
@@ -37,6 +40,7 @@ export default function CartPage() {
   const days = now ? availableDays(method, now, far) : [];
   const day = days.find((d) => d.date === date) ?? days[0];
   const slot = day?.times.includes(time) ? time : day?.times[0];
+  const soloRecoger = method === 'recoger' && !!day && slot !== undefined && soloEntrega(day.date, slot);
   const routeStop = ROUTE_STOPS.find((s) => s.id === stop && day?.stops.includes(s.id)) ?? ROUTE_STOPS.find((s) => day?.stops.includes(s.id));
   // El económico solo se ofrece si el día y la hora pedidos caen en su horario.
   const economico = !far && !!day && slot !== undefined && economicoAt(new Date(`${day.date}T12:00:00Z`).getUTCDay(), slot);
@@ -47,6 +51,13 @@ export default function CartPage() {
   const location = spot ? spotUrl(spot) : '';
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
 
+  // Lleva al dato que falta, en lugar de dejar el botón apagado.
+  const irAlFaltante = () => {
+    const campo = (name.trim() ? campoLugar : campoNombre).current;
+    campo?.focus({ preventScroll: true });
+    campo?.scrollIntoView({ block: 'center' });
+  };
+
   const message = () => {
     const m = METHODS.find((x) => x.id === method)!;
     return [
@@ -55,7 +66,7 @@ export default function CartPage() {
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
-      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora preferida: ${clock(slot)}`,
+      method === 'ruta' ? routeStop && `Punto: ${routeStop.name}, ${routeStop.time}` : slot !== undefined && `Hora preferida: ${clock(slot)}${soloRecoger ? ' (solo entrega, con el club cerrado al público)' : ''}`,
       method === 'domicilio' && `Tipo de envío: ${economico ? carrier.name : 'Envío a domicilio'}${km !== null ? ` (a ${km.toFixed(1)} km del club)` : ''}`,
       method === 'domicilio' && quote !== null && `Envío estimado: $${quote} (por confirmar)`,
       method === 'domicilio' && place.trim() && `Dirección: ${place.trim()}`,
@@ -63,7 +74,7 @@ export default function CartPage() {
       notes.trim() && `Notas: ${notes.trim()}`,
       method === 'domicilio' && 'Entiendo que hora y costo se confirman según disponibilidad.',
       method === 'ruta' && 'Quedo en espera de su confirmación para el punto.',
-      method === 'recoger' && 'Quedo en espera de su confirmación de la hora.',
+      method === 'recoger' && (soloRecoger ? 'No paso por mi pedido hasta que me confirmen la hora.' : 'Quedo en espera de su confirmación de la hora.'),
       '',
       method === 'domicilio' && quote === null ? `Productos: $${total} MXN (el envío se cotiza aparte)` : `Total${method === 'domicilio' ? ' estimado' : ''}: $${total + fee} MXN${fee ? ` (incluye $${fee} de envío)` : ''}`,
     ].filter((l) => l !== false && l !== undefined && l !== null).join('\n');
@@ -132,8 +143,9 @@ export default function CartPage() {
               ) : (
                 <div className="space-y-2">
                   <label className="field">Hora
-                    <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}</option>)}</select>
+                    <select value={slot ?? ''} onChange={(e) => setTime(Number(e.target.value))}>{day?.times.map((t) => <option key={t} value={t}>{clock(t)}{method === 'recoger' && day && soloEntrega(day.date, t) ? ' · solo entrega' : ''}</option>)}</select>
                   </label>
+                  {soloRecoger && <p role="status" className="rounded-xl bg-oat p-3 text-sm font-bold">A esa hora el club está cerrado al público: solo hay una persona para entregar pedidos. Espera nuestra confirmación por WhatsApp antes de venir.</p>}
                   {method === 'domicilio' && <AvisoNocturno />}
                   {method === 'recoger' && <p className="text-sm text-ink/70">Hacemos tus panquecitos al momento y sin conservadores: pídelos al menos 1 hora antes y te confirmamos la hora por WhatsApp. Recoge desde las 8 a.m.; elaboramos de 7 a.m. a 2 p.m. y por la tarde, previa confirmación.</p>}
                 </div>
@@ -144,7 +156,7 @@ export default function CartPage() {
               <div className="mt-4 space-y-3">
                 <ShippingOptions spot={spot} onSpot={setSpot} value={shipId} onChange={setCarrierId} economico={economico} />
                 <label className="field">Dirección o referencias
-                  <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Calle, colonia, color de la casa" />
+                  <input ref={campoLugar} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Calle, colonia, color de la casa" />
                 </label>
               </div>
             )}
@@ -152,9 +164,9 @@ export default function CartPage() {
 
           <section className="panel grid gap-4">
             <label className="field">Tu nombre
-              <input value={name} autoComplete="given-name" onChange={(e) => { setName(e.target.value); localStorage.setItem('basa-name', e.target.value); }} />
+              <input ref={campoNombre} value={name} autoComplete="given-name" onChange={(e) => { setName(e.target.value); localStorage.setItem('basa-name', e.target.value); }} />
             </label>
-            <label className="field">Notas (sabores del six, alergias, cambios)
+            <label className="field">Notas (alergias, cambios)
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </label>
           </section>
@@ -166,15 +178,24 @@ export default function CartPage() {
             <div className="flex justify-between"><dt>Envío</dt><dd>{method === 'domicilio' ? (quote === null ? 'Por cotizar' : `Aprox. $${quote}`) : fee ? `$${fee}` : 'Sin costo'}</dd></div>
           </dl>
           <div className="mt-3 flex items-baseline justify-between border-t border-white/20 pt-3"><span>Total</span><span className="display text-4xl font-semibold">${total + fee}</span></div>
-          {missing || !day ? (
-            <button disabled className="btn mt-5 w-full bg-white/15 text-white">{missing || 'Cargando horarios'}</button>
+          {!day ? (
+            <button disabled className="btn mt-5 w-full bg-white/15 text-white">Cargando horarios</button>
+          ) : missing ? (
+            <button onClick={irAlFaltante} className="btn mt-5 w-full bg-white text-toast">{missing}</button>
           ) : (
             <a href={waLink(message())} data-cuenta="pedido" className="btn btn-wa mt-5 w-full">{method === 'domicilio' ? 'Solicitar envío por WhatsApp' : 'Enviar pedido por WhatsApp'}</a>
           )}
           <p className="mt-3 text-center text-sm text-white/70">{method === 'domicilio' ? 'Es una solicitud: el envío queda en firme cuando te confirmemos hora y costo.' : 'Te confirmamos disponibilidad y pago en el chat.'}</p>
-          <div className="mt-4 flex justify-between text-sm text-white/80"><Link href="/menu" className="py-2 underline">Seguir comprando</Link><button onClick={clear} className="py-2 underline">Vaciar</button></div>
+          <div className="mt-4 flex justify-between text-sm text-white/80"><Link href="/menu" className="py-2 underline">Seguir comprando</Link><button onClick={() => ventana.current?.showModal()} className="py-2 underline">Vaciar</button></div>
         </aside>
       </div>
+      <dialog ref={ventana} className="sheet" aria-labelledby="vaciar-pregunta">
+        <div className="grid gap-3 p-5 text-center">
+          <p id="vaciar-pregunta" className="display text-2xl font-semibold">¿Borrar todo tu pedido?</p>
+          <button onClick={clear} className="btn btn-toast w-full text-lg">Sí, borrar</button>
+          <button onClick={() => ventana.current?.close()} className="btn btn-ghost w-full text-lg">No, regresar</button>
+        </div>
+      </dialog>
     </main>
   );
 }
