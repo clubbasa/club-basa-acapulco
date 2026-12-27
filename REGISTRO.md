@@ -4,6 +4,12 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 19:07 | clubbasa | Claude | [Junta v2 (rastreo GPS) con el menú de panquecitos](https://github.com/clubbasa/club-basa-acapulco/commit/8c7e974d2d563d10fe77f6fd2ef4764020ee60dd) |
+| 2026-12-26 18:57 | clubbasa | Claude (deducido) | [Vista previa: se conserva la animación con rebote (pedido de Luigi)](https://github.com/clubbasa/club-basa-acapulco/commit/af7f85eaca781c547171f8663bf062a618ce37c6) |
+| 2026-12-26 18:55 | clubbasa | Claude (deducido) | [Vista previa: correcciones del análisis con Impeccable](https://github.com/clubbasa/club-basa-acapulco/commit/7e4b733b06edcc71b0f4c51523ae3d4918af6125) |
+| 2026-12-26 18:16 | clubbasa | Claude (deducido) | [Vista previa: cada six a la vista, surtido con pregunta y «−» para quitar](https://github.com/clubbasa/club-basa-acapulco/commit/d01e21dde96abb469754d47eaea8ef161c7caadb) |
+| 2026-12-26 18:07 | clubbasa | Claude (deducido) | [Vista previa: armar six a puros taps, primero cuántos six y caja compacta](https://github.com/clubbasa/club-basa-acapulco/commit/d21daafbc2a7a0706be7247a499c3027d8e9e5a0) |
+| 2026-12-26 18:02 | clubbasa | Claude (deducido) | [Vista previa: fotos reales en los sabores sin panquecito fotografiado](https://github.com/clubbasa/club-basa-acapulco/commit/d5bc15ad350a9471da98b8c5fc515b88c31719ce) |
 | 2026-12-26 17:58 | Claude | Claude | [Aclara que v2 es la única versión oficial](https://github.com/clubbasa/club-basa-acapulco/commit/c40243c30cb5be35bf64ea1f8b7fa99ffbc33e11) |
 | 2026-12-26 17:58 | Claude | Claude | [Aclara que v2 es la única versión oficial](https://github.com/clubbasa/club-basa-acapulco/commit/78f7bca3274e3d8131f0112b6226cabd8b958235) |
 | 2026-12-26 17:57 | Claude | Claude | [Reglas para agentes y registro de cambios](https://github.com/clubbasa/club-basa-acapulco/commit/ff89507e83bdbcc3e82ea6ebcb0d218fd6282892) |
@@ -298,9 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-20 20:25 | clubbasa | sin identificar | [Merge pull request #5 from clubbasa/fix/hide-gancho-category-public](https://github.com/clubbasa/club-basa-acapulco/commit/ee5dd8f2ee3a116bd7bfd1d9cce654160eeb3013) |
 | 2026-08-20 20:10 | Luis Angel Bahena | sin identificar | [Hide the internal "Gancho" category from public-facing catalog](https://github.com/clubbasa/club-basa-acapulco/commit/5a70fbee12f08f3cc9fda2aa6c1b777dfceb4017) |
 | 2026-08-20 20:03 | clubbasa | sin identificar | [Merge pull request #4 from clubbasa/fix/admin-login-redirect](https://github.com/clubbasa/club-basa-acapulco/commit/485eeb8d3f217d9c36a29a734409bb4733c2dfe1) |
-| 2026-08-20 20:02 | Luis Angel Bahena | sin identificar | [Fix admin login redirecting to /mi-cuenta instead of /admin](https://github.com/clubbasa/club-basa-acapulco/commit/4b66f5a0b2b9e4360b0f343ea9959323b2f1b37c) |
-| 2026-08-20 19:42 | clubbasa | sin identificar | [Merge pull request #3 from clubbasa/feature/visit-counter-and-cleanup](https://github.com/clubbasa/club-basa-acapulco/commit/322f2d26053aebd5c630f6841e48cb14a23ce01c) |
-| 2026-08-20 19:00 | Luis Angel Bahena | sin identificar | [Add customer accounts with admin-approved access to exclusive content](https://github.com/clubbasa/club-basa-acapulco/commit/3162940b96247c0451349630bd302ba7ecd3b602) |
-| 2026-08-20 18:32 | Luis Angel Bahena | sin identificar | [Fix "Crear mi cuenta" button pointing to the admin login page](https://github.com/clubbasa/club-basa-acapulco/commit/6ed3777e3ff39a253bf04e07396c26b0604e29ea) |
-| 2026-08-20 18:30 | Luis Angel Bahena | sin identificar | [Restore Firebase Storage image remote patterns](https://github.com/clubbasa/club-basa-acapulco/commit/efda7008cf006fc6bb5c7ff77d6e46bb3e10c1b7) |
-| 2026-08-20 16:15 | Luis Angel Bahena | sin identificar | [Add privacy-safe internal visit counter and clean up dead code](https://github.com/clubbasa/club-basa-acapulco/commit/af2b1c90675ca8da69dd5c810d68aafc6b551184) |
