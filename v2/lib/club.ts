@@ -37,7 +37,7 @@ export const ROUTE_STOPS: { id: string; name: string; time: string; start: numbe
 // Minutos desde medianoche. Índice 0 = domingo.
 type Range = [number, number];
 const WEEK: Range[] = [[420, 780], [1140, 1260]];
-export const OPEN_HOURS: Range[][] = [[[480, 720]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
+export const OPEN_HOURS: Range[][] = [[[480, 780]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
 
 export type Now = { date: string; day: number; minutes: number };
 
