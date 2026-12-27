@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 03:31 | clubbasa | Claude | [Publica: horario nocturno y cotizador de admin (#94)](https://github.com/clubbasa/club-basa-acapulco/commit/d1636a723f81f7452dc81a012e99a00f47a733ee) |
+| 2026-12-27 03:31 | Claude | Claude | [Admin: cotizador de envios sin horario limite para Luigi](https://github.com/clubbasa/club-basa-acapulco/commit/66d910d731f63d90ea7d18de275219fd80b48e3e) |
 | 2026-12-27 03:18 | Claude | Claude | [Pedidos a domicilio de noche: primera entrega 10 a.m. y aviso](https://github.com/clubbasa/club-basa-acapulco/commit/1e9c4d86f68067e366aa64fb4d4709c492f2f873) |
 | 2026-12-27 03:12 | Claude | Claude | [Agrega Modern Web Guidance (plugin de Claude Code, sin telemetría)](https://github.com/clubbasa/club-basa-acapulco/commit/6c6c1fb325a6bfc5698fb8c9306870b01dddb797) |
 | 2026-12-27 02:59 | clubbasa | Claude | [Publica: envío $80 fijo (#92)](https://github.com/clubbasa/club-basa-acapulco/commit/cf9ec0d824bd40a085e535b049cb834ff076a4dd) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 18:00 | clubbasa | sin identificar | [Merge pull request #18 from clubbasa/feature/admin-customer-tags-contact](https://github.com/clubbasa/club-basa-acapulco/commit/4e757c2d4817316745fc0f45197cf5bc89d237e8) |
 | 2026-08-21 17:52 | Luis Angel Bahena | sin identificar | [Asociar el label del campo de etiqueta con su input](https://github.com/clubbasa/club-basa-acapulco/commit/3fe1cbdb921b89fe107c762411a306ae1af3f37b) |
 | 2026-08-21 17:51 | Luis Angel Bahena | sin identificar | [Agregar etiquetas y contacto rápido a usuarios en el panel de admin](https://github.com/clubbasa/club-basa-acapulco/commit/c9e36306db8d3e55e053f6f1e9f4b2afedf6d7af) |
-| 2026-08-21 17:27 | clubbasa | sin identificar | [Merge pull request #17 from clubbasa/feature/breakfast-crosssell-scene](https://github.com/clubbasa/club-basa-acapulco/commit/f2b7c3f87755cf6d5f2548fff2e4cb0a4c9091c6) |
-| 2026-08-21 17:17 | Luis Angel Bahena | sin identificar | [Reestructurar narrativa comercial de la landing: Escena 3 pasa de "oferta" repetida a cross-sell de desayuno](https://github.com/clubbasa/club-basa-acapulco/commit/afdb150cbb3360d6409890c794d228bccf83ba02) |
