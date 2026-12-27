@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 20:22 | Claude | Claude | [Vista previa: video de intro con el menú nuevo, música y audio opcional (visitas 1, 10, 20…)](https://github.com/clubbasa/club-basa-acapulco/commit/342a9df2e181361f28eb4fe974293235ba74977e) |
 | 2026-12-26 20:18 | Claude | Claude | [Vista previa: sonido de pluma mientras se escribe «Acapulco»](https://github.com/clubbasa/club-basa-acapulco/commit/a3a4b8dae2682f92fa6e165f5a3e74e0918b9219) |
 | 2026-12-26 20:13 | clubbasa | Claude | [Publica la pantalla de carga (#86)](https://github.com/clubbasa/club-basa-acapulco/commit/0e80b2cf43a8cdc449c905349f447603472bf57e) |
 | 2026-12-26 20:12 | Claude | Claude | [Pantalla de carga: «Acapulco» se escribe a mano, con la dirección web y «Cargando»](https://github.com/clubbasa/club-basa-acapulco/commit/1ff92d27c514a31dee3988491d88b1f24a529c4e) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 00:01 | Luis Angel Bahena | sin identificar | [Add scroll-to-zoom and drag-to-pan on the product detail image (desktop)](https://github.com/clubbasa/club-basa-acapulco/commit/6121c2a798c2d3c23e5d906930894eeeb1630cb0) |
 | 2026-08-20 23:31 | clubbasa | sin identificar | [Merge pull request #10 from clubbasa/fix/product-modal-back-button](https://github.com/clubbasa/club-basa-acapulco/commit/4ed922d4dec7857af166b409ad32627fd7869f50) |
 | 2026-08-20 23:30 | Luis Angel Bahena | sin identificar | [Fix phone back button exiting the site instead of closing the product modal](https://github.com/clubbasa/club-basa-acapulco/commit/8a11527f809e417db841809b631c5ad743e3726d) |
-| 2026-08-20 23:20 | clubbasa | sin identificar | [Merge pull request #9 from clubbasa/chore/remove-seed-catalog-button](https://github.com/clubbasa/club-basa-acapulco/commit/37821184df3751165c0ab08703084b2150da7ac8) |
