@@ -42,10 +42,10 @@ export default function Menu() {
         </div>
       </nav>
 
-      <section id="six" className="container scroll-mt-36 pt-10">
+      <section id="six" className="container scroll-mt-36 pt-5">
         <p className="pq-ceja !text-mintdark">El favorito</p>
         <h2 className="display mt-1 text-3xl font-semibold sm:text-4xl">Arma tu six</h2>
-        <p className="mt-2 text-ink/70">Elige seis piezas y combina los sabores como quieras. La primera vez, tu six lleva café de regalo.</p>
+        <p className="mt-2 text-ink/70">Elige cuántos y toca los sabores. La primera vez, lleva café de regalo.</p>
         <SixBuilder price={six} />
       </section>
 

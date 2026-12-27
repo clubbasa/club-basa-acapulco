@@ -45,11 +45,13 @@ export function efectoAgregar(imagen?: string, hacia?: HTMLElement | null) {
   const caja = destino.getBoundingClientRect();
   const dx = caja.x + caja.width / 2 - origen.x, dy = caja.y + caja.height / 2 - origen.y;
 
+  // Hacia un hueco de la caja la pieza es chica y llega casi de su tamaño.
+  const lado = hacia ? 56 : 72, final = hacia ? Math.min(1, caja.width / lado) : 0.3;
   const foto = document.createElement('img');
   foto.src = imagen || '/icons/club-192.png';
   foto.alt = '';
   foto.dataset.vuela = '';
-  foto.style.cssText = `position:fixed;left:${origen.x - 44}px;top:${origen.y - 44}px;width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #FFFAF0;box-shadow:0 12px 28px rgba(43,27,20,.35);z-index:90;pointer-events:none`;
+  foto.style.cssText = `position:fixed;left:${origen.x - lado / 2}px;top:${origen.y - lado / 2}px;width:${lado}px;height:${lado}px;object-fit:cover;border-radius:50%;border:3px solid #FFFAF0;box-shadow:0 12px 28px rgba(43,27,20,.35);z-index:90;pointer-events:none`;
   document.body.appendChild(foto);
 
   // Arco: sube un poco antes de caer en «Pedido».
@@ -58,7 +60,7 @@ export function efectoAgregar(imagen?: string, hacia?: HTMLElement | null) {
     [
       { transform: 'translate(0,0) scale(1) rotate(0deg)' },
       { transform: `translate(${dx * 0.4}px,${cima}px) scale(1.1) rotate(150deg)`, offset: 0.4, easing: 'cubic-bezier(.5,0,.9,.6)' },
-      { transform: `translate(${dx}px,${dy}px) scale(.25) rotate(360deg)` },
+      { transform: `translate(${dx}px,${dy}px) scale(${final}) rotate(360deg)` },
     ],
     { duration: 600, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'forwards' },
   );
