@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 02:47 | Claude | Claude | [Reglas para publicar en Vercel sin gastar el límite](https://github.com/clubbasa/club-basa-acapulco/commit/23f9601f39df94c4abe16d1b9cf3f411b4fc7595) |
 | 2026-12-27 02:01 | clubbasa | Claude | [Domingo hasta la 1:00 p.m. y sin foto de la entrada (#90)](https://github.com/clubbasa/club-basa-acapulco/commit/4cfef9f88ea666893d7628ce521852b89d69269a) |
 | 2026-12-26 22:48 | Claude | Claude | [Domingo cierra a la 1:00 p.m. y se quita la foto de la entrada](https://github.com/clubbasa/club-basa-acapulco/commit/f710f6d6d0d3f9d11729b004d47bce5a0cc99a6b) |
 | 2026-12-26 21:52 | Claude | Claude | [Sin vistas previas automáticas en esta rama (límite diario de Vercel)](https://github.com/clubbasa/club-basa-acapulco/commit/de2e8a26643c13301412e2a52f4eddfb9ca54935) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 15:17 | Luis Angel Bahena | sin identificar | [Ajustar proporción imagen/info en la sección de producto (desktop)](https://github.com/clubbasa/club-basa-acapulco/commit/273dbe2bdebd0b0c5a72f4da324fb703d6baae3d) |
 | 2026-08-21 15:00 | clubbasa | sin identificar | [Merge pull request #13 from clubbasa/chore/add-react-doctor-tooling](https://github.com/clubbasa/club-basa-acapulco/commit/afe7752186f96d63e6e6dd515423cfbee4344f27) |
 | 2026-08-21 10:58 | clubbasa | sin identificar | [Merge pull request #15 from clubbasa/feature/conversion-landing](https://github.com/clubbasa/club-basa-acapulco/commit/0b6005571b678a5ebf6b684f2cbdbdbbb521a5ef) |
-| 2026-08-21 03:10 | Luis Angel Bahena | sin identificar | [Convert landing into a sales-conversion experience](https://github.com/clubbasa/club-basa-acapulco/commit/2730bac6d9cb819a379fbe8adfa9e9f1bb81b9d7) |
