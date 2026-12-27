@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 22:48 | Claude | Claude | [Domingo cierra a la 1:00 p.m. y se quita la foto de la entrada](https://github.com/clubbasa/club-basa-acapulco/commit/f710f6d6d0d3f9d11729b004d47bce5a0cc99a6b) |
 | 2026-12-26 21:52 | Claude | Claude | [Sin vistas previas automáticas en esta rama (límite diario de Vercel)](https://github.com/clubbasa/club-basa-acapulco/commit/de2e8a26643c13301412e2a52f4eddfb9ca54935) |
 | 2026-12-26 21:51 | Claude | Claude | [Sellos: avisar por WhatsApp y corregir; rama al día con v2](https://github.com/clubbasa/club-basa-acapulco/commit/f1b3d04f79e8a9880e19b0c2006b99911f365087) |
 | 2026-12-26 21:44 | clubbasa | Claude | [Las fichas del menú giran con un toque (#89)](https://github.com/clubbasa/club-basa-acapulco/commit/b4e912b9fba6d588fbe8e526be72b446213239bc) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 10:58 | clubbasa | sin identificar | [Merge pull request #15 from clubbasa/feature/conversion-landing](https://github.com/clubbasa/club-basa-acapulco/commit/0b6005571b678a5ebf6b684f2cbdbdbbb521a5ef) |
 | 2026-08-21 03:10 | Luis Angel Bahena | sin identificar | [Convert landing into a sales-conversion experience](https://github.com/clubbasa/club-basa-acapulco/commit/2730bac6d9cb819a379fbe8adfa9e9f1bb81b9d7) |
 | 2026-08-21 02:22 | clubbasa | sin identificar | [Merge pull request #14 from clubbasa/feature/premium-scroll-landing](https://github.com/clubbasa/club-basa-acapulco/commit/79c429079e0d0a749bec17731709f11a30135936) |
-| 2026-08-21 02:21 | Luis Angel Bahena | sin identificar | [Fix impure state updater in the product-image zoom handler](https://github.com/clubbasa/club-basa-acapulco/commit/fc58aa3014aed9d95c228bfe7505b911d8196efd) |
