@@ -24,7 +24,7 @@ export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURICom
 export type Method = 'recoger' | 'ruta' | 'domicilio';
 
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
-  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m. Pide 1 hora antes; te confirmamos la hora.', price: 'Sin costo' },
+  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Abrimos de lunes a sábado de 7:00 a.m. a 1:00 p.m. y de 7:00 a 9:00 p.m., y domingo de 8:00 a.m. a 1:00 p.m. De lunes a sábado, de 1:00 a 7:00 p.m., solo entregamos pedidos ya confirmados.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
   { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco. Elige día y hora y te mostramos las opciones. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
@@ -42,6 +42,12 @@ export const ROUTE_STOPS: { id: string; name: string; time: string; start: numbe
 type Range = [number, number];
 const WEEK: Range[] = [[420, 780], [1140, 1260]];
 export const OPEN_HOURS: Range[][] = [[[480, 780]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
+
+/** De lunes a sábado, entre los dos turnos, no hay atención: solo queda una persona para entregar pedidos confirmados. */
+export const soloEntrega = (date: string, t: number) => {
+  const [manana, tarde] = OPEN_HOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+  return !!tarde && t >= manana[1] && t < tarde[0];
+};
 
 export type Now = { date: string; day: number; minutes: number };
 

@@ -164,6 +164,7 @@ export function SixBuilder({ price }: { price: number }) {
           <span>Surtido</span>
         </button>
       </div>
+      <p className="mt-2 text-sm text-ink/80"><b>Alergias:</b> {SABORES.filter((s) => s.alergeno).map((s) => `${s.corta} ${s.alergeno!.toLowerCase().replace('.', '')}`).join('; ')}. Si tienes alguna alergia, pregúntanos antes de pedir.</p>
       {todas.some(Boolean) && <button onClick={() => setPregunta('vaciar')} className="ml-auto mt-1 block min-h-11 text-base font-bold text-toast underline">Vaciar todo</button>}
 
       <dialog ref={ventana} onClose={() => setPregunta(null)} className="sheet" aria-labelledby="pq-pregunta">
