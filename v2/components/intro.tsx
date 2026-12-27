@@ -53,14 +53,14 @@ export function Intro() {
     setVisible(false);
     v.muted = true;
     let espera: ReturnType<typeof setTimeout>;
-    // Primero se ve la pantalla crema (desde que abrió la página) y después entra el video.
+    // Primero se ve la pantalla de carga (desde que abrió la página) y después entra el video.
     const carga = document.documentElement.hasAttribute('data-carga');
     const inicio = setTimeout(() => {
       setVisible(true);
       v.play().catch(() => setAbierto(false));
       // Con mala señal es mejor enseñar la página que hacer esperar.
       espera = setTimeout(() => { if (v.currentTime === 0) setAbierto(false); }, 4000);
-    }, carga ? Math.max(0, 1100 - performance.now()) : 0);
+    }, carga ? Math.max(0, 1700 - performance.now()) : 0);
     return () => { clearTimeout(inicio); clearTimeout(espera); document.body.style.overflow = antes; };
   }, [abierto]);
 
