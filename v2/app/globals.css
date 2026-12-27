@@ -125,16 +125,18 @@ body[data-armando] .cartbar{display:none}
 .pq-mas{display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:#9B2D1F;color:#fff;transition:transform .15s}
 .pq-mas:active{transform:scale(.9)}
 
-/* Pantalla de carga con el nombre en letras: se quita sola con CSS, aunque falle el JavaScript, y nunca bloquea los toques. */
-#carga{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 42%,#B53C29,#9B2D1F 45%,#7E2318);pointer-events:none}
-html[data-carga] #carga{display:flex;animation:carga-fuera .3s ease .9s forwards}
-html[data-carga=fondo] #carga{animation-delay:4s}
-html[data-carga=fondo] #carga>*{display:none}
-#carga p{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0;line-height:1;white-space:nowrap}
-#carga b{font-size:clamp(44px,14vw,72px);font-weight:600;letter-spacing:-.01em;color:#FFFAF0;animation:carga-nombre .45s cubic-bezier(.2,.8,.2,1) both}
-#carga span{padding-left:.5em;font-size:clamp(16px,5vw,24px);font-weight:600;letter-spacing:.5em;text-transform:uppercase;color:#F2A900;animation:carga-nombre .45s .15s cubic-bezier(.2,.8,.2,1) both}
-#carga i{display:block;width:132px;height:4px;overflow:hidden;border-radius:99px;background:rgba(255,250,240,.22)}
-#carga i::after{content:'';display:block;height:100%;background:#F2A900;border-radius:99px;transform-origin:left;animation:carga-barra .85s cubic-bezier(.3,.1,.3,1) both}
-@keyframes carga-nombre{from{opacity:0;transform:translateY(14px)}}
-@keyframes carga-barra{from{transform:scaleX(0)}}
+/* Pantalla de carga crema y rojo: se quita sola con CSS, aunque falle el JavaScript, y nunca bloquea los toques. */
+@font-face{font-family:BasaCarga;font-style:italic;font-weight:600;font-display:block;src:url(/intro/acapulco.ttf) format('truetype')}
+#carga{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FFF7EC;pointer-events:none}
+html[data-carga] #carga{display:flex;animation:carga-fuera .3s ease 1.05s forwards}
+/* Si hoy toca el video, se queda hasta que el video lo releva. */
+html[data-carga=video] #carga{animation-delay:4s}
+#carga i{display:block;width:92px;height:92px;border-radius:50%;background:#9B2D1F;box-shadow:0 0 0 10px rgba(155,45,31,.1),0 18px 36px rgba(155,45,31,.25);animation:carga-circulo .45s cubic-bezier(.3,.8,.3,1) both}
+#carga p{display:flex;flex-direction:column;align-items:center;margin:0;line-height:1.05;white-space:nowrap}
+#carga b{font-size:clamp(42px,13vw,68px);font-weight:600;color:#2B1B14;animation:carga-texto .3s .25s ease both}
+#carga em{font-family:BasaCarga,Georgia,serif;font-size:clamp(34px,10vw,52px);color:#9B2D1F;animation:carga-texto .3s .33s ease both}
+#carga span{margin-top:14px;font-family:var(--font-sans),Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6F4E40;animation:carga-texto .3s .42s ease both}
+/* El círculo nace al centro de la pantalla y luego sube a su lugar. */
+@keyframes carga-circulo{0%{transform:translateY(90px) scale(0)}55%{transform:translateY(90px) scale(1)}100%{transform:none}}
+@keyframes carga-texto{from{opacity:0;transform:translateY(8px)}}
 @keyframes carga-fuera{to{opacity:0;visibility:hidden}}
