@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 13:58 | Claude | Claude | [Panel de productos y fichas: fotos, videos, descripciones y precios](https://github.com/clubbasa/club-basa-acapulco/commit/8340f74b798354d42a123407899954cb44ac800f) |
 | 2026-12-27 13:01 | Claude | Claude | [Arregla la vista previa: tipos de leaflet como dependencia](https://github.com/clubbasa/club-basa-acapulco/commit/f823acdc44f7a6dea320705cfe2af366fcde6a8f) |
 | 2026-12-27 13:01 | Claude | Claude | [Cotizador de admin: pegar link, boton Ir y mapa para mover el pin](https://github.com/clubbasa/club-basa-acapulco/commit/b343f3e48a7d21ac16baf97fa2c922a231c4a0bd) |
 | 2026-12-27 13:00 | clubbasa | sin identificar | [Merge pull request #97 from clubbasa/claude/cotizador-mapa](https://github.com/clubbasa/club-basa-acapulco/commit/0cc4951e8ee0359b0c0af826f181ddfd6a52c5df) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 11:07 | Luis Angel Bahena | sin identificar | [Agregar imagen a la vista previa al compartir el link (Open Graph)](https://github.com/clubbasa/club-basa-acapulco/commit/fe64daca96213a65887bacb6969162c5c404e437) |
 | 2026-08-22 11:01 | clubbasa | sin identificar | [Merge pull request #24 from clubbasa/fix/hero-offer-dark-mode-contrast](https://github.com/clubbasa/club-basa-acapulco/commit/abe362214ac4b82c4e33d68cde31d86528b8de39) |
 | 2026-08-22 10:48 | Luis Angel Bahena | sin identificar | [Corregir contraste del widget de oferta del Hero en modo oscuro](https://github.com/clubbasa/club-basa-acapulco/commit/c017533d7967836dad83f1a5c346aef92585eaa6) |
-| 2026-08-22 09:56 | clubbasa | sin identificar | [Merge pull request #23 from clubbasa/feature/dark-light-theme-toggle](https://github.com/clubbasa/club-basa-acapulco/commit/bb45ccbe0cedaf1ee440b0efd0e5159ca189f68d) |
