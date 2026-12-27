@@ -1,6 +1,7 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Minus, Shuffle } from 'lucide-react';
+import { Check, Minus, Shuffle, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { efectoAgregar } from '@/lib/efecto-agregar';
 import { SABORES } from './data';
@@ -21,7 +22,9 @@ export function SixBuilder({ price }: { price: number }) {
   const [n, setN] = useState(1);
   // Siempre 18 lugares: bajar de cantidad y volver a subir no borra lo ya elegido.
   const [todas, setTodas] = useState<Pieza[]>(vacio);
-  const [preguntando, setPreguntando] = useState(false);
+  // Las preguntas van en una ventana al frente, para que la barra de abajo no tape ningún botón.
+  const [pregunta, setPregunta] = useState<'surtir' | 'vaciar' | null>(null);
+  const ventana = useRef<HTMLDialogElement>(null);
   const [aviso, setAviso] = useState('');
   const seccion = useRef<HTMLDivElement>(null);
   const cajas = useRef<HTMLDivElement>(null);
@@ -42,9 +45,13 @@ export function SixBuilder({ price }: { price: number }) {
     return () => { o.disconnect(); document.body.removeAttribute('data-armando'); };
   }, []);
 
+  useEffect(() => {
+    if (pregunta) ventana.current?.showModal();
+    else ventana.current?.close();
+  }, [pregunta]);
+
   const cuantosSix = (nuevo: number) => {
     setN(nuevo);
-    setPreguntando(false);
     setAviso('');
     // Sube las cajas para que se vean junto con los sabores.
     requestAnimationFrame(() => cajas.current?.scrollIntoView({ block: 'start' }));
@@ -63,9 +70,11 @@ export function SixBuilder({ price }: { price: number }) {
     let t = 0;
     efectoAgregar(SABORES[0].img, huecos.current[libre]);
     setTodas(todas.map((v, i) => (i < tope && !v ? SABORES[t++ % SABORES.length].id : v)));
-    setPreguntando(false);
+    setAviso('');
+    setPregunta(null);
   };
-  const pedirSurtido = () => (incompletas > 1 ? setPreguntando(true) : surtir(n * PIEZAS));
+  const pedirSurtido = () => (incompletas > 1 ? setPregunta('surtir') : surtir(n * PIEZAS));
+  const vaciar = () => { setTodas(vacio()); setAviso(''); setPregunta(null); };
 
   const pedir = () => {
     // Las cajas iguales se suman en una sola línea del pedido.
@@ -122,44 +131,52 @@ export function SixBuilder({ price }: { price: number }) {
       </div>
 
       <div className="my-1.5" aria-live="polite">
-        {faltan ? (
+        {aviso ? (
+          <div className="grid gap-2 text-center">
+            <b className="text-lg leading-tight text-toast">{aviso}</b>
+            <Link href="/carrito" className="pq-oro gap-2 !min-h-14 w-full text-lg"><ShoppingBag size={20} aria-hidden /> Ver mi pedido</Link>
+          </div>
+        ) : faltan ? (
           <p className="text-center leading-tight">
-            <b className="block text-lg text-toast">{aviso || `Te ${faltan === 1 ? 'falta 1 panquecito' : `faltan ${faltan} panquecitos`}`}</b>
-            <span className="text-[13px] text-ink/70">Toca un sabor. Para quitar o cambiar, toca el «−».</span>
+            <b className="block text-lg text-toast">Te {faltan === 1 ? 'falta 1 panquecito' : `faltan ${faltan} panquecitos`}</b>
+            <span className="pq-ayuda text-sm text-ink/80">Toca un sabor. Para quitar o cambiar, toca el «−».</span>
           </p>
         ) : (
           <button onClick={pedir} className="pq-oro w-full !min-h-14 text-lg">Agregar {n} six · ${price * n}</button>
         )}
       </div>
 
-      {preguntando ? (
-        <div className="pq-pregunta">
-          <p className="display text-xl font-semibold">¿Qué surtimos?</p>
-          <button onClick={() => surtir((activa + 1) * PIEZAS)} className="btn btn-toast w-full">Solo el {nombre(activa).toLowerCase()}</button>
-          <button onClick={() => surtir(n * PIEZAS)} className="btn btn-toast w-full">Todos los que faltan ({faltan})</button>
-          <button onClick={() => setPreguntando(false)} className="btn btn-ghost w-full">Cancelar</button>
+      <div className="grid grid-cols-4 gap-x-1 gap-y-1.5">
+        {SABORES.map((s) => {
+          const veces = piezas.filter((v) => v === s.id).length;
+          return (
+            <button key={s.id} onClick={() => meter(s.id)} disabled={!faltan} className="pq-sabor" aria-label={`Agregar ${s.label}`}>
+              <span className="foto">
+                <img src={s.img} alt="" />
+                {veces > 0 && <i key={veces}>{veces}</i>}
+              </span>
+              <span>{s.corta}</span>
+            </button>
+          );
+        })}
+        <button onClick={pedirSurtido} disabled={!faltan} className="pq-sabor">
+          <span className="foto surtido"><Shuffle size={24} aria-hidden /></span>
+          <span>Surtido</span>
+        </button>
+      </div>
+      {todas.some(Boolean) && <button onClick={() => setPregunta('vaciar')} className="ml-auto mt-1 block min-h-11 text-base font-bold text-toast underline">Vaciar todo</button>}
+
+      <dialog ref={ventana} onClose={() => setPregunta(null)} className="sheet" aria-labelledby="pq-pregunta">
+        <div className="grid gap-3 p-5 text-center">
+          <p id="pq-pregunta" className="display text-2xl font-semibold">{pregunta === 'vaciar' ? '¿Borrar todo lo que elegiste?' : '¿Qué surtimos?'}</p>
+          {pregunta === 'vaciar' && <button onClick={vaciar} className="btn btn-toast w-full text-lg">Sí, borrar</button>}
+          {pregunta === 'surtir' && activa >= 0 && <>
+            <button onClick={() => surtir((activa + 1) * PIEZAS)} className="btn btn-toast w-full text-lg">Solo el {nombre(activa).toLowerCase()}</button>
+            <button onClick={() => surtir(n * PIEZAS)} className="btn btn-toast w-full text-lg">Todos los que faltan ({faltan})</button>
+          </>}
+          <button onClick={() => setPregunta(null)} className="btn btn-ghost w-full text-lg">{pregunta === 'vaciar' ? 'No, regresar' : 'Cancelar'}</button>
         </div>
-      ) : (
-        <div className="grid grid-cols-4 gap-x-2 gap-y-1.5">
-          {SABORES.map((s) => {
-            const veces = piezas.filter((v) => v === s.id).length;
-            return (
-              <button key={s.id} onClick={() => meter(s.id)} disabled={!faltan} className="pq-sabor" aria-label={`Agregar ${s.label}`}>
-                <span className="foto">
-                  <img src={s.img} alt="" />
-                  {veces > 0 && <i key={veces}>{veces}</i>}
-                </span>
-                <span>{s.corta}</span>
-              </button>
-            );
-          })}
-          <button onClick={pedirSurtido} disabled={!faltan} className="pq-sabor">
-            <span className="foto surtido"><Shuffle size={24} aria-hidden /></span>
-            <span>Surtido</span>
-          </button>
-        </div>
-      )}
-      {todas.some(Boolean) && <button onClick={() => { setTodas(vacio()); setPreguntando(false); }} className="ml-auto mt-1 block min-h-11 font-bold text-toast underline">Vaciar todo</button>}
+      </dialog>
     </div>
   );
 }
