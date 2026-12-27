@@ -1,28 +1,39 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Shuffle } from 'lucide-react';
+import { Check, Minus, Shuffle } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { efectoAgregar } from '@/lib/efecto-agregar';
 import { SABORES } from './data';
 
 const PIEZAS = 6;
-type Caja = (string | null)[];
-const vacia = (): Caja => Array(PIEZAS).fill(null);
+const MAX = 3;
+const ORDINAL = ['Primer', 'Segundo', 'Tercer'];
+type Pieza = string | null;
+const vacio = (): Pieza[] => Array(PIEZAS * MAX).fill(null);
 const de = (id: string) => SABORES.find((s) => s.id === id)!;
-const llevas = (c: Caja) => c.filter(Boolean).length;
 
-/** Primero cuántos six; luego puro tap: tocar un sabor lo agrega y tocar la pieza de arriba la quita. */
+/**
+ * Primero cuántos six; todos quedan a la vista. Tocar un sabor llena el primer hueco libre
+ * y tocar una pieza de la caja la quita.
+ */
 export function SixBuilder({ price }: { price: number }) {
   const { add } = useCart();
-  const [cajas, setCajas] = useState<Caja[]>([vacia()]);
-  const [ver, setVer] = useState(0);
+  const [n, setN] = useState(1);
+  // Siempre 18 lugares: bajar de cantidad y volver a subir no borra lo ya elegido.
+  const [todas, setTodas] = useState<Pieza[]>(vacio);
+  const [preguntando, setPreguntando] = useState(false);
   const [aviso, setAviso] = useState('');
   const seccion = useRef<HTMLDivElement>(null);
+  const cajas = useRef<HTMLDivElement>(null);
   const huecos = useRef<(HTMLButtonElement | null)[]>([]);
-  const n = cajas.length;
-  const caja = cajas[ver] ?? cajas[0];
-  const total = cajas.reduce((s, c) => s + llevas(c), 0);
-  const faltan = n * PIEZAS - total;
+
+  const piezas = todas.slice(0, n * PIEZAS);
+  const faltan = piezas.filter((v) => !v).length;
+  const libre = piezas.indexOf(null);
+  const activa = libre < 0 ? -1 : Math.floor(libre / PIEZAS);
+  const porCaja = Array.from({ length: n }, (_, k) => piezas.slice(k * PIEZAS, (k + 1) * PIEZAS));
+  const incompletas = porCaja.filter((c) => c.includes(null)).length;
+  const nombre = (k: number) => (n === 1 ? 'Tu six' : `${ORDINAL[k]} six`);
 
   // Mientras se arma la caja, la barra «Ver mi pedido» se quita para no tapar los sabores.
   useEffect(() => {
@@ -32,33 +43,34 @@ export function SixBuilder({ price }: { price: number }) {
   }, []);
 
   const cuantosSix = (nuevo: number) => {
-    setCajas(Array.from({ length: nuevo }, (_, i) => cajas[i] ?? vacia()));
-    setVer(Math.min(ver, nuevo - 1));
+    setN(nuevo);
+    setPreguntando(false);
     setAviso('');
+    // Sube las cajas para que se vean junto con los sabores.
+    requestAnimationFrame(() => cajas.current?.scrollIntoView({ block: 'start' }));
   };
 
-  // La pieza cae en la caja que se ve; si ya está llena, en la siguiente con lugar.
   const meter = (id: string) => {
-    const k = caja.includes(null) ? ver : cajas.findIndex((c) => c.includes(null));
-    if (k < 0) return;
-    const i = cajas[k].indexOf(null);
-    efectoAgregar(de(id).img, huecos.current[i]);
-    setCajas(cajas.map((c, x) => (x === k ? c.map((v, y) => (y === i ? id : v)) : c)));
-    setVer(k);
+    if (libre < 0) return;
+    efectoAgregar(de(id).img, huecos.current[libre]);
+    setTodas(todas.map((v, i) => (i === libre ? id : v)));
     setAviso('');
   };
-  const sacar = (i: number) => setCajas(cajas.map((c, x) => (x === ver ? c.map((v, y) => (y === i ? null : v)) : c)));
-  const surtir = () => {
+  const sacar = (i: number) => { setTodas(todas.map((v, x) => (x === i ? null : v))); setAviso(''); };
+
+  /** Llena los huecos libres hasta `tope` con sabores variados. */
+  const surtir = (tope: number) => {
     let t = 0;
-    const llenas = cajas.map((c) => c.map((v) => v ?? SABORES[t++ % SABORES.length].id));
-    efectoAgregar(SABORES[0].img, huecos.current[Math.max(0, caja.indexOf(null))]);
-    setCajas(llenas);
+    efectoAgregar(SABORES[0].img, huecos.current[libre]);
+    setTodas(todas.map((v, i) => (i < tope && !v ? SABORES[t++ % SABORES.length].id : v)));
+    setPreguntando(false);
   };
+  const pedirSurtido = () => (incompletas > 1 ? setPreguntando(true) : surtir(n * PIEZAS));
 
   const pedir = () => {
     // Las cajas iguales se suman en una sola línea del pedido.
     const lineas = new Map<string, { name: string; qty: number; image: string }>();
-    for (const c of cajas) {
+    for (const c of porCaja) {
       const usados = SABORES.map((s) => ({ s, veces: c.filter((v) => v === s.id).length })).filter((u) => u.veces);
       const id = `six:${usados.map((u) => u.s.id + u.veces).join('-')}`;
       const linea = lineas.get(id);
@@ -67,13 +79,14 @@ export function SixBuilder({ price }: { price: number }) {
     }
     // Un solo vuelo y un solo sonido aunque sean varias cajas.
     Array.from(lineas).forEach(([id, l], i) => add({ id, price, ...l }, i > 0));
-    setAviso(n > 1 ? `Tus ${n} six ya están en el pedido.` : 'Tu six ya está en el pedido.');
-    setCajas([vacia()]);
-    setVer(0);
+    setAviso(n > 1 ? `Tus ${n} six ya están en tu pedido.` : 'Tu six ya está en tu pedido.');
+    setTodas(vacio());
+    setN(1);
   };
 
   return (
     <div ref={seccion} className="pq-six">
+      <p className="mb-2 text-base font-bold">¿Cuántos quieres?</p>
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="¿Cuántos six quieres?">
         {[1, 2, 3].map((k) => (
           <button key={k} onClick={() => cuantosSix(k)} aria-pressed={n === k} className="pq-cuantos">
@@ -82,50 +95,71 @@ export function SixBuilder({ price }: { price: number }) {
         ))}
       </div>
 
-      <div className="pq-caja">
-        <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-[#F3E3C8]">
-          <div className="flex gap-1.5">
-            {n > 1 && cajas.map((c, k) => (
-              <button key={k} onClick={() => setVer(k)} aria-pressed={ver === k} className="pq-pestana">
-                Six {k + 1} {llevas(c) === PIEZAS ? <Check size={12} aria-label="completo" /> : <small>{llevas(c)}/6</small>}
-              </button>
-            ))}
-            {n === 1 && <span>Toca una pieza para quitarla</span>}
-          </div>
-          <b className="text-sm text-[#F6D58F]" aria-live="polite">{total}/{n * PIEZAS}</b>
-        </div>
-        <div className="mt-2 grid grid-cols-6 gap-1.5">
-          {caja.map((id, i) => (
-            <button key={i} ref={(el) => { huecos.current[i] = el; }} onClick={() => id && sacar(i)} className={`pq-hueco ${id ? 'lleno' : ''}`} aria-label={id ? `Quitar ${de(id).label}` : `Hueco ${i + 1} vacío`}>
-              {id ? <img key={`${ver}-${id}`} src={de(id).img} alt="" /> : <span aria-hidden>{i + 1}</span>}
-            </button>
-          ))}
-        </div>
-        {!faltan && <button onClick={pedir} className="pq-oro mt-3 w-full">Agregar {n} six · ${price * n}</button>}
-      </div>
-
-      <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
-        {SABORES.map((s) => {
-          const veces = caja.filter((v) => v === s.id).length;
+      <div ref={cajas} className="pq-cajas">
+        {porCaja.map((c, k) => {
+          const pend = c.filter((v) => !v).length;
           return (
-            <button key={s.id} onClick={() => meter(s.id)} disabled={!faltan} className="pq-sabor" aria-label={`Agregar ${s.label}`}>
-              <span className="foto">
-                <img src={s.img} alt="" />
-                {veces > 0 && <i key={veces}>{veces}</i>}
-              </span>
-              <span>{s.corta}</span>
-            </button>
+            <div key={k} className={`pq-caja ${k === activa ? 'activa' : ''}`}>
+              <div className="mb-1 flex items-center justify-between gap-2 leading-tight">
+                <b className="text-[15px]">{nombre(k)}</b>
+                <span className="text-sm font-bold">
+                  {!pend ? <span className="inline-flex items-center gap-1 text-[#8BE0A4]"><Check size={16} aria-hidden /> Completo</span> : pend === PIEZAS ? 'Vacío' : `Faltan ${pend}`}
+                </span>
+              </div>
+              <div className="grid grid-cols-6 gap-1.5">
+                {c.map((id, j) => {
+                  const i = k * PIEZAS + j;
+                  return (
+                    <button key={j} ref={(el) => { huecos.current[i] = el; }} onClick={() => id && sacar(i)} className={`pq-hueco ${id ? 'lleno' : ''} ${i === libre ? 'sigue' : ''}`} aria-label={id ? `Quitar ${de(id).label} del ${nombre(k)}` : `Hueco vacío del ${nombre(k)}`}>
+                      {id ? <><img key={id} src={de(id).img} alt="" /><i className="pq-menos" aria-hidden><Minus size={11} strokeWidth={4} /></i></> : <span aria-hidden>{j + 1}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
-        <button onClick={surtir} disabled={!faltan} className="pq-sabor">
-          <span className="foto surtido"><Shuffle size={24} aria-hidden /></span>
-          <span>Surtido</span>
-        </button>
       </div>
-      <div className="mt-2 flex min-h-9 items-center justify-between text-sm text-ink/60">
-        <span aria-live="polite">{aviso || (faltan ? 'Toca un sabor para agregarlo' : '¡Listo!')}</span>
-        {total > 0 && <button onClick={() => { setCajas(cajas.map(vacia)); setVer(0); }} className="min-h-9 font-bold text-toast underline">Vaciar</button>}
+
+      <div className="my-1.5" aria-live="polite">
+        {faltan ? (
+          <p className="text-center leading-tight">
+            <b className="block text-lg text-toast">{aviso || `Te ${faltan === 1 ? 'falta 1 panquecito' : `faltan ${faltan} panquecitos`}`}</b>
+            <span className="text-[13px] text-ink/70">Toca un sabor. Para quitar o cambiar, toca el «−».</span>
+          </p>
+        ) : (
+          <button onClick={pedir} className="pq-oro w-full !min-h-14 text-lg">Agregar {n} six · ${price * n}</button>
+        )}
       </div>
+
+      {preguntando ? (
+        <div className="pq-pregunta">
+          <p className="display text-xl font-semibold">¿Qué surtimos?</p>
+          <button onClick={() => surtir((activa + 1) * PIEZAS)} className="btn btn-toast w-full">Solo el {nombre(activa).toLowerCase()}</button>
+          <button onClick={() => surtir(n * PIEZAS)} className="btn btn-toast w-full">Todos los que faltan ({faltan})</button>
+          <button onClick={() => setPreguntando(false)} className="btn btn-ghost w-full">Cancelar</button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-4 gap-x-2 gap-y-1.5">
+          {SABORES.map((s) => {
+            const veces = piezas.filter((v) => v === s.id).length;
+            return (
+              <button key={s.id} onClick={() => meter(s.id)} disabled={!faltan} className="pq-sabor" aria-label={`Agregar ${s.label}`}>
+                <span className="foto">
+                  <img src={s.img} alt="" />
+                  {veces > 0 && <i key={veces}>{veces}</i>}
+                </span>
+                <span>{s.corta}</span>
+              </button>
+            );
+          })}
+          <button onClick={pedirSurtido} disabled={!faltan} className="pq-sabor">
+            <span className="foto surtido"><Shuffle size={24} aria-hidden /></span>
+            <span>Surtido</span>
+          </button>
+        </div>
+      )}
+      {todas.some(Boolean) && <button onClick={() => { setTodas(vacio()); setPreguntando(false); }} className="ml-auto mt-1 block min-h-11 font-bold text-toast underline">Vaciar todo</button>}
     </div>
   );
 }
