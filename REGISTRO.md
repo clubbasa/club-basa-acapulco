@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 19:21 | clubbasa | Claude | [La entrada abre con el menú nuevo (#85)](https://github.com/clubbasa/club-basa-acapulco/commit/cf9c1dd846e38dae0c9af0549eac3b28116097f7) |
 | 2026-12-26 19:19 | clubbasa | Claude | [La entrada del sitio abre con el menú nuevo](https://github.com/clubbasa/club-basa-acapulco/commit/3c232173fc369dd1b8586f9d9bbb21b16b627b91) |
 | 2026-12-26 19:08 | clubbasa | Claude | [Publica el menú de panquecitos (#84)](https://github.com/clubbasa/club-basa-acapulco/commit/06bf4c0b8a7c1a72aa3ec3f80af9a190f1070d43) |
 | 2026-12-26 19:07 | clubbasa | Claude | [Junta v2 (rastreo GPS) con el menú de panquecitos](https://github.com/clubbasa/club-basa-acapulco/commit/8c7e974d2d563d10fe77f6fd2ef4764020ee60dd) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-20 22:43 | Luis Angel Bahena | sin identificar | [Add scroll fade hint to category filter tabs](https://github.com/clubbasa/club-basa-acapulco/commit/630a70715be242368d7dc515bb9df45d32a6cf52) |
 | 2026-08-20 22:08 | clubbasa | sin identificar | [Merge pull request #6 from clubbasa/feature/mobile-nav-menu](https://github.com/clubbasa/club-basa-acapulco/commit/156db8870ad84babbe37efc5f8bf977010c673d6) |
 | 2026-08-20 22:05 | Luis Angel Bahena | sin identificar | [Add mobile navigation menu](https://github.com/clubbasa/club-basa-acapulco/commit/f4f1eb98acf4266fcab05e8530b6c8bdc7f79810) |
-| 2026-08-20 20:25 | clubbasa | sin identificar | [Merge pull request #5 from clubbasa/fix/hide-gancho-category-public](https://github.com/clubbasa/club-basa-acapulco/commit/ee5dd8f2ee3a116bd7bfd1d9cce654160eeb3013) |
