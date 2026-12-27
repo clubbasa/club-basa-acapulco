@@ -11,5 +11,10 @@ const EXTRA: Record<string, { img: string; foto?: boolean; corta: string; corto:
   elote: { corta: 'Elote', img: 'elote.jpg', corto: 'Muy mexicano', nota: 'Con elote, un sabor casero y reconfortante.' },
 };
 
-export const SABORES = getFlavors('single').map((f) => ({ ...f, ...EXTRA[f.id], img: `/panquecitos/${EXTRA[f.id].img}` }));
-export type Sabor = (typeof SABORES)[number];
+export type Sabor = {
+  id: string; label: string; corta: string; corto: string; nota: string; img: string;
+  foto?: boolean; alergeno?: string; video?: string; precio?: number; oculto?: boolean;
+};
+
+/** Valores de fábrica; lo que se guarda en el panel va encima (lib/use-sabores). */
+export const SABORES: Sabor[] = getFlavors('single').map((f) => ({ ...f, ...EXTRA[f.id], img: `/panquecitos/${EXTRA[f.id].img}` }));
