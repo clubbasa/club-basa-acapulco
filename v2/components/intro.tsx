@@ -1,9 +1,9 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CADA } from '@/lib/carga';
 
 // El intro sale en la primera visita y luego cada tantas; nunca a quien ya mandó un pedido.
-const CADA = 10;
 const PAGINAS = ['/', '/menu'];
 
 export function Intro() {
@@ -31,7 +31,11 @@ export function Intro() {
       const visitas = Number(localStorage.getItem('basa-intro-visitas')) || 0;
       sessionStorage.setItem('basa-intro', '1');
       localStorage.setItem('basa-intro-visitas', String(visitas + 1));
-      if (visitas % CADA === 0) setAbierto(true);
+      if (visitas % CADA !== 0) return;
+      // Primero termina la pantalla de carga (se queda puesta) y después entra el video.
+      const espera = document.documentElement.hasAttribute('data-carga') ? Math.max(0, 1700 - performance.now()) : 0;
+      const t = setTimeout(() => setAbierto(true), espera);
+      return () => { clearTimeout(t); document.documentElement.removeAttribute('data-carga'); };
     } catch {}
   }, [path]);
 
@@ -40,6 +44,8 @@ export function Intro() {
     const v = video.current!;
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // El video ya cubre la pantalla: se retira la de carga.
+    document.documentElement.removeAttribute('data-carga');
     setFinal(false);
     v.muted = true;
     v.play().catch(() => setAbierto(false));
