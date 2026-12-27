@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 21:44 | clubbasa | Claude | [Las fichas del menú giran con un toque (#89)](https://github.com/clubbasa/club-basa-acapulco/commit/b4e912b9fba6d588fbe8e526be72b446213239bc) |
 | 2026-12-26 21:42 | Claude | Claude | [Las fichas del menú giran con un toque en cualquier parte, menos en los botones de precio](https://github.com/clubbasa/club-basa-acapulco/commit/983357ed777c521b96fc0bdfaa165e14c422d67a) |
 | 2026-12-26 21:04 | Claude | Claude | [Admin: vencimiento según la entrega, ubicación obligatoria, sesión y contraseña](https://github.com/clubbasa/club-basa-acapulco/commit/b04bf5d25b8ca72fc65f6e71b7786d080efa094c) |
 | 2026-12-26 21:02 | clubbasa | Claude | [Publica el cierre del hueco de subida de archivos (#88)](https://github.com/clubbasa/club-basa-acapulco/commit/a650cafa83b746a6cd07d303302da2a3bfe9ee54) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 02:21 | Luis Angel Bahena | sin identificar | [Fix impure state updater in the product-image zoom handler](https://github.com/clubbasa/club-basa-acapulco/commit/fc58aa3014aed9d95c228bfe7505b911d8196efd) |
 | 2026-08-21 02:18 | Luis Angel Bahena | sin identificar | [Redesign landing as a premium scroll-driven presentation](https://github.com/clubbasa/club-basa-acapulco/commit/25790581b06b3ac476dfe35e9a15beede7c551ff) |
 | 2026-08-21 02:17 | Luis Angel Bahena | sin identificar | [Add react-doctor as a dev tool](https://github.com/clubbasa/club-basa-acapulco/commit/4992ba00c2fbafc7b9bd967a8ac3c61413b21b72) |
-| 2026-08-21 01:12 | clubbasa | sin identificar | [Merge pull request #12 from clubbasa/fix/contact-persistence-and-catalog-timeout](https://github.com/clubbasa/club-basa-acapulco/commit/f7d1ae02b94300ea86ab7b18076c078045097cec) |
