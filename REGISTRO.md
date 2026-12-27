@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 13:01 | Claude | Claude | [Arregla la vista previa: tipos de leaflet como dependencia](https://github.com/clubbasa/club-basa-acapulco/commit/f823acdc44f7a6dea320705cfe2af366fcde6a8f) |
+| 2026-12-27 13:01 | Claude | Claude | [Cotizador de admin: pegar link, boton Ir y mapa para mover el pin](https://github.com/clubbasa/club-basa-acapulco/commit/b343f3e48a7d21ac16baf97fa2c922a231c4a0bd) |
 | 2026-12-27 13:00 | clubbasa | sin identificar | [Merge pull request #97 from clubbasa/claude/cotizador-mapa](https://github.com/clubbasa/club-basa-acapulco/commit/0cc4951e8ee0359b0c0af826f181ddfd6a52c5df) |
 | 2026-12-27 13:00 | clubbasa | Claude | [Publica: pedido más claro y Modern Web Guidance (#93)](https://github.com/clubbasa/club-basa-acapulco/commit/7d25cf3572d49fcdad54bb7dcbf87099e26320a5) |
 | 2026-12-27 12:54 | Claude | Claude | [Pedido claro: sabores en el mensaje, horario real y entregas con el club cerrado](https://github.com/clubbasa/club-basa-acapulco/commit/5b20b4906ac620d8dd566a7050a4808ecb647ddf) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 11:01 | clubbasa | sin identificar | [Merge pull request #24 from clubbasa/fix/hero-offer-dark-mode-contrast](https://github.com/clubbasa/club-basa-acapulco/commit/abe362214ac4b82c4e33d68cde31d86528b8de39) |
 | 2026-08-22 10:48 | Luis Angel Bahena | sin identificar | [Corregir contraste del widget de oferta del Hero en modo oscuro](https://github.com/clubbasa/club-basa-acapulco/commit/c017533d7967836dad83f1a5c346aef92585eaa6) |
 | 2026-08-22 09:56 | clubbasa | sin identificar | [Merge pull request #23 from clubbasa/feature/dark-light-theme-toggle](https://github.com/clubbasa/club-basa-acapulco/commit/bb45ccbe0cedaf1ee440b0efd0e5159ca189f68d) |
-| 2026-08-22 09:50 | Luis Angel Bahena | sin identificar | [Agregar switch de modo oscuro/claro](https://github.com/clubbasa/club-basa-acapulco/commit/2b8e469283fdf85d1c5807350b322425409e076a) |
-| 2026-08-22 09:22 | clubbasa | sin identificar | [Merge pull request #22 from clubbasa/feature/elevated-visual-design](https://github.com/clubbasa/club-basa-acapulco/commit/eeec7588a9d258666e9d333bf4946fb78669be16) |
