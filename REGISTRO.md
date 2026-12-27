@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 13:00 | clubbasa | sin identificar | [Merge pull request #97 from clubbasa/claude/cotizador-mapa](https://github.com/clubbasa/club-basa-acapulco/commit/0cc4951e8ee0359b0c0af826f181ddfd6a52c5df) |
 | 2026-12-27 13:00 | clubbasa | Claude | [Publica: pedido más claro y Modern Web Guidance (#93)](https://github.com/clubbasa/club-basa-acapulco/commit/7d25cf3572d49fcdad54bb7dcbf87099e26320a5) |
 | 2026-12-27 12:54 | Claude | Claude | [Pedido claro: sabores en el mensaje, horario real y entregas con el club cerrado](https://github.com/clubbasa/club-basa-acapulco/commit/5b20b4906ac620d8dd566a7050a4808ecb647ddf) |
 | 2026-12-27 12:54 | Claude | Claude | [Pone la rama al dia con v2](https://github.com/clubbasa/club-basa-acapulco/commit/8bbdc2909c9dff3d61aba4052a15d25d55cc3343) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 09:56 | clubbasa | sin identificar | [Merge pull request #23 from clubbasa/feature/dark-light-theme-toggle](https://github.com/clubbasa/club-basa-acapulco/commit/bb45ccbe0cedaf1ee440b0efd0e5159ca189f68d) |
 | 2026-08-22 09:50 | Luis Angel Bahena | sin identificar | [Agregar switch de modo oscuro/claro](https://github.com/clubbasa/club-basa-acapulco/commit/2b8e469283fdf85d1c5807350b322425409e076a) |
 | 2026-08-22 09:22 | clubbasa | sin identificar | [Merge pull request #22 from clubbasa/feature/elevated-visual-design](https://github.com/clubbasa/club-basa-acapulco/commit/eeec7588a9d258666e9d333bf4946fb78669be16) |
-| 2026-08-22 08:40 | Luis Angel Bahena | sin identificar | [Elevar el sistema visual: tipografía, colores y CTA principal](https://github.com/clubbasa/club-basa-acapulco/commit/d2f81f1d797c5cfc0ba3a516f516ffb285a3a919) |
