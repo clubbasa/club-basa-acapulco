@@ -37,6 +37,11 @@ export async function subirArchivo(file: File, tipo: 'foto' | 'video'): Promise<
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'No se pudo subir el archivo.');
   const put = await fetch(j.uploadUrl, { method: 'PUT', headers: { 'Content-Type': listo.type }, body: listo }).catch(() => null);
-  if (!put?.ok) throw new Error('El archivo no llegó al almacenamiento. Revisa tu internet e inténtalo de nuevo.');
+  // El motivo exacto va en el mensaje para poder arreglarlo con una captura de pantalla.
+  if (!put) throw new Error(`El ${tipo === 'foto' ? 'archivo de la foto' : 'video'} NO se subió: el navegador no pudo entregarlo al almacenamiento (internet o permiso CORS desde ${location.host}).`);
+  if (!put.ok) {
+    const codigo = (await put.text().catch(() => '')).match(/<Code>(\w+)<\/Code>/)?.[1] ?? '';
+    throw new Error(`El archivo NO se subió: el almacenamiento respondió ${put.status} ${codigo}`.trim());
+  }
   return j.publicUrl;
 }

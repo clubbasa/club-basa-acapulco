@@ -4,7 +4,7 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { leerFichas, mezclar, type Fichas } from '@/lib/use-sabores';
 import type { Sabor } from '@/components/panquecitos/data';
-import { Archivo, CAJA, Campo, mensajeError } from './campos';
+import { Archivo, AVISO_SIN_ARCHIVO, CAJA, Campo, mensajeError, useSinSubir } from './campos';
 
 export function FichasSabores() {
   const [fichas, setFichas] = useState<Fichas | null>(null);
@@ -95,6 +95,7 @@ function Editor({ inicial, usados, guardar, cancelar }: { inicial: Sabor; usados
   const [ocupado, setOcupado] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
+  const sinSubir = useSinSubir();
   const set = (cambios: Partial<Sabor>) => setS((x) => ({ ...x, ...cambios }));
   const subiendo = (si: boolean) => setOcupado((n) => n + (si ? 1 : -1));
 
@@ -103,6 +104,7 @@ function Editor({ inicial, usados, guardar, cancelar }: { inicial: Sabor; usados
     const label = s.label.trim();
     if (!label) return setError('Ponle nombre al sabor.');
     if (!s.img) return setError('Sube una foto del sabor.');
+    if (sinSubir.detener()) return setError(AVISO_SIN_ARCHIVO);
     let id = s.id;
     if (!id) {
       const base = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'sabor';
@@ -129,8 +131,8 @@ function Editor({ inicial, usados, guardar, cancelar }: { inicial: Sabor; usados
       <Campo titulo="Aviso de alergia (opcional)" ayuda="Ejemplo: Contiene nuez."><input value={s.alergeno || ''} onChange={(e) => set({ alergeno: e.target.value })} className={CAJA} /></Campo>
       <Campo titulo="Precio individual de este sabor (opcional)" ayuda="Vacío = el precio individual general. El six cuesta lo mismo con cualquier sabor."><input type="number" min="0" inputMode="decimal" value={precio} onChange={(e) => setPrecio(e.target.value)} className={CAJA} /></Campo>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Archivo tipo="foto" url={s.img} onCambio={(img) => set({ img, foto: true })} onOcupado={subiendo} />
-        <Archivo tipo="video" url={s.video || ''} onCambio={(video) => set({ video })} onOcupado={subiendo} />
+        <Archivo tipo="foto" url={s.img} onCambio={(img) => set({ img, foto: true })} onOcupado={subiendo} onFallo={sinSubir.marcar} />
+        <Archivo tipo="video" url={s.video || ''} onCambio={(video) => set({ video })} onOcupado={subiendo} onFallo={sinSubir.marcar} />
       </div>
       <label className="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" checked={!s.oculto} onChange={(e) => set({ oculto: !e.target.checked })} className="h-5 w-5" /> Mostrar en el menú</label>
       {error && <p role="alert" className="font-bold text-toast">{error}</p>}

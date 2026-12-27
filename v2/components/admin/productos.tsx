@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { collection, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Archivo, CAJA, Campo, mensajeError } from './campos';
+import { Archivo, AVISO_SIN_ARCHIVO, CAJA, Campo, mensajeError, useSinSubir } from './campos';
 
 type Producto = { id: string; name: string; category: string; price: number; description: string; image: string; videoUrl: string; active: boolean; sortOrder: number };
 const CATEGORIAS = ['Desayunos', 'Bebidas', 'Especialidades'];
@@ -71,6 +71,7 @@ function Editor({ inicial, guardar, cancelar }: { inicial: Producto; guardar: (p
   const [ocupado, setOcupado] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
+  const sinSubir = useSinSubir();
   const set = (cambios: Partial<Producto>) => setP((x) => ({ ...x, ...cambios }));
   const subiendo = (si: boolean) => setOcupado((n) => n + (si ? 1 : -1));
   const categorias = CATEGORIAS.includes(p.category) ? CATEGORIAS : [p.category, ...CATEGORIAS];
@@ -78,6 +79,7 @@ function Editor({ inicial, guardar, cancelar }: { inicial: Producto; guardar: (p
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!p.name.trim()) return setError('Ponle un nombre al producto.');
+    if (sinSubir.detener()) return setError(AVISO_SIN_ARCHIVO);
     setError('');
     setGuardando(true);
     try {
@@ -98,8 +100,8 @@ function Editor({ inicial, guardar, cancelar }: { inicial: Producto; guardar: (p
         <Campo titulo="Categoría"><select value={p.category} onChange={(e) => set({ category: e.target.value })} className={CAJA}>{categorias.map((c) => <option key={c}>{c}</option>)}</select></Campo>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Archivo tipo="foto" url={p.image} onCambio={(image) => set({ image })} onOcupado={subiendo} />
-        <Archivo tipo="video" url={p.videoUrl} onCambio={(videoUrl) => set({ videoUrl })} onOcupado={subiendo} />
+        <Archivo tipo="foto" url={p.image} onCambio={(image) => set({ image })} onOcupado={subiendo} onFallo={sinSubir.marcar} />
+        <Archivo tipo="video" url={p.videoUrl} onCambio={(videoUrl) => set({ videoUrl })} onOcupado={subiendo} onFallo={sinSubir.marcar} />
       </div>
       <label className="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" checked={p.active !== false} onChange={(e) => set({ active: e.target.checked })} className="h-5 w-5" /> Mostrar en el menú</label>
       {error && <p role="alert" className="font-bold text-toast">{error}</p>}
