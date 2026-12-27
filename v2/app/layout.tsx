@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Contador } from '@/components/contador';
 import { Intro } from '@/components/intro';
+import { DECIDIR_CARGA } from '@/lib/carga';
 
 const sans = DM_Sans({ subsets: ['latin'], variable: '--font-sans' });
 const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
@@ -18,8 +19,8 @@ export const viewport: Viewport = { themeColor: '#FDEBCB', viewportFit: 'cover' 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${sans.variable} ${display.variable}`}>
-      <body><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /><Intro /></body>
+    <html lang="es" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+      <body><script dangerouslySetInnerHTML={{ __html: DECIDIR_CARGA }} /><div id="carga" aria-hidden><img src="/intro/logo.webp" alt="" width={480} height={382} /><i /></div><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /><Intro /></body>
     </html>
   );
 }

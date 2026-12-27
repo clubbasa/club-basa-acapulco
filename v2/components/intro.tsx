@@ -1,9 +1,9 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CADA } from '@/lib/carga';
 
 // El intro sale en la primera visita y luego cada tantas; nunca a quien ya mandó un pedido.
-const CADA = 10;
 const PAGINAS = ['/', '/menu'];
 
 export function Intro() {
@@ -40,6 +40,8 @@ export function Intro() {
     const v = video.current!;
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // El video ya cubre la pantalla: se retira el fondo de carga.
+    document.documentElement.removeAttribute('data-carga');
     setFinal(false);
     v.muted = true;
     v.play().catch(() => setAbierto(false));
