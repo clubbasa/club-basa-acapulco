@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 19:08 | clubbasa | Claude | [Publica el menú de panquecitos (#84)](https://github.com/clubbasa/club-basa-acapulco/commit/06bf4c0b8a7c1a72aa3ec3f80af9a190f1070d43) |
 | 2026-12-26 19:07 | clubbasa | Claude | [Junta v2 (rastreo GPS) con el menú de panquecitos](https://github.com/clubbasa/club-basa-acapulco/commit/8c7e974d2d563d10fe77f6fd2ef4764020ee60dd) |
 | 2026-12-26 18:57 | clubbasa | Claude (deducido) | [Vista previa: se conserva la animación con rebote (pedido de Luigi)](https://github.com/clubbasa/club-basa-acapulco/commit/af7f85eaca781c547171f8663bf062a618ce37c6) |
 | 2026-12-26 18:55 | clubbasa | Claude (deducido) | [Vista previa: correcciones del análisis con Impeccable](https://github.com/clubbasa/club-basa-acapulco/commit/7e4b733b06edcc71b0f4c51523ae3d4918af6125) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-20 22:05 | Luis Angel Bahena | sin identificar | [Add mobile navigation menu](https://github.com/clubbasa/club-basa-acapulco/commit/f4f1eb98acf4266fcab05e8530b6c8bdc7f79810) |
 | 2026-08-20 20:25 | clubbasa | sin identificar | [Merge pull request #5 from clubbasa/fix/hide-gancho-category-public](https://github.com/clubbasa/club-basa-acapulco/commit/ee5dd8f2ee3a116bd7bfd1d9cce654160eeb3013) |
 | 2026-08-20 20:10 | Luis Angel Bahena | sin identificar | [Hide the internal "Gancho" category from public-facing catalog](https://github.com/clubbasa/club-basa-acapulco/commit/5a70fbee12f08f3cc9fda2aa6c1b777dfceb4017) |
-| 2026-08-20 20:03 | clubbasa | sin identificar | [Merge pull request #4 from clubbasa/fix/admin-login-redirect](https://github.com/clubbasa/club-basa-acapulco/commit/485eeb8d3f217d9c36a29a734409bb4733c2dfe1) |
