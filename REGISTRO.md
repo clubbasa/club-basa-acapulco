@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 21:04 | Claude | Claude | [Admin: vencimiento según la entrega, ubicación obligatoria, sesión y contraseña](https://github.com/clubbasa/club-basa-acapulco/commit/b04bf5d25b8ca72fc65f6e71b7786d080efa094c) |
 | 2026-12-26 21:02 | clubbasa | Claude | [Publica el cierre del hueco de subida de archivos (#88)](https://github.com/clubbasa/club-basa-acapulco/commit/a650cafa83b746a6cd07d303302da2a3bfe9ee54) |
 | 2026-12-26 20:55 | Claude | Claude | [Admin: la subida de archivos exige admins/{uid}, no el rol editable del perfil](https://github.com/clubbasa/club-basa-acapulco/commit/c07834dce9cca2647d25b99b94c98aeb2c96711f) |
 | 2026-12-26 20:23 | clubbasa | Claude | [Publica el sonido de escritura de la pantalla de carga (#87)](https://github.com/clubbasa/club-basa-acapulco/commit/87e15f118e9554382c4b142962d9fde720da8c78) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 02:17 | Luis Angel Bahena | sin identificar | [Add react-doctor as a dev tool](https://github.com/clubbasa/club-basa-acapulco/commit/4992ba00c2fbafc7b9bd967a8ac3c61413b21b72) |
 | 2026-08-21 01:12 | clubbasa | sin identificar | [Merge pull request #12 from clubbasa/fix/contact-persistence-and-catalog-timeout](https://github.com/clubbasa/club-basa-acapulco/commit/f7d1ae02b94300ea86ab7b18076c078045097cec) |
 | 2026-08-21 00:53 | Luis Angel Bahena | sin identificar | [Fix contact form silently discarding messages, and catalog status hanging](https://github.com/clubbasa/club-basa-acapulco/commit/3be1c0c1cd5e9b87b3c19e1be17818c81cb49ae6) |
-| 2026-08-21 00:03 | clubbasa | sin identificar | [Merge pull request #11 from clubbasa/feature/product-image-zoom-pan](https://github.com/clubbasa/club-basa-acapulco/commit/0f0412b22ff87b95dd9fc3c7b35f222280d04e86) |
