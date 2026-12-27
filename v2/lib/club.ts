@@ -10,6 +10,10 @@ export const WAZE_URL = `https://waze.com/ul?ll=${COORDS.lat},${COORDS.lng}&navi
 export const REVIEW_URL = 'https://g.page/r/Cc_rntaDCl5tEAE/review';
 export const ROUTE_FEE = 30;
 export const COURIER_NOTICE_MIN = 120;
+// Pedidos a domicilio de noche (minutos desde medianoche). Cambia solo estas tres horas.
+export const NOCHE_DESDE = 1200; // 8:00 p.m.
+export const NOCHE_HASTA = 480; // 8:00 a.m.: a esta hora se empieza a confirmar
+export const PRIMERA_TRAS_NOCHE = 600; // 10:00 a.m.: primera entrega para quien pidió de noche
 // Anticipación mínima para recoger en el club: los panquecitos se hacen al momento.
 export const PICKUP_NOTICE_MIN = 60;
 // Primera hora para recoger (8:00 a.m.), aunque el club abra antes.
@@ -60,6 +64,12 @@ export function openStatus(now: Now) {
   return { open: false, text: `Cerrado, abre mañana a las ${clock(OPEN_HOURS[(now.day + 1) % 7][0][0])}` };
 }
 
+export function avisoNocturno(now: Now) {
+  const madrugada = now.minutes < NOCHE_HASTA;
+  if (!madrugada && now.minutes < NOCHE_DESDE) return null;
+  return `Estás pidiendo fuera de horario. La primera entrega a domicilio es ${madrugada ? 'hoy' : 'mañana'} a partir de las ${clock(PRIMERA_TRAS_NOCHE)} y te confirmamos por WhatsApp desde las ${clock(NOCHE_HASTA)}`;
+}
+
 // Horas disponibles (cada 30 minutos) para un método en un día.
 function slots(method: Method, day: number, earliest: number, far: boolean): number[] {
   if (method === 'ruta') return [];
@@ -78,7 +88,10 @@ export function availableDays(method: Method, now: Now, far = false): DayOption[
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
     const earliest = i === 0 ? now.minutes + (method === 'recoger' ? PICKUP_NOTICE_MIN : COURIER_NOTICE_MIN) : 0;
-    const times = slots(method, day, method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : earliest, far);
+    // De noche, la primera entrega a domicilio (hoy si es madrugada, mañana si es noche) se recorre.
+    const trasNoche = method === 'domicilio' && ((i === 0 && now.minutes < NOCHE_HASTA) || (i === 1 && now.minutes >= NOCHE_DESDE));
+    const desde = method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : trasNoche ? Math.max(earliest, PRIMERA_TRAS_NOCHE) : earliest;
+    const times = slots(method, day, desde, far);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
