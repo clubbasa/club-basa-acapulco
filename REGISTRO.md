@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 03:12 | Claude | Claude | [Agrega Modern Web Guidance (plugin de Claude Code, sin telemetría)](https://github.com/clubbasa/club-basa-acapulco/commit/6c6c1fb325a6bfc5698fb8c9306870b01dddb797) |
 | 2026-12-27 02:59 | clubbasa | Claude | [Publica: envío $80 fijo (#92)](https://github.com/clubbasa/club-basa-acapulco/commit/cf9ec0d824bd40a085e535b049cb834ff076a4dd) |
 | 2026-12-27 02:59 | Claude | Claude | [Envío con más horarios: $80 fijo hasta 4.7 km](https://github.com/clubbasa/club-basa-acapulco/commit/018c3c167b2151e30cebfb73e4b7b0196aa0d952) |
 | 2026-12-27 02:47 | Claude | Claude | [Reglas para publicar en Vercel sin gastar el límite](https://github.com/clubbasa/club-basa-acapulco/commit/23f9601f39df94c4abe16d1b9cf3f411b4fc7595) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 17:27 | clubbasa | sin identificar | [Merge pull request #17 from clubbasa/feature/breakfast-crosssell-scene](https://github.com/clubbasa/club-basa-acapulco/commit/f2b7c3f87755cf6d5f2548fff2e4cb0a4c9091c6) |
 | 2026-08-21 17:17 | Luis Angel Bahena | sin identificar | [Reestructurar narrativa comercial de la landing: Escena 3 pasa de "oferta" repetida a cross-sell de desayuno](https://github.com/clubbasa/club-basa-acapulco/commit/afdb150cbb3360d6409890c794d228bccf83ba02) |
 | 2026-08-21 15:19 | clubbasa | sin identificar | [Merge pull request #16 from clubbasa/fix/product-scene-ratio](https://github.com/clubbasa/club-basa-acapulco/commit/aace90b45b40b1083a4176651e56ab9a6d0feaed) |
-| 2026-08-21 15:17 | Luis Angel Bahena | sin identificar | [Ajustar proporción imagen/info en la sección de producto (desktop)](https://github.com/clubbasa/club-basa-acapulco/commit/273dbe2bdebd0b0c5a72f4da324fb703d6baae3d) |
