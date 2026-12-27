@@ -4,7 +4,7 @@ import { COORDS } from '@/lib/club';
 export type CarrierId = 'club' | 'chihua' | 'ideo';
 
 /** Cada tramo: hasta cuántos km del club y cuánto cuesta, de menor a mayor. Vacío = se cotiza por WhatsApp. */
-export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number; hasta?: number }[]> = {
+export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number }[]> = {
   // Reparto propio (definido por Luigi): solo hasta 4.7 km; más lejos, solo ruta directa y preguntando.
   club: [
     { hastaKm: 2, precio: 30 },
@@ -12,8 +12,7 @@ export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number; hasta
   ],
   // Estimado con cotizaciones de Chihua desde La Garita (mar a dic 2026), distancia en línea recta.
   chihua: [
-    // Cerca del club cobra de 60 a 80 según tráfico y acceso (dato de Luigi, p. ej. Plaza La Cima).
-    { hastaKm: 2, precio: 60, hasta: 80 },
+    // Precio fijo cerca del club (decisión de Luigi, 27-dic): sin rangos que confundan.
     { hastaKm: 4.7, precio: 80 },
     { hastaKm: 6, precio: 100 },
     { hastaKm: 8, precio: 140 },
@@ -49,18 +48,11 @@ export function shippingPrice(id: CarrierId, km: number | null) {
   return TARIFAS[id === 'ideo' ? 'chihua' : id].find((t) => km <= t.hastaKm)?.precio ?? null;
 }
 
-/** Tope del rango cuando el costo varía (solo Chihua cerca del club), o null. */
-export function shippingCeiling(id: CarrierId, km: number | null) {
-  if (km === null) return null;
-  return TARIFAS[id].find((t) => km <= t.hastaKm)?.hasta ?? null;
-}
-
 /** El costo tal como lo ve el cliente en la calculadora; también va en su mensaje de WhatsApp. */
 export function priceLabel(id: CarrierId, km: number | null): string {
   const price = shippingPrice(id, km);
-  const ceiling = shippingCeiling(id, km);
   if (id === 'club' && km !== null && price === null) return 'Consultar';
   if (price === null) return 'Por cotizar';
   if (id === 'ideo') return `Hasta aprox. $${price}`;
-  return ceiling ? `$${price} a $${ceiling}` : `Aprox. $${price}`;
+  return `Aprox. $${price}`;
 }
