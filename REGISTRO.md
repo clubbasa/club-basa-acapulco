@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 16:40 | Claude | Claude | [Une v2 con los sellos y deja la rama lista para publicar](https://github.com/clubbasa/club-basa-acapulco/commit/cc9129509d4f73dae385995e87dd29c7f202e707) |
 | 2026-12-27 15:55 | clubbasa | Claude | [Publica los arreglos del panel de administrador (#100)](https://github.com/clubbasa/club-basa-acapulco/commit/59cd55ddd5748bca8a9780e426ba1c071e2adfb5) |
 | 2026-12-27 15:55 | Claude | Claude | [Une v2 (video de intro) con los arreglos del panel](https://github.com/clubbasa/club-basa-acapulco/commit/d2a288817b8e80d6bb845ed72b25522236bbc5a7) |
 | 2026-12-27 15:52 | clubbasa | Claude | [Video de intro nuevo con audio opcional (#99)](https://github.com/clubbasa/club-basa-acapulco/commit/91fd00ce22ee349d65f92e5d405ec284a7f8448c) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 16:01 | clubbasa | sin identificar | [Merge pull request #29 from clubbasa/feature/product-card-share-button](https://github.com/clubbasa/club-basa-acapulco/commit/10aefdb6b68f14d8ccaf096ead95e0e0dd76941b) |
 | 2026-08-22 15:46 | Luis Angel Bahena | sin identificar | [Agregar botón de compartir discreto en cada ficha del catálogo](https://github.com/clubbasa/club-basa-acapulco/commit/b75317181a42687855d949cda9afb24526f42764) |
 | 2026-08-22 12:55 | clubbasa | sin identificar | [Merge pull request #28 from clubbasa/fix/scene-image-stretching](https://github.com/clubbasa/club-basa-acapulco/commit/69ea4b4631cda8b7754754e3d7d8a1b92edf9283) |
-| 2026-08-22 12:52 | Luis Angel Bahena | sin identificar | [Corregir fotos estiradas/compactadas en las escenas de producto](https://github.com/clubbasa/club-basa-acapulco/commit/53107cc4221899eccc726034d843568ba12e6007) |
