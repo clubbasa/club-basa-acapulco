@@ -21,11 +21,16 @@ export function Ficha({ s, price }: { s: Sabor; price: number }) {
     setListo(true);
   };
 
+  // Un toque en cualquier parte de la ficha la gira y otro la regresa; los botones de precio solo agregan.
+  const girar = (e: React.MouseEvent) => {
+    if (!(e.target as Element).closest('.pq-mas, .pq-oro')) setGirada((g) => !g);
+  };
+
   return (
-    <article className={`pq-ficha ${girada ? 'girada' : ''}`}>
+    <article onClick={girar} className={`pq-ficha cursor-pointer ${girada ? 'girada' : ''}`}>
       <div className="pq-giro">
         <div className="pq-cara pq-frente">
-          <button onClick={() => setGirada(true)} aria-label={`Conocer ${s.label}`} className="relative block aspect-square w-full overflow-hidden">
+          <button aria-label={`Conocer ${s.label}`} className="relative block aspect-square w-full overflow-hidden">
             <img src={s.img} alt={s.foto ? `Panquecito ${s.label}` : ''} loading="lazy" className="h-full w-full object-cover" />
             <span className="pq-pista"><RotateCw size={13} aria-hidden /> Girar</span>
           </button>
@@ -39,7 +44,7 @@ export function Ficha({ s, price }: { s: Sabor; price: number }) {
           </div>
         </div>
         <div className="pq-cara pq-reverso">
-          <button onClick={() => setGirada(false)} aria-label="Regresar la ficha" className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center"><X size={18} aria-hidden /></button>
+          <button aria-label="Regresar la ficha" className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center"><X size={18} aria-hidden /></button>
           <h3 className="display pr-8 text-base font-semibold leading-tight text-[#F6D58F] sm:text-lg">{s.label}</h3>
           <p className="mt-2 text-sm leading-5 sm:leading-6">{s.nota}</p>
           <p className="mt-2 text-[13px] leading-[1.15rem] text-[#F3E3C8]/90">Base de avena y proteína. Sin harinas, aceite ni azúcar refinada. {s.alergeno}</p>
