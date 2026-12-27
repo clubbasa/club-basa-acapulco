@@ -1,5 +1,5 @@
 'use client';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // El intro sale en la primera visita y luego cada tantas; nunca a quien ya mandó un pedido.
@@ -8,7 +8,6 @@ const PAGINAS = ['/', '/menu'];
 
 export function Intro() {
   const path = usePathname();
-  const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [final, setFinal] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -50,7 +49,8 @@ export function Intro() {
   }, [abierto]);
 
   if (!abierto) return null;
-  const pedir = () => { setAbierto(false); if (path !== '/menu') router.push('/menu'); };
+  // El inicio y /menu ya traen el menú: basta con cerrar el video.
+  const pedir = () => setAbierto(false);
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Cómo pedir en 3 pasos" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#7E2318]">
