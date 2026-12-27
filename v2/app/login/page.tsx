@@ -7,7 +7,7 @@ import { useState } from 'react';
  * Lista cerrada de rutas internas: cualquier otro valor (URL externa,
  * //otro-dominio, etc.) se ignora y se entra al panel, sin open redirect.
  */
-const ALLOWED_NEXT = new Set(['/admin', '/admin/rastreo', '/cuenta']);
+const ALLOWED_NEXT = new Set(['/admin', '/admin/rastreo', '/admin/cotizar', '/cuenta']);
 
 function safeNextPath(): string {
   try {
