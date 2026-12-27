@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LocateFixed, MessageCircle, UtensilsCrossed } from 'lucide-react';
+import { AvisoNocturno } from '@/components/aviso-nocturno';
 import { kmFromClub, priceLabel } from '@/lib/envios';
 import { spotUrl, type Spot } from '@/components/shipping-options';
 import { waLink } from '@/lib/club';
@@ -42,6 +43,7 @@ export function Quote() {
       <p className="display text-xl font-semibold text-toast">Club BASA <span className="text-mintdark">Acapulco</span></p>
       <h1 className="display mt-4 text-4xl font-semibold sm:text-5xl">Cotiza tu envío</h1>
       <p className="mt-2 text-ink/70">Comparte tu ubicación y te decimos cuánto cuesta.</p>
+      <div className="mt-4 empty:hidden"><AvisoNocturno /></div>
       <button type="button" onClick={locate} className={`btn mt-6 w-full ${spot ? 'btn-mint' : 'btn-toast'}`}><LocateFixed size={18} aria-hidden /> {spot ? 'Ubicación agregada' : 'Ver cuánto cuesta'}</button>
       <p role="status" className="mt-2 text-center text-sm text-ink/70">{status || (km !== null ? `Estás a ${km.toFixed(1)} km del club.` : '')}</p>
       {spot && (

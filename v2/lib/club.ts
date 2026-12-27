@@ -10,6 +10,10 @@ export const WAZE_URL = `https://waze.com/ul?ll=${COORDS.lat},${COORDS.lng}&navi
 export const REVIEW_URL = 'https://g.page/r/Cc_rntaDCl5tEAE/review';
 export const ROUTE_FEE = 30;
 export const COURIER_NOTICE_MIN = 120;
+// Pedidos a domicilio de noche (minutos desde medianoche). Cambia solo estas tres horas.
+export const NOCHE_DESDE = 1200; // 8:00 p.m.
+export const NOCHE_HASTA = 480; // 8:00 a.m.: a esta hora se empieza a confirmar
+export const PRIMERA_TRAS_NOCHE = 600; // 10:00 a.m.: primera entrega para quien pidió de noche
 // Anticipación mínima para recoger en el club: los panquecitos se hacen al momento.
 export const PICKUP_NOTICE_MIN = 60;
 // Primera hora para recoger (8:00 a.m.), aunque el club abra antes.
@@ -20,7 +24,7 @@ export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURICom
 export type Method = 'recoger' | 'ruta' | 'domicilio';
 
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
-  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Lunes a sábado de 7:00 a.m. a 9:00 p.m. y domingo de 8:00 a.m. a 1:00 p.m. Pide 1 hora antes; te confirmamos la hora.', price: 'Sin costo' },
+  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Abrimos de lunes a sábado de 7:00 a.m. a 1:00 p.m. y de 7:00 a 9:00 p.m., y domingo de 8:00 a.m. a 1:00 p.m. De lunes a sábado, de 1:00 a 7:00 p.m., solo entregamos pedidos ya confirmados.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
   { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco. Elige día y hora y te mostramos las opciones. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
 ];
@@ -37,7 +41,13 @@ export const ROUTE_STOPS: { id: string; name: string; time: string; start: numbe
 // Minutos desde medianoche. Índice 0 = domingo.
 type Range = [number, number];
 const WEEK: Range[] = [[420, 780], [1140, 1260]];
-export const OPEN_HOURS: Range[][] = [[[480, 720]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
+export const OPEN_HOURS: Range[][] = [[[480, 780]], WEEK, WEEK, WEEK, WEEK, WEEK, WEEK];
+
+/** De lunes a sábado, entre los dos turnos, no hay atención: solo queda una persona para entregar pedidos confirmados. */
+export const soloEntrega = (date: string, t: number) => {
+  const [manana, tarde] = OPEN_HOURS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+  return !!tarde && t >= manana[1] && t < tarde[0];
+};
 
 export type Now = { date: string; day: number; minutes: number };
 
@@ -60,6 +70,12 @@ export function openStatus(now: Now) {
   return { open: false, text: `Cerrado, abre mañana a las ${clock(OPEN_HOURS[(now.day + 1) % 7][0][0])}` };
 }
 
+export function avisoNocturno(now: Now) {
+  const madrugada = now.minutes < NOCHE_HASTA;
+  if (!madrugada && now.minutes < NOCHE_DESDE) return null;
+  return `Estás pidiendo fuera de horario. La primera entrega a domicilio es ${madrugada ? 'hoy' : 'mañana'} a partir de las ${clock(PRIMERA_TRAS_NOCHE)} y te confirmamos por WhatsApp desde las ${clock(NOCHE_HASTA)}`;
+}
+
 // Horas disponibles (cada 30 minutos) para un método en un día.
 function slots(method: Method, day: number, earliest: number, far: boolean): number[] {
   if (method === 'ruta') return [];
@@ -78,7 +94,10 @@ export function availableDays(method: Method, now: Now, far = false): DayOption[
     const d = new Date(base + i * 86400000);
     const day = d.getUTCDay();
     const earliest = i === 0 ? now.minutes + (method === 'recoger' ? PICKUP_NOTICE_MIN : COURIER_NOTICE_MIN) : 0;
-    const times = slots(method, day, method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : earliest, far);
+    // De noche, la primera entrega a domicilio (hoy si es madrugada, mañana si es noche) se recorre.
+    const trasNoche = method === 'domicilio' && ((i === 0 && now.minutes < NOCHE_HASTA) || (i === 1 && now.minutes >= NOCHE_DESDE));
+    const desde = method === 'recoger' ? Math.max(earliest, PICKUP_FIRST_MIN) : trasNoche ? Math.max(earliest, PRIMERA_TRAS_NOCHE) : earliest;
+    const times = slots(method, day, desde, far);
     const stops = method === 'ruta' ? ROUTE_STOPS.filter((s) => day !== 0 && (!s.weekdays || day <= 5) && s.start >= earliest).map((s) => s.id) : [];
     if (!times.length && !stops.length) continue;
     const name = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);

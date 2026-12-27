@@ -4,21 +4,21 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Minus, Shuffle, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import { efectoAgregar } from '@/lib/efecto-agregar';
-import { SABORES } from './data';
+import type { Sabor } from './data';
 
 const PIEZAS = 6;
 const MAX = 3;
 const ORDINAL = ['Primer', 'Segundo', 'Tercer'];
 type Pieza = string | null;
 const vacio = (): Pieza[] => Array(PIEZAS * MAX).fill(null);
-const de = (id: string) => SABORES.find((s) => s.id === id)!;
 
 /**
  * Primero cuántos six; todos quedan a la vista. Tocar un sabor llena el primer hueco libre
  * y tocar una pieza de la caja la quita.
  */
-export function SixBuilder({ price }: { price: number }) {
+export function SixBuilder({ price, sabores }: { price: number; sabores: Sabor[] }) {
   const { add } = useCart();
+  const de = (id: string) => sabores.find((s) => s.id === id) ?? sabores[0];
   const [n, setN] = useState(1);
   // Siempre 18 lugares: bajar de cantidad y volver a subir no borra lo ya elegido.
   const [todas, setTodas] = useState<Pieza[]>(vacio);
@@ -68,8 +68,8 @@ export function SixBuilder({ price }: { price: number }) {
   /** Llena los huecos libres hasta `tope` con sabores variados. */
   const surtir = (tope: number) => {
     let t = 0;
-    efectoAgregar(SABORES[0].img, huecos.current[libre]);
-    setTodas(todas.map((v, i) => (i < tope && !v ? SABORES[t++ % SABORES.length].id : v)));
+    efectoAgregar(sabores[0].img, huecos.current[libre]);
+    setTodas(todas.map((v, i) => (i < tope && !v ? sabores[t++ % sabores.length].id : v)));
     setAviso('');
     setPregunta(null);
   };
@@ -80,7 +80,7 @@ export function SixBuilder({ price }: { price: number }) {
     // Las cajas iguales se suman en una sola línea del pedido.
     const lineas = new Map<string, { name: string; qty: number; image: string }>();
     for (const c of porCaja) {
-      const usados = SABORES.map((s) => ({ s, veces: c.filter((v) => v === s.id).length })).filter((u) => u.veces);
+      const usados = sabores.map((s) => ({ s, veces: c.filter((v) => v === s.id).length })).filter((u) => u.veces);
       const id = `six:${usados.map((u) => u.s.id + u.veces).join('-')}`;
       const linea = lineas.get(id);
       if (linea) linea.qty += 1;
@@ -147,7 +147,7 @@ export function SixBuilder({ price }: { price: number }) {
       </div>
 
       <div className="grid grid-cols-4 gap-x-1 gap-y-1.5">
-        {SABORES.map((s) => {
+        {sabores.map((s) => {
           const veces = piezas.filter((v) => v === s.id).length;
           return (
             <button key={s.id} onClick={() => meter(s.id)} disabled={!faltan} className="pq-sabor" aria-label={`Agregar ${s.label}`}>
@@ -164,6 +164,7 @@ export function SixBuilder({ price }: { price: number }) {
           <span>Surtido</span>
         </button>
       </div>
+      <p className="mt-2 text-sm text-ink/80"><b>Alergias:</b> {sabores.filter((s) => s.alergeno).map((s) => `${s.corta} ${s.alergeno!.toLowerCase().replace('.', '')}`).join('; ')}. Si tienes alguna alergia, pregúntanos antes de pedir.</p>
       {todas.some(Boolean) && <button onClick={() => setPregunta('vaciar')} className="ml-auto mt-1 block min-h-11 text-base font-bold text-toast underline">Vaciar todo</button>}
 
       <dialog ref={ventana} onClose={() => setPregunta(null)} className="sheet" aria-labelledby="pq-pregunta">

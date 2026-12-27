@@ -8,13 +8,14 @@ import { ProductCard } from '@/components/product-card';
 import { Skeletons } from '@/components/catalog-grid';
 import { SixBuilder } from '@/components/panquecitos/six';
 import { Ficha } from '@/components/panquecitos/ficha';
-import { SABORES } from '@/components/panquecitos/data';
+import { useSabores } from '@/lib/use-sabores';
 
 const slug = (c: string) => c.toLowerCase();
 
 /** El menú completo. En la entrada (`inicio`) lleva además el horario del club, el envío y lo de abajo. */
 export function Menu({ inicio, children }: { inicio?: boolean; children?: React.ReactNode }) {
   const data = useProducts();
+  const sabores = useSabores();
   const otras = categories.filter((c) => c !== 'Gancho');
   const groups = otras.map((c) => ({ c, items: (data ?? []).filter((p) => p.category === c) })).filter((g) => !data || g.items.length);
   const poster = data?.find((p) => p.id === 'menu')?.image;
@@ -51,14 +52,14 @@ export function Menu({ inicio, children }: { inicio?: boolean; children?: React.
       <section id="six" className="container scroll-mt-36 pt-5">
         <h2 className="display text-3xl font-semibold sm:text-4xl">Arma tu six</h2>
         <p className="mt-2 text-ink/80">Elige cuántos y toca los sabores. La primera vez, lleva café de regalo.</p>
-        <SixBuilder price={six} />
+        <SixBuilder price={six} sabores={sabores} />
       </section>
 
       <section id="individuales" className="container scroll-mt-36 pt-12">
         <h2 className="display text-3xl font-semibold sm:text-4xl">De uno en uno</h2>
         <p className="mt-2 text-ink/80">Toca una foto para girar la ficha y conocer el sabor.</p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {SABORES.map((s) => <Ficha key={s.id} s={s} price={single} />)}
+          {sabores.map((s) => <Ficha key={s.id} s={s} price={s.precio || single} />)}
         </div>
       </section>
 

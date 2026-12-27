@@ -29,9 +29,20 @@ test('un cliente crea su perfil (registro del sitio y distribuidor)', async () =
 });
 
 test('no puede darse permisos, puntos ni usar el correo de otro', async () => {
-  for (const extra of [{ enabled: true }, { role: 'admin' }, { status: 'active' }, { points: 1000 }, { tag: 'VIP' }, { email: 'beto@example.com' }, { uid: 'beto' }])
+  for (const extra of [{ enabled: true }, { role: 'admin' }, { status: 'active' }, { status: 'rejected' }, { points: 1000 }, { tag: 'VIP' }, { email: 'beto@example.com' }, { uid: 'beto' }])
     await assertFails(setDoc(doc(ana(), 'users/ana'), perfil(extra)));
   await assertFails(setDoc(doc(beto(), 'users/ana'), perfil()));
+});
+
+test('el registro de /cuenta entra como cliente pendiente, y el panel de fichas sigue igual', async () => {
+  await assertSucceeds(setDoc(doc(ana(), 'users/ana'), perfil({ role: 'customer', status: 'pending' })));
+  await assertFails(updateDoc(doc(ana(), 'users/ana'), { status: 'active' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'users/ana'), { status: 'active' }));
+  for (const ruta of ['settings/fichas', 'settings/general', 'products/six']) {
+    await assertSucceeds(setDoc(doc(admin(), ruta), { ok: true }, { merge: true }));
+    await assertSucceeds(getDoc(doc(nadie(), ruta)));
+    await assertFails(setDoc(doc(ana(), ruta), { ok: false }));
+  }
 });
 
 test('solo cambia su nombre y WhatsApp', async () => {

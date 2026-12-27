@@ -36,9 +36,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'whatsapp', 'enabled', 'tag', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'whatsapp', 'enabled', 'tag', 'role', 'status', 'createdAt'])
         && request.resource.data.get('uid', uid) == uid
         && request.resource.data.enabled == false
+        // La cuenta nueva solo puede nacer como cliente pendiente (la aprueba el panel).
+        && request.resource.data.get('role', 'customer') == 'customer'
+        && request.resource.data.get('status', 'pending') == 'pending'
         && request.resource.data.get('tag', 'Distribuidor') == 'Distribuidor'
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.createdAt == request.time

@@ -7,12 +7,11 @@ import {
   isOptionalMxWhatsApp,
   isValidPoint,
   normalizeMxWhatsApp,
-  CLUB_BASA_ORIGIN,
   type DeliveryStatus,
 } from '@/lib/delivery-tracking';
 import {
   TRACKING_COLLECTION,
-  TRACKING_TTL_MS,
+  expiryFor,
   hashToken,
   newToken,
   toAdminDelivery,
@@ -115,6 +114,7 @@ export async function POST(request: Request) {
       destinationLng?: number;
       customerWhatsApp?: string;
       courierWhatsApp?: string;
+      deliveryAt?: string;
     } & CoordinationDetails;
 
     if (!isOptionalMxWhatsApp(body.customerWhatsApp) || !isOptionalMxWhatsApp(body.courierWhatsApp)) {
@@ -128,12 +128,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: details.error }, { status: 400 });
     }
 
-    const destination =
-      typeof body.destinationLat === 'number' && typeof body.destinationLng === 'number'
-        ? { lat: body.destinationLat, lng: body.destinationLng }
-        : { lat: CLUB_BASA_ORIGIN.lat, lng: CLUB_BASA_ORIGIN.lng };
+    // Sin ubicación no se crea: antes quedaba el club como destino sin avisar.
+    if (typeof body.destinationLat !== 'number' || typeof body.destinationLng !== 'number') {
+      return NextResponse.json({ error: 'Falta la ubicación del destino.' }, { status: 400 });
+    }
+    const destination = { lat: body.destinationLat, lng: body.destinationLng };
     if (!isValidPoint(destination)) {
       return NextResponse.json({ error: 'Coordenadas de destino inválidas.' }, { status: 400 });
+    }
+
+    let deliveryAt = '';
+    if (body.deliveryAt) {
+      const at = Date.parse(String(body.deliveryAt));
+      if (!Number.isFinite(at) || at - Date.now() > 7 * 24 * 60 * 60 * 1000) {
+        return NextResponse.json({ error: 'La fecha de entrega debe ser dentro de los próximos 7 días.' }, { status: 400 });
+      }
+      deliveryAt = new Date(at).toISOString();
     }
 
     const customerToken = newToken();
@@ -152,7 +162,8 @@ export async function POST(request: Request) {
       },
       events: [{ status: 'preparing', at: now.toISOString(), note: 'Preparando tu pedido en Club BASA' }],
       createdAt: now.toISOString(),
-      expiresAt: new Date(now.getTime() + TRACKING_TTL_MS).toISOString(),
+      expiresAt: expiryFor(now, deliveryAt),
+      ...(deliveryAt ? { deliveryAt } : {}),
       createdBy: admin.uid,
       ...(customerWhatsApp ? { customerWhatsApp } : {}),
       ...(courierWhatsApp ? { courierWhatsApp } : {}),
@@ -257,10 +268,10 @@ export async function PATCH(request: Request) {
       }
       // Rotación de tokens: solo se guarda el hash nuevo, así que el enlace
       // anterior del cliente y del repartidor dejan de funcionar al instante.
-      // También se renueva la vigencia a 6 horas desde ahora.
+      // La vigencia se renueva: 6 horas después de la entrega programada o desde ahora.
       const customerToken = newToken();
       const courierToken = newToken();
-      const expiresAt = new Date(now.getTime() + TRACKING_TTL_MS).toISOString();
+      const expiresAt = expiryFor(now, data.deliveryAt);
       await ref.update({
         customerTokenHash: hashToken(customerToken),
         courierTokenHash: hashToken(courierToken),

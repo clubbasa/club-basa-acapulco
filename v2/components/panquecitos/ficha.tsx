@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { Check, Plus, RotateCw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Play, Plus, RotateCw, X } from 'lucide-react';
 import { useCart } from '@/components/cart-provider';
 import type { Sabor } from './data';
 
@@ -9,6 +9,7 @@ export function Ficha({ s, price }: { s: Sabor; price: number }) {
   const { add } = useCart();
   const [girada, setGirada] = useState(false);
   const [listo, setListo] = useState(false);
+  const video = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!listo) return;
@@ -23,10 +24,11 @@ export function Ficha({ s, price }: { s: Sabor; price: number }) {
 
   // Un toque en cualquier parte de la ficha la gira y otro la regresa; los botones de precio solo agregan.
   const girar = (e: React.MouseEvent) => {
-    if (!(e.target as Element).closest('.pq-mas, .pq-oro')) setGirada((g) => !g);
+    if (!(e.target as Element).closest('.pq-mas, .pq-oro, .pq-video')) setGirada((g) => !g);
   };
 
   return (
+    <>
     <article onClick={girar} className={`pq-ficha cursor-pointer ${girada ? 'girada' : ''}`}>
       <div className="pq-giro">
         <div className="pq-cara pq-frente">
@@ -48,9 +50,19 @@ export function Ficha({ s, price }: { s: Sabor; price: number }) {
           <h3 className="display pr-8 text-base font-semibold leading-tight text-[#F6D58F] sm:text-lg">{s.label}</h3>
           <p className="mt-2 text-sm leading-5 sm:leading-6">{s.nota}</p>
           <p className="mt-2 text-[13px] leading-[1.15rem] text-[#F3E3C8]/90">Base de avena y proteína. Sin harinas, aceite ni azúcar refinada. {s.alergeno}</p>
+          {s.video && <button onClick={() => video.current?.showModal()} className="pq-video mb-2 mt-2 flex min-h-11 items-center gap-2 text-sm font-bold text-[#F9DF9E] underline"><Play size={16} aria-hidden /> Ver video</button>}
           <button onClick={agregar} className="pq-oro mt-auto w-full !min-h-11 !px-2 text-sm">{listo ? 'Agregado ✓' : `Agregar · $${price}`}</button>
         </div>
       </div>
     </article>
+    {s.video && (
+      <dialog ref={video} onClose={(e) => e.currentTarget.querySelector('video')?.pause()} onClick={(e) => e.target === video.current && video.current?.close()} aria-label={`Video de ${s.label}`} className="sheet">
+        <div className="grid gap-3 p-4">
+          <video src={s.video} controls playsInline preload="none" className="max-h-[70dvh] w-full rounded-2xl" />
+          <button onClick={() => video.current?.close()} className="btn btn-ghost w-full">Cerrar</button>
+        </div>
+      </dialog>
+    )}
+    </>
   );
 }

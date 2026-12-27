@@ -238,7 +238,7 @@ export default function AdminRastreoPage() {
   const [destinationLabel, setDestinationLabel] = useState('');
   const [customerWhatsApp, setCustomerWhatsApp] = useState('');
   const [courierWhatsApp, setCourierWhatsApp] = useState('');
-  const [deliveryTime, setDeliveryTime] = useState('');
+  const [deliveryAt, setDeliveryAt] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [amountDue, setAmountDue] = useState('');
   const [mapsLink, setMapsLink] = useState('');
@@ -383,6 +383,15 @@ export default function AdminRastreoPage() {
     return '';
   };
 
+  // «10:30 a. m.» si es hoy; si no, «10:30 a. m. del lunes 28».
+  const deliveryDate = deliveryAt ? new Date(deliveryAt) : null;
+  const deliveryTime = !deliveryDate || Number.isNaN(deliveryDate.getTime())
+    ? ''
+    : deliveryDate.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }) +
+      (deliveryDate.toDateString() === new Date().toDateString()
+        ? ''
+        : ` del ${deliveryDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' }).replace(',', '')}`);
+
   const create = async () => {
     setError('');
     setLinks(null);
@@ -399,7 +408,11 @@ export default function AdminRastreoPage() {
       setError('La resta por pagar debe ser un monto válido (ej. 155) o dejarse vacía.');
       return;
     }
-    const [lat, lng] = coords.split(',').map((v) => Number(v.trim()));
+    const point = extractMapsCoords(coords);
+    if (!point) {
+      setError('Falta la ubicación del destino: pega el enlace de Google Maps o las coordenadas (lat, lng).');
+      return;
+    }
     setBusy(true);
     try {
       const data = await api('POST', {
@@ -411,9 +424,9 @@ export default function AdminRastreoPage() {
         deliveryTime,
         amountDue: amount,
         destinationMapsUrl: firstUrl(mapsLink.trim()) || '',
-        ...(Number.isFinite(lat) && Number.isFinite(lng)
-          ? { destinationLat: lat, destinationLng: lng }
-          : {}),
+        destinationLat: point.lat,
+        destinationLng: point.lng,
+        deliveryAt: deliveryDate && !Number.isNaN(deliveryDate.getTime()) ? deliveryDate.toISOString() : '',
       });
       const created: Links = { customerUrl: data.customerUrl, courierUrl: data.courierUrl };
       setLinks(created);
@@ -501,7 +514,7 @@ export default function AdminRastreoPage() {
 
   const regenerate = (delivery: Delivery) => {
     if (!window.confirm(
-      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vigencia 6 horas). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
+      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vencen 6 horas después de la hora de entrega o, si ya pasó, de ahora). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
     )) return;
     void patchDelivery(delivery, { action: 'regenerate' });
   };
@@ -551,7 +564,7 @@ export default function AdminRastreoPage() {
     buildMessage: (courierUrl?: string) => string,
   ) => {
     if (!window.confirm(
-      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vigencia 6 horas). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
+      'Al regenerar, el link anterior del cliente y del repartidor DEJA DE FUNCIONAR y se crean links nuevos (vencen 6 horas después de la hora de entrega o, si ya pasó, de ahora). Tendrás que reenviarlos por WhatsApp. ¿Continuar?',
     )) return;
     const data = await patchDelivery(delivery, { action: 'regenerate' });
     if (data?.courierUrl) {
@@ -565,7 +578,7 @@ export default function AdminRastreoPage() {
 
   const input: CSSProperties = {
     width: '100%', padding: 14, paddingRight: 44, borderRadius: 12, border: '1px solid #374151',
-    background: '#1c2220', color: '#fff', fontSize: 16, boxSizing: 'border-box',
+    background: '#1c2220', color: '#fff', fontSize: 16, boxSizing: 'border-box', colorScheme: 'dark',
   };
   const clearBtn: CSSProperties = {
     position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
@@ -984,11 +997,12 @@ export default function AdminRastreoPage() {
         <section>
           <p style={{ color: '#9ca3af', marginTop: 0 }}>
             El enlace del cliente va por WhatsApp; el del repartidor lo abre quien
-            entrega y toca “Compartir mi ubicación”. Vencen en 6 horas.
+            entrega y toca “Compartir mi ubicación”. Vencen 6 horas después de la hora de
+            entrega; si no la pones, 6 horas después de crearlos.
           </p>
           {field('Pedido (ej. Six surtido · Gloria)', orderRef, setOrderRef, 'Pedido Club BASA')}
           {field('Destino visible para el cliente', destinationLabel, setDestinationLabel, 'Hotel Real Bananas')}
-          {field('Hora de entrega (opcional)', deliveryTime, setDeliveryTime, '10:30 a. m.')}
+          {field('Día y hora de entrega (opcional)', deliveryAt, setDeliveryAt, '', { type: 'datetime-local' })}
           {field('Nombre del cliente (opcional)', customerName, setCustomerName, 'Solo se envía al confirmar, tras el anticipo')}
           {field('Resta por pagar $ (opcional)', amountDue, setAmountDue, '155', { inputMode: 'decimal' })}
           <PhoneField
@@ -1008,7 +1022,7 @@ export default function AdminRastreoPage() {
             en la página del cliente ni en la del repartidor.
           </p>
           {field(
-            'Enlace de Google Maps del destino (opcional)',
+            'Enlace de Google Maps del destino',
             mapsLink,
             (v) => { setMapsLink(v); setMapsMsg(''); },
             'Pega aquí el enlace de Google Maps',
@@ -1027,7 +1041,7 @@ export default function AdminRastreoPage() {
             {mapsBusy ? 'Resolviendo enlace…' : '📍 Pegar enlace de Google Maps'}
           </button>
           {mapsMsg && <p style={{ color: mapsMsg.startsWith('✅') ? '#4ade80' : '#fca5a5', marginTop: 0 }}>{mapsMsg}</p>}
-          {field('Coordenadas del destino (opcional: lat, lng)', coords, setCoords, '16.8620, -99.8820', { inputMode: 'decimal' })}
+          {field('Ubicación del destino (obligatoria: lat, lng)', coords, setCoords, '16.8620, -99.8820', { inputMode: 'decimal' })}
           <div style={{ background: '#1c2220', borderRadius: 14, padding: 14, marginBottom: 12 }}>
             <b>Flujo repartidor · Tiempo 1: cotizar</b>
             <p style={{ color: '#9ca3af', fontSize: 13, margin: '6px 0 10px' }}>
@@ -1060,7 +1074,7 @@ export default function AdminRastreoPage() {
           </div>
           <button
             onClick={create}
-            disabled={busy}
+            disabled={busy || mapsBusy}
             style={{ width: '100%', border: 0, borderRadius: 14, padding: 16, fontSize: 17, fontWeight: 800, background: '#22c55e', color: '#052e12', cursor: 'pointer' }}
           >
             {busy ? 'Creando…' : 'Crear enlaces de rastreo'}
