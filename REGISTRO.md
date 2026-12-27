@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 11:42 | clubbasa | Claude | [Publica: cotizador de admin (#96)](https://github.com/clubbasa/club-basa-acapulco/commit/5c20b02eb2b39af02e18dfbe3c68c5af462fc13a) |
+| 2026-12-27 11:42 | Claude | Claude | [Admin: cotizador de envios sin horario limite para Luigi](https://github.com/clubbasa/club-basa-acapulco/commit/0c11def95c5946b88d7dc4d16ed99e0547dfd773) |
 | 2026-12-27 08:00 | clubbasa | Claude | [Publica: horario nocturno, sin el cotizador (#95)](https://github.com/clubbasa/club-basa-acapulco/commit/19eddf620ee1a1906090b73ad005cf603d0ba82b) |
 | 2026-12-27 08:00 | Claude | Claude | [Quita el cotizador de admin hasta que Luigi lo apruebe](https://github.com/clubbasa/club-basa-acapulco/commit/eff24bd970ad8a280bb3a7507e2eb97d6c66bbb5) |
 | 2026-12-27 03:31 | clubbasa | Claude | [Publica: horario nocturno y cotizador de admin (#94)](https://github.com/clubbasa/club-basa-acapulco/commit/d1636a723f81f7452dc81a012e99a00f47a733ee) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 18:30 | clubbasa | sin identificar | [Merge pull request #20 from clubbasa/feature/edit-account-profile](https://github.com/clubbasa/club-basa-acapulco/commit/4c985d9a29bd00f1001632786655830cb6cb2231) |
 | 2026-08-21 18:29 | Luis Angel Bahena | sin identificar | [Permitir a los clientes editar su nombre y WhatsApp en Mi cuenta](https://github.com/clubbasa/club-basa-acapulco/commit/0a81113b9726f4cbf81bd951c478b3ae31198dad) |
 | 2026-08-21 18:11 | clubbasa | sin identificar | [Merge pull request #19 from clubbasa/feature/account-logout](https://github.com/clubbasa/club-basa-acapulco/commit/4d17908dd322d40491abc581bccb217f6e32bc7e) |
-| 2026-08-21 18:07 | Luis Angel Bahena | sin identificar | [Agregar botón de cerrar sesión en Mi cuenta y en el panel de admin](https://github.com/clubbasa/club-basa-acapulco/commit/43b5ab80d9772c1aabb6ece9e954b5ac3aeaa7ed) |
-| 2026-08-21 18:00 | clubbasa | sin identificar | [Merge pull request #18 from clubbasa/feature/admin-customer-tags-contact](https://github.com/clubbasa/club-basa-acapulco/commit/4e757c2d4817316745fc0f45197cf5bc89d237e8) |
