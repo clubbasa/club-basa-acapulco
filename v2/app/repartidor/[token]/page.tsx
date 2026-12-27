@@ -116,7 +116,7 @@ export default function RepartidorPage() {
         Marcar entregado
       </button>
       <p style={{ color: '#6b7280', fontSize: 13, textAlign: 'center', marginTop: 18 }}>
-        Mantén esta pantalla abierta durante la entrega. El enlace vence en 6 horas.
+        Mantén esta pantalla abierta durante la entrega. El enlace vence unas horas después de la entrega.
       </p>
     </main>
   );
