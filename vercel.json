@@ -1,4 +1,1 @@
-{
-  "outputDirectory": "v2/.next",
-  "git": { "deploymentEnabled": { "seguridad-lealtad": false } }
-}
+{ "outputDirectory": "v2/.next" }
