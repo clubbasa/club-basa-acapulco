@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: '#FDEBCB', viewportFit: 'cover' 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
-      <body><script dangerouslySetInnerHTML={{ __html: DECIDIR_CARGA }} /><div id="carga" aria-hidden><img src="/intro/logo.webp" alt="" width={480} height={382} /><i /></div><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /><Intro /></body>
+      <body><script dangerouslySetInnerHTML={{ __html: DECIDIR_CARGA }} /><div id="carga" aria-hidden><p className="display"><b>Club BASA</b><span>Acapulco</span></p><i /></div><script dangerouslySetInnerHTML={{ __html: CAPTURA }} /><CartProvider><SiteHeader />{children}<SiteFooter /></CartProvider><Contador /><Intro /></body>
     </html>
   );
 }
