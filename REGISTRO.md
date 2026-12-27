@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 20:00 | Claude | Claude | [Vista previa: loading con «Acapulco» escribiéndose, dirección web y «Cargando»](https://github.com/clubbasa/club-basa-acapulco/commit/894892b9de3821bb2abfa4c4287afe39bada24eb) |
 | 2026-12-26 19:57 | Claude | Claude | [Vista previa: pantalla crema con círculo rojo y video de intro con audio opcional (visitas 1, 10, 20…)](https://github.com/clubbasa/club-basa-acapulco/commit/86a8debfd5ff7fa1e2b4c67ade1c27aeaa985950) |
 | 2026-12-26 19:46 | Claude | Claude | [Vista previa: la pantalla de carga usa solo tipografía, sin logo](https://github.com/clubbasa/club-basa-acapulco/commit/03f7624cec0b6d954b549471e5e7a8e75ed2dbb1) |
 | 2026-12-26 19:39 | Claude | Claude | [Vista previa: pantalla de carga con el logo al abrir el inicio o el menú](https://github.com/clubbasa/club-basa-acapulco/commit/d612bcb005df2c2e7ab6efdb6b4645c7a06328f8) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-20 23:11 | clubbasa | sin identificar | [Merge pull request #8 from clubbasa/fix/persist-cart-localstorage](https://github.com/clubbasa/club-basa-acapulco/commit/8c3e803d155ad98638fbff5265789cdbf0975c00) |
 | 2026-08-20 23:08 | Luis Angel Bahena | sin identificar | [Remove the "Primera configuración" seed-catalog button](https://github.com/clubbasa/club-basa-acapulco/commit/de735697aa477f2526f7fcd4e56a96212badb897) |
 | 2026-08-20 22:58 | Luis Angel Bahena | sin identificar | [Persist the cart in localStorage](https://github.com/clubbasa/club-basa-acapulco/commit/ebc733611624c690580f84572c6e150cbc3469ba) |
-| 2026-08-20 22:45 | clubbasa | sin identificar | [Merge pull request #7 from clubbasa/feature/category-tabs-scroll-hint](https://github.com/clubbasa/club-basa-acapulco/commit/de198426cc89cbf0aef43a038112499d891eb62c) |
