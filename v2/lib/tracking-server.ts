@@ -17,11 +17,19 @@ import {
  *   32 bytes; en Firestore solo se guarda su SHA-256, nunca el token.
  * - La colección `deliveryTracking` no tiene reglas de cliente: todo pasa
  *   por estas rutas API con Admin SDK (mismo patrón que /api/orders/create).
- * - La sesión expira a las 6 horas y al marcar Entregado deja de aceptar GPS.
+ * - La sesión expira 6 horas después de la entrega programada (o de crearla) y al marcar Entregado deja de aceptar GPS.
  */
 
 export const TRACKING_COLLECTION = 'deliveryTracking';
 export const TRACKING_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_ADVANCE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Vence 6 horas después de la entrega programada; sin fecha (o ya pasada), 6 horas desde ahora. */
+export function expiryFor(now: Date, deliveryAt?: string): string {
+  const at = Date.parse(deliveryAt || '');
+  const base = Number.isFinite(at) && at > now.getTime() && at - now.getTime() <= MAX_ADVANCE_MS ? at : now.getTime();
+  return new Date(base + TRACKING_TTL_MS).toISOString();
+}
 
 export type TrackingDoc = {
   orderRef: string;
@@ -43,6 +51,8 @@ export type TrackingDoc = {
   /** Datos de coordinación SOLO admin (flujo repartidor en dos tiempos). */
   customerName?: string;
   deliveryTime?: string;
+  /** Fecha y hora programada (ISO); de aquí sale el vencimiento. */
+  deliveryAt?: string;
   amountDue?: number;
   /** Enlace original de Google Maps del destino pegado por el admin. */
   destinationMapsUrl?: string;
