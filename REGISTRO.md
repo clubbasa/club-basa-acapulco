@@ -4,6 +4,9 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 15:52 | clubbasa | Claude | [Video de intro nuevo con audio opcional (#99)](https://github.com/clubbasa/club-basa-acapulco/commit/91fd00ce22ee349d65f92e5d405ec284a7f8448c) |
+| 2026-12-27 15:50 | Claude | Claude | [Video de intro rehecho con las pantallas actuales del menú](https://github.com/clubbasa/club-basa-acapulco/commit/f1a144fd38a3affa664cdb908c760eadbaad4adc) |
+| 2026-12-27 15:49 | Claude | Claude | [Video de intro con el menú de hoy, música y audio opcional (visitas 1, 10, 20…)](https://github.com/clubbasa/club-basa-acapulco/commit/22889164d023a9dac7c4278ee771d5ce3bd97679) |
 | 2026-12-27 15:48 | Claude | Claude | [Une v2 (cotizador, pedido y panel de productos) con los arreglos del panel](https://github.com/clubbasa/club-basa-acapulco/commit/a1028a944e80c2c39f83750d6455bfcadf84f0d0) |
 | 2026-12-27 15:39 | clubbasa | Claude | [Merge pull request #98 from clubbasa/claude/panel-productos](https://github.com/clubbasa/club-basa-acapulco/commit/227406509595494aad3cf6de6b7b7336c2951024) |
 | 2026-12-27 14:56 | Claude | Claude | [Subida de fotos y videos: sin suma CRC32 vacía y avisos claros si falla](https://github.com/clubbasa/club-basa-acapulco/commit/f786e5b5f38442bd5b63e94b97260ff0840696b7) |
@@ -301,6 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 12:52 | Luis Angel Bahena | sin identificar | [Corregir fotos estiradas/compactadas en las escenas de producto](https://github.com/clubbasa/club-basa-acapulco/commit/53107cc4221899eccc726034d843568ba12e6007) |
 | 2026-08-22 12:05 | clubbasa | sin identificar | [Merge pull request #27 from clubbasa/feature/collapsible-catalog](https://github.com/clubbasa/club-basa-acapulco/commit/407e8f7b290bcfebff8d5983672dde3c638eb1ec) |
 | 2026-08-22 12:02 | Luis Angel Bahena | sin identificar | [Hacer que "Ver todo el menú" despliegue y repliegue el catálogo](https://github.com/clubbasa/club-basa-acapulco/commit/87bad1a4262104f86c16de3c4eee95df1292963a) |
-| 2026-08-22 11:52 | clubbasa | sin identificar | [Merge pull request #26 from clubbasa/fix/reduce-scene-repetition](https://github.com/clubbasa/club-basa-acapulco/commit/8c1991f1ec3109e5c9e0b2f3d3b53b87a377b8f5) |
-| 2026-08-22 11:50 | Luis Angel Bahena | sin identificar | [Reducir la sensación de repetición entre escenas 3 y 4](https://github.com/clubbasa/club-basa-acapulco/commit/60bdf23bb614cb8c5e6a62d88067e33edee25a0a) |
-| 2026-08-22 11:08 | clubbasa | sin identificar | [Merge pull request #25 from clubbasa/feature/og-share-image](https://github.com/clubbasa/club-basa-acapulco/commit/a717b8f8e6db44a15ee2ab1a0cf3e67a0c15721c) |
