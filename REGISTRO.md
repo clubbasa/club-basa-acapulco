@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-26 21:02 | clubbasa | Claude | [Publica el cierre del hueco de subida de archivos (#88)](https://github.com/clubbasa/club-basa-acapulco/commit/a650cafa83b746a6cd07d303302da2a3bfe9ee54) |
 | 2026-12-26 20:55 | Claude | Claude | [Admin: la subida de archivos exige admins/{uid}, no el rol editable del perfil](https://github.com/clubbasa/club-basa-acapulco/commit/c07834dce9cca2647d25b99b94c98aeb2c96711f) |
 | 2026-12-26 20:23 | clubbasa | Claude | [Publica el sonido de escritura de la pantalla de carga (#87)](https://github.com/clubbasa/club-basa-acapulco/commit/87e15f118e9554382c4b142962d9fde720da8c78) |
 | 2026-12-26 20:22 | Claude | Claude | [Vista previa: video de intro con el menú nuevo, música y audio opcional (visitas 1, 10, 20…)](https://github.com/clubbasa/club-basa-acapulco/commit/342a9df2e181361f28eb4fe974293235ba74977e) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-21 01:12 | clubbasa | sin identificar | [Merge pull request #12 from clubbasa/fix/contact-persistence-and-catalog-timeout](https://github.com/clubbasa/club-basa-acapulco/commit/f7d1ae02b94300ea86ab7b18076c078045097cec) |
 | 2026-08-21 00:53 | Luis Angel Bahena | sin identificar | [Fix contact form silently discarding messages, and catalog status hanging](https://github.com/clubbasa/club-basa-acapulco/commit/3be1c0c1cd5e9b87b3c19e1be17818c81cb49ae6) |
 | 2026-08-21 00:03 | clubbasa | sin identificar | [Merge pull request #11 from clubbasa/feature/product-image-zoom-pan](https://github.com/clubbasa/club-basa-acapulco/commit/0f0412b22ff87b95dd9fc3c7b35f222280d04e86) |
-| 2026-08-21 00:01 | Luis Angel Bahena | sin identificar | [Add scroll-to-zoom and drag-to-pan on the product detail image (desktop)](https://github.com/clubbasa/club-basa-acapulco/commit/6121c2a798c2d3c23e5d906930894eeeb1630cb0) |
