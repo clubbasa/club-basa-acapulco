@@ -6,8 +6,7 @@ import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/fir
 import { auth, db } from '@/lib/firebase';
 import { META_SELLOS } from '@/lib/sellos-config';
 import { TarjetaSellos } from '@/components/tarjeta-sellos';
-
-type Movimiento = { id: string; tipo: 'compra' | 'canje'; six: number; cambio: number; createdAt?: { toDate(): Date } };
+import { fechaMovimiento, textoMovimiento, type Movimiento } from '@/lib/movimientos';
 
 export default function MisSellos() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -44,7 +43,7 @@ export default function MisSellos() {
               <h2 className="display text-lg font-bold">Movimientos</h2>
               {movimientos.map((m) => (
                 <div key={m.id} className="flex justify-between gap-3">
-                  <span>{m.createdAt?.toDate().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' })} · {m.tipo === 'canje' ? 'Six gratis' : `${m.six} six`}</span>
+                  <span>{fechaMovimiento(m)} · {textoMovimiento(m)}</span>
                   <strong>{m.cambio > 0 ? `+${m.cambio}` : m.cambio}</strong>
                 </div>
               ))}

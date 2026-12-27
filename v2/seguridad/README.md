@@ -1,0 +1,10 @@
+# Seguridad de cuentas y lealtad
+
+`v2/firestore.rules` es el archivo de reglas. Incluye lo que hoy está publicado, más estos cambios.
+
+- Probar: `npm install` en `v2/` y en `v2/seguridad/`, luego `npm test` en `v2/seguridad/` (emulador local, necesita Java).
+- Publicar, solo con el visto bueno del dueño: desde `v2/`, `firebase deploy --only firestore:rules --project club-basa-acapulco`.
+- Antes de publicar, comparar con las reglas vigentes en la consola de Firebase y guardar una copia.
+
+Sellos en `loyalty/{uid}` y `loyalty/{uid}/movements`; solo el servidor los escribe.
+Uno por six; con 10, un six gratis al comprar otro six (`v2/lib/sellos-config.ts`).

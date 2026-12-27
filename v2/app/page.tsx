@@ -1,8 +1,7 @@
 import Link from 'next/link';
+import { Menu } from '@/components/panquecitos/menu';
 import { Bike, MapPin, Star, Store } from 'lucide-react';
 import { HeroVideo } from '@/components/hero-video';
-import { CatalogGrid } from '@/components/catalog-grid';
-import { OpenBadge } from '@/components/open-badge';
 import { InstallButtons } from '@/components/install-buttons';
 import { ArriveMap } from '@/components/arrive-map';
 import { METHODS, REVIEW_URL, ROUTE_STOPS, waLink } from '@/lib/club';
@@ -11,31 +10,10 @@ const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
 
 export default function Home() {
   return (
-    <main>
-      <section className="bg-gradient-to-b from-oat to-cream">
-        <div className="container grid items-center gap-8 py-8 md:grid-cols-2 md:py-16">
-          <div>
-            <OpenBadge />
-            <h1 className="display mt-5 text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">Panquecitos con proteína, <em className="text-mintdark">recién pedidos.</em></h1>
-            <p className="mt-4 max-w-md text-lg leading-8 text-ink/75">Avena y proteína, sin harina, aceite ni azúcar refinada. $25 la pieza, $150 el six.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/menu" className="btn btn-toast">Hacer mi pedido</Link>
-              <a href="#llegar" className="btn btn-ghost"><MapPin size={18} aria-hidden /> Cómo llegar</a>
-            </div>
-          </div>
-          <div className="overflow-hidden rounded-[2rem] bg-white shadow-soft"><HeroVideo /></div>
-        </div>
-      </section>
+    <Menu inicio>
+      <div className="container pt-12"><div className="mx-auto max-w-xl overflow-hidden rounded-[2rem] bg-white shadow-soft"><HeroVideo /></div></div>
 
-      <section className="container py-12">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="display text-3xl font-semibold sm:text-4xl">Favoritos</h2>
-          <Link href="/menu" className="py-2 font-bold text-toast underline">Ver menú completo</Link>
-        </div>
-        <div className="mt-6"><CatalogGrid /></div>
-      </section>
-
-      <section id="envios" className="scroll-mt-20 bg-oat/70 py-14">
+      <section id="envios" className="mt-12 scroll-mt-36 bg-oat/70 py-14">
         <div className="container">
           <h2 className="display text-3xl font-semibold sm:text-4xl">Recíbelo como te acomode</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -69,7 +47,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="llegar" className="container scroll-mt-20 py-14"><ArriveMap /></section>
+      <section id="llegar" className="container scroll-mt-36 py-14"><ArriveMap /></section>
 
       <div className="container pb-8"><InstallButtons current="sitio" /></div>
 
@@ -94,6 +72,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </Menu>
   );
 }

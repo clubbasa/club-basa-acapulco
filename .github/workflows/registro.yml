@@ -1,0 +1,31 @@
+name: Registro de cambios
+on:
+  push:
+    branches: ['**', '!registro']
+permissions:
+  contents: write
+concurrency:
+  group: registro
+jobs:
+  registro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Actualizar REGISTRO.md
+        run: |
+          python3 .github/registro.py > /tmp/REGISTRO.md
+          git config user.name "registro"
+          git config user.email "actions@users.noreply.github.com"
+          if git fetch origin registro; then
+            git checkout -B registro FETCH_HEAD
+          else
+            git checkout --orphan registro
+            git rm -rfq .
+          fi
+          cp /tmp/REGISTRO.md REGISTRO.md
+          git add REGISTRO.md
+          git diff --cached --quiet && exit 0
+          git commit -qm "Actualiza el registro"
+          git push -q origin registro

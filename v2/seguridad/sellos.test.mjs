@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test, before } from 'node:test';
 import { createRequire } from 'node:module';
-import { registrar, META_SELLOS } from '../v2/lib/lealtad.ts';
+import { registrar, META_SELLOS } from '../lib/lealtad.ts';
 
-const require = createRequire(new URL('../v2/package.json', import.meta.url));
+const require = createRequire(new URL('../package.json', import.meta.url));
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const db = getFirestore(initializeApp({ projectId: 'demo-sellos' }));
@@ -29,4 +29,19 @@ test('un sello por six, sin duplicar, y canje solo con la meta completa y otro s
   await registrar(db, 'jefe', compra('folio-011', META_SELLOS - 2));
   await assert.rejects(registrar(db, 'jefe', canje('canje-002')), { status: 400 });
   assert.equal((await registrar(db, 'jefe', canje('canje-003', 1))).sellos, 1);
+});
+
+test('corregir anota lo contrario, una sola vez, sin dejar saldo negativo', async () => {
+  await db.doc('users/beto').set({ name: 'Beto' });
+  const corrige = (folio, anula) => registrar(db, 'jefe', { uid: 'beto', tipo: 'correccion', folio, anula });
+  await registrar(db, 'jefe', compra('beto-compra', 3, 'beto'));
+  assert.equal((await corrige('corr-0001', 'beto-compra')).sellos, 0);
+  await assert.rejects(corrige('corr-0002', 'beto-compra'), { status: 409 });
+  await assert.rejects(corrige('corr-0003', 'corr-0001'), { status: 409 });
+  await assert.rejects(corrige('corr-0004', 'no-existe-1'), { status: 404 });
+
+  await registrar(db, 'jefe', compra('beto-diez', 10, 'beto'));
+  await registrar(db, 'jefe', { uid: 'beto', tipo: 'canje', six: 1, folio: 'beto-canje' });
+  await assert.rejects(corrige('corr-0005', 'beto-diez'), { status: 409 });
+  assert.equal((await corrige('corr-0006', 'beto-canje')).sellos, 10);
 });

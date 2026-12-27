@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function isApprovedUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.enabled == true;
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // El propio admin puede editar sus datos de contacto (nombre, WhatsApp), pero
+      // nunca su campo `enabled` — así nadie puede auto-otorgarse permisos de admin.
+      // Crear o eliminar una cuenta de admin sigue reservado al Admin SDK del servidor.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.enabled == resource.data.enabled;
+      allow create, delete: if false;
+    }
+
+    // Perfil del cliente. Aquí NUNCA van puntos, sellos ni premios: ver /loyalty.
+    // El cliente solo puede guardar estos campos; rol, estado y todo lo demás
+    // quedan reservados al administrador.
+    function validContact() {
+      return request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() <= 30;
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'whatsapp', 'enabled', 'tag', 'createdAt'])
+        && request.resource.data.get('uid', uid) == uid
+        && request.resource.data.enabled == false
+        && request.resource.data.get('tag', 'Distribuidor') == 'Distribuidor'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && validContact();
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'whatsapp'])
+          && validContact());
+      allow delete: if isAdmin();
+    }
+
+    // Programa de lealtad: saldo y movimientos. Cada cliente ve lo suyo y nadie
+    // escribe desde el navegador, ni el administrador. Los puntos solo los podrá
+    // mover el servidor (Admin SDK) después de comprobar quién lo pide.
+    match /loyalty/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+
+      match /movements/{id} {
+        allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+        allow write: if false;
+      }
+    }
+
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /promotions/{id} {
+      allow read: if isAdmin() || isApprovedUser();
+      allow write: if isAdmin();
+    }
+
+    match /orders/{id} {
+      // El precio y la configuración se congelan en el servidor (Admin SDK, ruta
+      // /api/orders/create) para que nadie pueda alterarlos desde el cliente.
+      allow create: if false;
+      allow read: if isAdmin() || (signedIn() && resource.data.customerId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /contacts/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /analytics/{id} {
+      allow read: if isAdmin();
+      // Analytics is written exclusively by /api/analytics with Firebase Admin
+      // credentials. Blocking direct client writes prevents forged metrics.
+      allow write: if false;
+    }
+
+    match /settings/{id} {
+      // Público de lectura porque cualquier visitante del sitio (sin sesión)
+      // necesita saber si la protección de imágenes está activa.
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /optionGroups/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /productOptions/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /deliveryTracking/{id} {
+      // Entregas GPS: contienen hashes de tokens y WhatsApps de coordinación.
+      // Ningún cliente (ni admin desde el navegador) lee o escribe directo:
+      // todo pasa por /api/admin/tracking y /api/tracking/* con Admin SDK,
+      // que verifican rol admin o el token secreto del enlace en servidor.
+      allow read, write: if false;
+    }
+  }
+}

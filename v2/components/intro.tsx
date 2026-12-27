@@ -1,14 +1,13 @@
 'use client';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CADA } from '@/lib/carga';
 
 // El intro sale en la primera visita y luego cada tantas; nunca a quien ya mandó un pedido.
-const CADA = 10;
 const PAGINAS = ['/', '/menu'];
 
 export function Intro() {
   const path = usePathname();
-  const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [final, setFinal] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -32,7 +31,11 @@ export function Intro() {
       const visitas = Number(localStorage.getItem('basa-intro-visitas')) || 0;
       sessionStorage.setItem('basa-intro', '1');
       localStorage.setItem('basa-intro-visitas', String(visitas + 1));
-      if (visitas % CADA === 0) setAbierto(true);
+      if (visitas % CADA !== 0) return;
+      // Primero termina la pantalla de carga (se queda puesta) y después entra el video.
+      const espera = document.documentElement.hasAttribute('data-carga') ? Math.max(0, 1700 - performance.now()) : 0;
+      const t = setTimeout(() => setAbierto(true), espera);
+      return () => { clearTimeout(t); document.documentElement.removeAttribute('data-carga'); };
     } catch {}
   }, [path]);
 
@@ -41,6 +44,8 @@ export function Intro() {
     const v = video.current!;
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // El video ya cubre la pantalla: se retira la de carga.
+    document.documentElement.removeAttribute('data-carga');
     setFinal(false);
     v.muted = true;
     v.play().catch(() => setAbierto(false));
@@ -50,7 +55,8 @@ export function Intro() {
   }, [abierto]);
 
   if (!abierto) return null;
-  const pedir = () => { setAbierto(false); if (path !== '/menu') router.push('/menu'); };
+  // El inicio y /menu ya traen el menú: basta con cerrar el video.
+  const pedir = () => setAbierto(false);
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Cómo pedir en 3 pasos" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#7E2318]">
