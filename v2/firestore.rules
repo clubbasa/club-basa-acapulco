@@ -10,5 +10,7 @@ service cloud.firestore {
   match /categories/{id} { allow read: if true; allow write: if admin(); }
   match /settings/{id} { allow read: if true; allow write: if admin(); }
   match /orders/{id} { allow create: if signedIn() && request.resource.data.userId == request.auth.uid; allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid); allow update,delete: if admin(); }
+   // Entregas GPS: solo el servidor (Admin SDK) las lee o escribe.
+  match /deliveryTracking/{id} { allow read, write: if false; }
  }
 }
