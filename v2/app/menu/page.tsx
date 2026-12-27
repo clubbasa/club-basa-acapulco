@@ -3,29 +3,62 @@ import { useProducts } from '@/lib/use-products';
 import { categories } from '@/lib/demo-data';
 import { ProductCard } from '@/components/product-card';
 import { Skeletons } from '@/components/catalog-grid';
+import { SixBuilder } from '@/components/panquecitos/six';
+import { Ficha } from '@/components/panquecitos/ficha';
+import { SABORES } from '@/components/panquecitos/data';
 
 const slug = (c: string) => c.toLowerCase();
 
 export default function Menu() {
   const data = useProducts();
-  const groups = categories.map((c) => ({ c, items: (data ?? []).filter((p) => p.category === c) })).filter((g) => !data || g.items.length);
+  const otras = categories.filter((c) => c !== 'Gancho');
+  const groups = otras.map((c) => ({ c, items: (data ?? []).filter((p) => p.category === c) })).filter((g) => !data || g.items.length);
   const poster = data?.find((p) => p.id === 'menu')?.image;
+  const single = data?.find((p) => p.id === 'single')?.price || 25;
+  const six = data?.find((p) => p.id === 'six')?.price || 150;
   return (
     <main className="pb-10">
-      <div className="container pt-8 sm:pt-12">
-        <h1 className="display text-4xl font-semibold sm:text-5xl">Menú</h1>
-        <p className="mt-2 text-ink/70">Agrega lo que se te antoje y envía tu pedido por WhatsApp.</p>
-      </div>
-      <nav aria-label="Categorías" className="sticky top-16 z-30 mt-4 border-b border-toast/10 bg-cream/95 backdrop-blur">
+      <section className="pq-hero">
+        <div className="container grid items-center gap-6 md:grid-cols-[1fr_1.15fr] md:py-14">
+          <div className="pq-hero-foto md:order-2"><img src="/panquecitos/hero.jpg" alt="Six de panquecitos Club BASA con girasol, arándano y natural" width={1620} height={911} /></div>
+          <div className="pb-8 md:pb-0">
+            <h1 className="display text-[2.5rem] font-semibold leading-[1.04] sm:text-6xl">Panquecitos <em>con proteína.</em></h1>
+            <p className="mt-4 max-w-md leading-7 text-[#F3E3C8]/85">Con avena, sin harinas, aceite ni azúcar refinada. Recién hechos en La Garita: agenda con 1 hora de anticipación.</p>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:flex">
+              <a href="#six" className="pq-oro">Armar six · ${six}</a>
+              <a href="#individuales" className="pq-linea">Individual · ${single}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <nav aria-label="Categorías" className="sticky top-16 z-30 border-b border-toast/10 bg-cream/95 backdrop-blur">
         <div className="container flex gap-2 overflow-x-auto py-3">
-          {groups.map((g) => <a key={g.c} href={`#${slug(g.c)}`} className="chip">{g.c === 'Gancho' ? 'Panquecitos' : g.c}</a>)}
+          <a href="#six" className="chip">Six</a>
+          <a href="#individuales" className="chip">Individuales</a>
+          {groups.map((g) => <a key={g.c} href={`#${slug(g.c)}`} className="chip">{g.c}</a>)}
           {poster && <a href={poster} target="_blank" rel="noreferrer" className="chip">Menú en imagen</a>}
         </div>
       </nav>
+
+      <section id="six" className="container scroll-mt-36 pt-5">
+        <h2 className="display text-3xl font-semibold sm:text-4xl">Arma tu six</h2>
+        <p className="mt-2 text-ink/80">Elige cuántos y toca los sabores. La primera vez, lleva café de regalo.</p>
+        <SixBuilder price={six} />
+      </section>
+
+      <section id="individuales" className="container scroll-mt-36 pt-12">
+        <h2 className="display text-3xl font-semibold sm:text-4xl">De uno en uno</h2>
+        <p className="mt-2 text-ink/80">Toca una foto para girar la ficha y conocer el sabor.</p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {SABORES.map((s) => <Ficha key={s.id} s={s} price={single} />)}
+        </div>
+      </section>
+
       <div className="container">
         {groups.map((g) => (
-          <section key={g.c} id={slug(g.c)} className="scroll-mt-36 pt-8">
-            <h2 className="display text-2xl font-semibold">{g.c === 'Gancho' ? 'Panquecitos' : g.c}</h2>
+          <section key={g.c} id={slug(g.c)} className="scroll-mt-36 pt-10">
+            <h2 className="display text-2xl font-semibold">{g.c}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {data ? g.items.map((p) => <ProductCard key={p.id} p={p} />) : <Skeletons n={2} />}
             </div>
