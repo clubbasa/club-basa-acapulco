@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 15:55 | Claude | Claude | [Une v2 (video de intro) con los arreglos del panel](https://github.com/clubbasa/club-basa-acapulco/commit/d2a288817b8e80d6bb845ed72b25522236bbc5a7) |
 | 2026-12-27 15:52 | clubbasa | Claude | [Video de intro nuevo con audio opcional (#99)](https://github.com/clubbasa/club-basa-acapulco/commit/91fd00ce22ee349d65f92e5d405ec284a7f8448c) |
 | 2026-12-27 15:50 | Claude | Claude | [Video de intro rehecho con las pantallas actuales del menú](https://github.com/clubbasa/club-basa-acapulco/commit/f1a144fd38a3affa664cdb908c760eadbaad4adc) |
 | 2026-12-27 15:49 | Claude | Claude | [Video de intro con el menú de hoy, música y audio opcional (visitas 1, 10, 20…)](https://github.com/clubbasa/club-basa-acapulco/commit/22889164d023a9dac7c4278ee771d5ce3bd97679) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 12:55 | clubbasa | sin identificar | [Merge pull request #28 from clubbasa/fix/scene-image-stretching](https://github.com/clubbasa/club-basa-acapulco/commit/69ea4b4631cda8b7754754e3d7d8a1b92edf9283) |
 | 2026-08-22 12:52 | Luis Angel Bahena | sin identificar | [Corregir fotos estiradas/compactadas en las escenas de producto](https://github.com/clubbasa/club-basa-acapulco/commit/53107cc4221899eccc726034d843568ba12e6007) |
 | 2026-08-22 12:05 | clubbasa | sin identificar | [Merge pull request #27 from clubbasa/feature/collapsible-catalog](https://github.com/clubbasa/club-basa-acapulco/commit/407e8f7b290bcfebff8d5983672dde3c638eb1ec) |
-| 2026-08-22 12:02 | Luis Angel Bahena | sin identificar | [Hacer que "Ver todo el menú" despliegue y repliegue el catálogo](https://github.com/clubbasa/club-basa-acapulco/commit/87bad1a4262104f86c16de3c4eee95df1292963a) |
