@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 12:54 | Claude | Claude | [Pedido claro: sabores en el mensaje, horario real y entregas con el club cerrado](https://github.com/clubbasa/club-basa-acapulco/commit/5b20b4906ac620d8dd566a7050a4808ecb647ddf) |
+| 2026-12-27 12:54 | Claude | Claude | [Pone la rama al dia con v2](https://github.com/clubbasa/club-basa-acapulco/commit/8bbdc2909c9dff3d61aba4052a15d25d55cc3343) |
 | 2026-12-27 12:26 | Claude | Claude | [Arregla la vista previa: tipos de leaflet como dependencia](https://github.com/clubbasa/club-basa-acapulco/commit/66ab8d24e3a021f74e14c861edc0877e7191df54) |
 | 2026-12-27 12:21 | Claude | Claude | [Cotizador de admin: pegar link, boton Ir y mapa para mover el pin](https://github.com/clubbasa/club-basa-acapulco/commit/40c014a62dc6df420f5fb3070070fb27d8c593ad) |
 | 2026-12-27 11:42 | clubbasa | Claude | [Publica: cotizador de admin (#96)](https://github.com/clubbasa/club-basa-acapulco/commit/5c20b02eb2b39af02e18dfbe3c68c5af462fc13a) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 09:22 | clubbasa | sin identificar | [Merge pull request #22 from clubbasa/feature/elevated-visual-design](https://github.com/clubbasa/club-basa-acapulco/commit/eeec7588a9d258666e9d333bf4946fb78669be16) |
 | 2026-08-22 08:40 | Luis Angel Bahena | sin identificar | [Elevar el sistema visual: tipografía, colores y CTA principal](https://github.com/clubbasa/club-basa-acapulco/commit/d2f81f1d797c5cfc0ba3a516f516ffb285a3a919) |
 | 2026-08-21 18:37 | clubbasa | sin identificar | [Merge pull request #21 from clubbasa/fix/non-admin-redirect](https://github.com/clubbasa/club-basa-acapulco/commit/406ef0dba8cdc8ced1a360c0e99ea3eeb04b6c90) |
-| 2026-08-21 18:36 | Luis Angel Bahena | sin identificar | [Redirigir automáticamente a un cliente que llega a /admin sin permisos](https://github.com/clubbasa/club-basa-acapulco/commit/9902ce06f53f2592c5e169fe09e066660a2f4d5e) |
-| 2026-08-21 18:30 | clubbasa | sin identificar | [Merge pull request #20 from clubbasa/feature/edit-account-profile](https://github.com/clubbasa/club-basa-acapulco/commit/4c985d9a29bd00f1001632786655830cb6cb2231) |
