@@ -19,7 +19,7 @@ export function CuponPedido({ cupon, onCupon, nombre, haySix, sabor, onSabor }: 
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      guardarCupon(data.codigo);
+      guardarCupon(data.codigo, whatsapp);
       onCupon(data.codigo);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'No pudimos revisar tu cupón. Intenta de nuevo.');
