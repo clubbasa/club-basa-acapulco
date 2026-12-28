@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 21:43 | Claude | Claude | [Cupón dentro del pedido: campo en el carrito, línea en el mensaje y búsqueda en el panel](https://github.com/clubbasa/club-basa-acapulco/commit/28e7f035a40239b85bf674470f18d8a210b0a4bb) |
 | 2026-12-27 21:25 | Claude | Claude | [Cupones y referidos: canje Express, código Club VIP y panel](https://github.com/clubbasa/club-basa-acapulco/commit/687d9de4844f73c1ae3d1f3e98a5abb0ff855e6a) |
 | 2026-12-27 18:02 | clubbasa | Claude | [Tarjeta de sellos y cuentas seguras (#101)](https://github.com/clubbasa/club-basa-acapulco/commit/d8e835be374a85c0b2cdec0a5e41d3a17b81ca3e) |
 | 2026-12-27 16:44 | Claude | Claude | [Vuelve a activar las vistas previas de la rama para publicar](https://github.com/clubbasa/club-basa-acapulco/commit/43afff20c7a7968dbfb41458634f22e1c038bd2f) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 16:44 | clubbasa | sin identificar | [Merge pull request #31 from clubbasa/fix/mobile-share-icon-visibility](https://github.com/clubbasa/club-basa-acapulco/commit/4e04d34986b7926f6121be89fd0e140a4acbfe99) |
 | 2026-08-22 16:38 | Luis Angel Bahena | sin identificar | [Corrige visibilidad del ícono de compartir en dispositivos móviles reales](https://github.com/clubbasa/club-basa-acapulco/commit/4df92cde63532073b1158920cb41cff1ea4450db) |
 | 2026-08-22 16:11 | clubbasa | sin identificar | [Merge pull request #30 from clubbasa/feature/paper-airplane-share-icon](https://github.com/clubbasa/club-basa-acapulco/commit/47e0767504f094b0ffe41a82b9661cf0d6d0beed) |
-| 2026-08-22 16:10 | Luis Angel Bahena | sin identificar | [Cambiar el ícono de compartir a un avioncito de papel con animación al tocarlo](https://github.com/clubbasa/club-basa-acapulco/commit/6d7d08fb70a71ac127c7686e7b1f0a46b82181d2) |
