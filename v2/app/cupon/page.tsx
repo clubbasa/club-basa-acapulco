@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Crown, Zap } from 'lucide-react';
 import { AvisoPrueba } from '@/components/aviso-prueba';
 import { MAX_INVITADOS_AL_MES, PREMIO_EXPRESS, VENCE_TEXTO } from '@/lib/cupones-config';
-import { waLink } from '@/lib/club';
+import { guardarCupon } from '@/lib/cupon-local';
 
 export default function Cupon() {
   const [codigo, setCodigo] = useState('');
@@ -23,6 +23,8 @@ export default function Cupon() {
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      guardarCupon(data.codigo);
+      localStorage.setItem('basa-name', nombre.trim());
       setValido(data);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'No pudimos revisar tu cupón. Intenta de nuevo.');
@@ -43,9 +45,8 @@ export default function Cupon() {
           {valido.prueba && <AvisoPrueba />}
           <section role="status" className="panel space-y-3 text-center">
             <p className="display text-2xl font-bold text-[#157a40]">✓ Cupón válido</p>
-            <p className="text-lg">Ahora pide tu six por WhatsApp. El panquecito extra llega con tu pedido.</p>
-            <a className="btn btn-wa w-full" target="_blank" rel="noopener noreferrer" href={waLink(`Hola Club BASA, soy ${nombre}. Registré el cupón ${valido.codigo} y quiero mi primer six.`)}>Pedir por WhatsApp</a>
-            <Link href="/menu" className="btn btn-ghost w-full">Ver el menú</Link>
+            <p className="text-lg">Tu cupón ya quedó guardado. Arma tu six y saldrá en tu pedido de WhatsApp.</p>
+            <Link href="/menu" className="btn btn-toast w-full">Pedir mi six</Link>
           </section>
         </>
       ) : (

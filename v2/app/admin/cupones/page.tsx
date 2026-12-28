@@ -13,6 +13,7 @@ export default function Cupones() {
   const [datos, setDatos] = useState<{ cupones: Cupon[]; prueba: boolean } | null>(null);
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [busca, setBusca] = useState('');
 
   const llamar = useCallback(async (u: User, cuerpo?: object) => {
     const res = await fetch('/api/admin/cupones', { method: cuerpo ? 'POST' : 'GET', headers: { authorization: `Bearer ${await u.getIdToken()}`, ...(cuerpo ? { 'content-type': 'application/json' } : {}) }, body: cuerpo && JSON.stringify(cuerpo) });
@@ -38,6 +39,9 @@ export default function Cupones() {
     setOcupado(false);
   }
 
+  const q = busca.trim().toLowerCase();
+  const visibles = datos?.cupones.filter((c) => `${c.nombre} ${c.codigo} ${c.whatsapp} ${c.invita}`.toLowerCase().includes(q)) ?? [];
+
   if (user === null) return <main className="container max-w-md space-y-4 py-8"><h1 className="display text-3xl font-bold">Cupones</h1><p>Entra con tu cuenta de administrador.</p><Link href="/login?next=/admin/cupones" className="btn btn-toast w-full">Entrar</Link></main>;
 
   return (
@@ -47,7 +51,13 @@ export default function Cupones() {
       {error && <p role="alert" className="rounded-2xl bg-oat p-4 font-bold">{error}</p>}
       {!datos && !error && <p>Cargando…</p>}
       {datos && !datos.cupones.length && <p>Todavía no hay cupones registrados.</p>}
-      {datos?.cupones.map((c) => (
+      {!!datos?.cupones.length && (
+        <label className="field">Buscar por código, nombre o WhatsApp
+          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        </label>
+      )}
+      {!!datos?.cupones.length && !visibles.length && <p>Ningún cupón con ese dato.</p>}
+      {visibles.map((c) => (
         <section key={c.id} className="panel space-y-2 !p-4">
           <div className="flex justify-between gap-3"><strong className="text-lg">{c.nombre}</strong><span className="font-bold text-toast">{c.estado}</span></div>
           <p className="text-sm">Invitó: <strong>{c.invita}</strong> · {c.codigo}</p>
