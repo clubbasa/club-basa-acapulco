@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-clubbasa --config ../firebase.json \"node --experimental-strip-types --test --test-concurrency=1 rules.test.mjs sellos.test.mjs\""
+    "test": "firebase emulators:exec --only firestore --project demo-clubbasa --config ../firebase.json \"node --experimental-strip-types --test --test-concurrency=1 rules.test.mjs sellos.test.mjs cupones.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",

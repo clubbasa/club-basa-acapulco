@@ -38,6 +38,7 @@ export default function MisSellos() {
             <p className="text-[17px] font-bold">{faltan <= 0 ? '¡Tarjeta completa! Pide un six y te entregamos tu six gratis.' : faltan === 1 ? 'Te falta 1 sello para tu six gratis.' : `Te faltan ${faltan} sellos para tu six gratis.`}</p>
           </TarjetaSellos>
           <p className="text-[15px] leading-relaxed text-ink/70">Un sello por cada six que compres. Con {META_SELLOS} sellos ganas un six gratis, que se entrega junto con la compra de otro six.</p>
+          <Link href="/cuenta/invitar" className="btn btn-toast w-full">Invitar a un amigo</Link>
           {movimientos.length > 0 && (
             <section className="panel space-y-2 text-[15px]">
               <h2 className="display text-lg font-bold">Movimientos</h2>

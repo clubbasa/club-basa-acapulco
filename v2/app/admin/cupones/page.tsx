@@ -1,0 +1,75 @@
+'use client';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { AvisoPrueba } from '@/components/aviso-prueba';
+import { SELLOS_POR_INVITADO } from '@/lib/cupones-config';
+
+type Cupon = { id: string; nombre: string; whatsapp: string; codigo: string; invita: string; estado: 'pendiente' | 'pagado' | 'cancelado' };
+
+export default function Cupones() {
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [datos, setDatos] = useState<{ cupones: Cupon[]; prueba: boolean } | null>(null);
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [busca, setBusca] = useState('');
+
+  const llamar = useCallback(async (u: User, cuerpo?: object) => {
+    const res = await fetch('/api/admin/cupones', { method: cuerpo ? 'POST' : 'GET', headers: { authorization: `Bearer ${await u.getIdToken()}`, ...(cuerpo ? { 'content-type': 'application/json' } : {}) }, body: cuerpo && JSON.stringify(cuerpo) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'No se pudo conectar. Intenta de nuevo.');
+    return d;
+  }, []);
+
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => {
+    if (user) llamar(user).then(setDatos).catch((e) => setError(e.message));
+  }, [user, llamar]);
+
+  async function resolver(c: Cupon, accion: 'pagado' | 'cancelado') {
+    if (!user || !confirm(accion === 'pagado' ? `¿${c.nombre} ya pagó? Entrega su panquecito extra. ${c.invita} gana ${SELLOS_POR_INVITADO} sellos.` : `¿Cancelar el cupón de ${c.nombre}?`)) return;
+    setOcupado(true); setError('');
+    try {
+      await llamar(user, { id: c.id, accion });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo guardar.');
+    }
+    await llamar(user).then(setDatos).catch((e) => setError(e.message));
+    setOcupado(false);
+  }
+
+  const q = busca.trim().toLowerCase();
+  const visibles = datos?.cupones.filter((c) => `${c.nombre} ${c.codigo} ${c.whatsapp} ${c.invita}`.toLowerCase().includes(q)) ?? [];
+
+  if (user === null) return <main className="container max-w-md space-y-4 py-8"><h1 className="display text-3xl font-bold">Cupones</h1><p>Entra con tu cuenta de administrador.</p><Link href="/login?next=/admin/cupones" className="btn btn-toast w-full">Entrar</Link></main>;
+
+  return (
+    <main className="container max-w-md space-y-4 py-8">
+      <h1 className="display text-3xl font-bold">Cupones</h1>
+      {datos?.prueba && <AvisoPrueba />}
+      {error && <p role="alert" className="rounded-2xl bg-oat p-4 font-bold">{error}</p>}
+      {!datos && !error && <p>Cargando…</p>}
+      {datos && !datos.cupones.length && <p>Todavía no hay cupones registrados.</p>}
+      {!!datos?.cupones.length && (
+        <label className="field">Buscar por código, nombre o WhatsApp
+          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        </label>
+      )}
+      {!!datos?.cupones.length && !visibles.length && <p>Ningún cupón con ese dato.</p>}
+      {visibles.map((c) => (
+        <section key={c.id} className="panel space-y-2 !p-4">
+          <div className="flex justify-between gap-3"><strong className="text-lg">{c.nombre}</strong><span className="font-bold text-toast">{c.estado}</span></div>
+          <p className="text-sm">Invitó: <strong>{c.invita}</strong> · {c.codigo}</p>
+          <p className="text-sm"><a className="underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/52${c.whatsapp}`}>WhatsApp {c.whatsapp}</a></p>
+          {c.estado === 'pendiente' && (
+            <div className="flex gap-2">
+              <button disabled={ocupado} onClick={() => resolver(c, 'pagado')} className="btn btn-toast flex-1">Ya pagó</button>
+              <button disabled={ocupado} onClick={() => resolver(c, 'cancelado')} className="btn btn-ghost">Cancelar</button>
+            </div>
+          )}
+        </section>
+      ))}
+    </main>
+  );
+}

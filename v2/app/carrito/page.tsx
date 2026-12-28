@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { AvisoNocturno } from '@/components/aviso-nocturno';
 import { useCart } from '@/components/cart-provider';
+import { CuponPedido } from '@/components/cupon-pedido';
+import { leerCupon } from '@/lib/cupon-local';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
 import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, soloEntrega, waLink, type Method, type Now } from '@/lib/club';
@@ -22,6 +24,8 @@ export default function CartPage() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [carrierId, setCarrierId] = useState<CarrierId>('club');
   const [notes, setNotes] = useState('');
+  const [cupon, setCupon] = useState('');
+  const [saborExtra, setSaborExtra] = useState('');
   const campoNombre = useRef<HTMLInputElement>(null);
   const campoLugar = useRef<HTMLInputElement>(null);
   const ventana = useRef<HTMLDialogElement>(null);
@@ -29,6 +33,7 @@ export default function CartPage() {
   useEffect(() => {
     setNow(acapulcoNow());
     setName(localStorage.getItem('basa-name') || '');
+    setCupon(leerCupon());
     const wanted = new URLSearchParams(window.location.search).get('envio');
     if (METHODS.some((m) => m.id === wanted)) setMethod(wanted as Method);
     const t = setInterval(() => setNow(acapulcoNow()), 60000);
@@ -49,6 +54,7 @@ export default function CartPage() {
   const quote = method === 'domicilio' ? shippingPrice(shipId, km) : null;
   const fee = method === 'ruta' ? ROUTE_FEE : quote ?? 0;
   const location = spot ? spotUrl(spot) : '';
+  const haySix = items.some((i) => i.id.startsWith('six'));
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
 
   // Lleva al dato que falta, en lugar de dejar el botón apagado.
@@ -63,6 +69,7 @@ export default function CartPage() {
     return [
       `Hola Club BASA, soy ${name.trim()} y quiero ${method === 'ruta' ? 'pedir' : 'solicitar (por confirmar)'}:`,
       ...items.map((i) => `• ${i.qty} x ${i.name} - $${i.qty * i.price}`),
+      cupon && haySix && `Cupón: ${cupon} (1 panquecito extra gratis${saborExtra ? `: ${saborExtra}` : ''})`,
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
@@ -169,6 +176,7 @@ export default function CartPage() {
             <label className="field">Notas (alergias, cambios)
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </label>
+            <CuponPedido cupon={cupon} onCupon={setCupon} nombre={name} haySix={haySix} sabor={saborExtra} onSabor={setSaborExtra} />
           </section>
         </div>
 
