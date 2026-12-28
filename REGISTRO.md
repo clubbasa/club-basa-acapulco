@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 18:02 | clubbasa | Claude | [Tarjeta de sellos y cuentas seguras (#101)](https://github.com/clubbasa/club-basa-acapulco/commit/d8e835be374a85c0b2cdec0a5e41d3a17b81ca3e) |
 | 2026-12-27 16:44 | Claude | Claude | [Vuelve a activar las vistas previas de la rama para publicar](https://github.com/clubbasa/club-basa-acapulco/commit/43afff20c7a7968dbfb41458634f22e1c038bd2f) |
 | 2026-12-27 16:40 | Claude | Claude | [Une v2 con los sellos y deja la rama lista para publicar](https://github.com/clubbasa/club-basa-acapulco/commit/cc9129509d4f73dae385995e87dd29c7f202e707) |
 | 2026-12-27 15:55 | clubbasa | Claude | [Publica los arreglos del panel de administrador (#100)](https://github.com/clubbasa/club-basa-acapulco/commit/59cd55ddd5748bca8a9780e426ba1c071e2adfb5) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 16:11 | clubbasa | sin identificar | [Merge pull request #30 from clubbasa/feature/paper-airplane-share-icon](https://github.com/clubbasa/club-basa-acapulco/commit/47e0767504f094b0ffe41a82b9661cf0d6d0beed) |
 | 2026-08-22 16:10 | Luis Angel Bahena | sin identificar | [Cambiar el ícono de compartir a un avioncito de papel con animación al tocarlo](https://github.com/clubbasa/club-basa-acapulco/commit/6d7d08fb70a71ac127c7686e7b1f0a46b82181d2) |
 | 2026-08-22 16:01 | clubbasa | sin identificar | [Merge pull request #29 from clubbasa/feature/product-card-share-button](https://github.com/clubbasa/club-basa-acapulco/commit/10aefdb6b68f14d8ccaf096ead95e0e0dd76941b) |
-| 2026-08-22 15:46 | Luis Angel Bahena | sin identificar | [Agregar botón de compartir discreto en cada ficha del catálogo](https://github.com/clubbasa/club-basa-acapulco/commit/b75317181a42687855d949cda9afb24526f42764) |
