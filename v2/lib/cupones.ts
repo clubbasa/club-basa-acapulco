@@ -94,7 +94,7 @@ export async function listar(db: Firestore, e: Entorno) {
   const nombres = new Map(invitan.map((d) => [d.id, (d.data()?.name as string) || 'Sin nombre']));
   return s.docs.map((d) => {
     const c = d.data();
-    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: c.estado as Estado, invita: nombres.get(c.invitaUid) ?? 'Sin nombre' };
+    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: c.estado as Estado, invita: nombres.get(c.invitaUid) ?? 'Sin nombre', invitaId: c.invitaUid as string };
   });
 }
 
