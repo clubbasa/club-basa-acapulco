@@ -4,6 +4,8 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-28 02:57 | Claude | Claude | [Sellos: panel para gestionar clientes, filtros y ficha](https://github.com/clubbasa/club-basa-acapulco/commit/ea275aeb1a7607905ab711c980e46611b4f89205) |
+| 2026-12-28 00:07 | Claude | Claude | [Agrega el mapa del código del menú (Graphify) [skip ci]](https://github.com/clubbasa/club-basa-acapulco/commit/06c92bb8400b1b2cf5366a9d7406fd29b0d4fc75) |
 | 2026-12-27 22:17 | clubbasa | Claude | [Sellos: corregir con historial, motivo y deshacer (#103)](https://github.com/clubbasa/club-basa-acapulco/commit/563997776f06e7700755f7f63bd2e76c900402e0) |
 | 2026-12-27 22:14 | Claude | Claude | [Quita un archivo temporal de la compilación](https://github.com/clubbasa/club-basa-acapulco/commit/8f36577ae3dffada1279866203e7c5f194b0d3ad) |
 | 2026-12-27 22:12 | Claude | Claude | [Sellos: corregir con historial completo, cantidad, motivo, confirmación y deshacer](https://github.com/clubbasa/club-basa-acapulco/commit/35fdfd8ecd4222e18fc940b4b5995c4074c27511) |
@@ -302,5 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 17:06 | clubbasa | sin identificar | [Merge pull request #34 from clubbasa/fix/share-windows-whatsapp](https://github.com/clubbasa/club-basa-acapulco/commit/072ae07b86460beb8906c65f88904559e849bcac) |
 | 2026-08-22 17:04 | Luis Angel Bahena | sin identificar | [Compartir vía WhatsApp en Windows en vez de copiar silenciosamente](https://github.com/clubbasa/club-basa-acapulco/commit/3789ee067dca752dff485b224e5914f9976a56a6) |
 | 2026-08-22 17:02 | clubbasa | sin identificar | [Merge pull request #33 from clubbasa/fix/share-icon-mac-restore](https://github.com/clubbasa/club-basa-acapulco/commit/4405b77d5a90d977697f93fc464da6e776fc297f) |
-| 2026-08-22 17:00 | Luis Angel Bahena | sin identificar | [Restaura el share nativo en Mac, limitando el bloqueo de escritorio solo a Windows](https://github.com/clubbasa/club-basa-acapulco/commit/1e554595ae9cd4de399434baf5ccce14437f1134) |
-| 2026-08-22 16:55 | clubbasa | sin identificar | [Merge pull request #32 from clubbasa/fix/share-icon-darkmode-desktop](https://github.com/clubbasa/club-basa-acapulco/commit/d2aec8f6b3bdfc4ec89de46b9256a67cf7552982) |
