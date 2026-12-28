@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-28 02:58 | Claude | Claude | [Cupón usado no se repite, carrito con precios al día y sin reglas viejas](https://github.com/clubbasa/club-basa-acapulco/commit/bf554df0acbe5974279ab877af2895fc51b4c947) |
 | 2026-12-28 02:57 | Claude | Claude | [Sellos: panel para gestionar clientes, filtros y ficha](https://github.com/clubbasa/club-basa-acapulco/commit/ea275aeb1a7607905ab711c980e46611b4f89205) |
 | 2026-12-28 00:07 | Claude | Claude | [Agrega el mapa del código del menú (Graphify) [skip ci]](https://github.com/clubbasa/club-basa-acapulco/commit/06c92bb8400b1b2cf5366a9d7406fd29b0d4fc75) |
 | 2026-12-27 22:17 | clubbasa | Claude | [Sellos: corregir con historial, motivo y deshacer (#103)](https://github.com/clubbasa/club-basa-acapulco/commit/563997776f06e7700755f7f63bd2e76c900402e0) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 17:13 | Luis Angel Bahena | sin identificar | [Activa la animación del ícono de compartir al pasar el cursor sobre la ficha](https://github.com/clubbasa/club-basa-acapulco/commit/6a57025826c1c2ab2ba0e77cf7e6b49c1596bda0) |
 | 2026-08-22 17:06 | clubbasa | sin identificar | [Merge pull request #34 from clubbasa/fix/share-windows-whatsapp](https://github.com/clubbasa/club-basa-acapulco/commit/072ae07b86460beb8906c65f88904559e849bcac) |
 | 2026-08-22 17:04 | Luis Angel Bahena | sin identificar | [Compartir vía WhatsApp en Windows en vez de copiar silenciosamente](https://github.com/clubbasa/club-basa-acapulco/commit/3789ee067dca752dff485b224e5914f9976a56a6) |
-| 2026-08-22 17:02 | clubbasa | sin identificar | [Merge pull request #33 from clubbasa/fix/share-icon-mac-restore](https://github.com/clubbasa/club-basa-acapulco/commit/4405b77d5a90d977697f93fc464da6e776fc297f) |
