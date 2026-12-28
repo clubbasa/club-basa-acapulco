@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-27 22:12 | Claude | Claude | [Sellos: corregir con historial completo, cantidad, motivo, confirmación y deshacer](https://github.com/clubbasa/club-basa-acapulco/commit/35fdfd8ecd4222e18fc940b4b5995c4074c27511) |
 | 2026-12-27 21:49 | clubbasa | Claude | [Cupones y referidos: Express y Club VIP (#102)](https://github.com/clubbasa/club-basa-acapulco/commit/27ca76a2afef7565ec3533baf9a0fbf9c7aab147) |
 | 2026-12-27 21:43 | Claude | Claude | [Cupón dentro del pedido: campo en el carrito, línea en el mensaje y búsqueda en el panel](https://github.com/clubbasa/club-basa-acapulco/commit/28e7f035a40239b85bf674470f18d8a210b0a4bb) |
 | 2026-12-27 21:25 | Claude | Claude | [Cupones y referidos: canje Express, código Club VIP y panel](https://github.com/clubbasa/club-basa-acapulco/commit/687d9de4844f73c1ae3d1f3e98a5abb0ff855e6a) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 16:55 | clubbasa | sin identificar | [Merge pull request #32 from clubbasa/fix/share-icon-darkmode-desktop](https://github.com/clubbasa/club-basa-acapulco/commit/d2aec8f6b3bdfc4ec89de46b9256a67cf7552982) |
 | 2026-08-22 16:55 | Luis Angel Bahena | sin identificar | [Corrige ícono de compartir invisible en modo oscuro y error nativo en Windows desktop](https://github.com/clubbasa/club-basa-acapulco/commit/cc0e3960db8b3f9210a81e1629b566c39e850649) |
 | 2026-08-22 16:44 | clubbasa | sin identificar | [Merge pull request #31 from clubbasa/fix/mobile-share-icon-visibility](https://github.com/clubbasa/club-basa-acapulco/commit/4e04d34986b7926f6121be89fd0e140a4acbfe99) |
-| 2026-08-22 16:38 | Luis Angel Bahena | sin identificar | [Corrige visibilidad del ícono de compartir en dispositivos móviles reales](https://github.com/clubbasa/club-basa-acapulco/commit/4df92cde63532073b1158920cb41cff1ea4450db) |
