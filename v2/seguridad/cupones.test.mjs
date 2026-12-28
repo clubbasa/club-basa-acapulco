@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test, before } from 'node:test';
 import { createRequire } from 'node:module';
-import { canjear, limpiarCodigo, limpiarWhatsapp, listar, miCodigo, misInvitados, resolver } from '../lib/cupones.ts';
+import { canjear, cuponVigente, limpiarCodigo, limpiarWhatsapp, listar, miCodigo, misInvitados, resolver } from '../lib/cupones.ts';
 
 const require = createRequire(new URL('../package.json', import.meta.url));
 const { initializeApp } = require('firebase-admin/app');
@@ -62,4 +62,16 @@ test('en vista de prueba no se tocan datos reales', async () => {
   await resolver(db, prueba, 'jefe', '7443333333', 'pagado');
   assert.equal(await sellos(), 2);
   assert.equal((await db.doc('canjes/7443333333').get()).exists, false);
+});
+
+test('un cupón guardado deja de servir al pagarse, cancelarse o vencer', async () => {
+  await db.doc('users/beto').set({ name: 'Beto', whatsapp: '7445550000' });
+  const otro = await miCodigo(db, real, 'beto');
+  const datos = { codigo: otro, whatsapp: '7446660000' };
+  assert.equal(await cuponVigente(db, real, datos, enero), false);
+  await canjear(db, real, { ...datos, nombre: 'Iris' }, enero);
+  assert.equal(await cuponVigente(db, real, datos, enero), true);
+  assert.equal(await cuponVigente(db, real, datos, new Date('2027-02-27T18:00:00Z')), false);
+  await resolver(db, { prueba: false }, 'jefe', '7446660000', 'pagado');
+  assert.equal(await cuponVigente(db, real, datos, enero), false);
 });
