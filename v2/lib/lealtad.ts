@@ -8,7 +8,7 @@ export class LealtadError extends Error {
   constructor(message: string, status = 400) { super(message); this.status = status; }
 }
 
-export type Registro = { uid: string; tipo: 'compra' | 'canje' | 'correccion'; six?: number; folio: string; anula?: string };
+export type Registro = { uid: string; tipo: 'compra' | 'canje' | 'correccion'; six?: number; folio: string; anula?: string; motivo?: 'invitacion' };
 
 /** Suma, canjea o corrige sellos. El mismo folio enviado dos veces cuenta una sola vez. */
 export async function registrar(db: Firestore, adminUid: string, r: Registro) {
@@ -47,7 +47,7 @@ export async function registrar(db: Firestore, adminUid: string, r: Registro) {
     if (r.tipo === 'canje' && sellos < META_SELLOS) throw new LealtadError('Todavía no junta los sellos del premio.', 409);
     const cambio = r.tipo === 'canje' ? six - META_SELLOS : six;
     t.set(saldo, { sellos: sellos + cambio, updatedAt: cuando }, { merge: true });
-    t.create(movimiento, { tipo: r.tipo, six, cambio, ...(r.tipo === 'canje' ? { premio: PREMIO } : {}), by: adminUid, createdAt: cuando });
+    t.create(movimiento, { tipo: r.tipo, six, cambio, ...(r.motivo ? { motivo: r.motivo } : {}), ...(r.tipo === 'canje' ? { premio: PREMIO } : {}), by: adminUid, createdAt: cuando });
     return { sellos: sellos + cambio, repetido: false };
   });
 }

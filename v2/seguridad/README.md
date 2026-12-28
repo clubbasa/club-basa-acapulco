@@ -8,3 +8,7 @@
 
 Sellos en `loyalty/{uid}` y `loyalty/{uid}/movements`; solo el servidor los escribe.
 Uno por six; con 10, un six gratis al comprar otro six (`v2/lib/sellos-config.ts`).
+
+Cupones (`v2/lib/cupones.ts`, premios en `v2/lib/cupones-config.ts`): colecciones `codigos`, `invitadores` y
+`canjes`, que solo toca el servidor (las reglas niegan todo lo que no nombran). Fuera de producción llevan
+el sufijo `_preview` y no se ponen sellos.
