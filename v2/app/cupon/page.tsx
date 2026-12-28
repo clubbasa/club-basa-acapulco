@@ -23,7 +23,7 @@ export default function Cupon() {
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      guardarCupon(data.codigo);
+      guardarCupon(data.codigo, whatsapp);
       localStorage.setItem('basa-name', nombre.trim());
       setValido(data);
     } catch (e) {

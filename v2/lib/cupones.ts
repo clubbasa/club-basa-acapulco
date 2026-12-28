@@ -80,6 +80,15 @@ export async function canjear(db: Firestore, e: Entorno, datos: { codigo: string
   return { codigo };
 }
 
+/** ¿El cupón que un celular tiene guardado todavía se puede usar? */
+export async function cuponVigente(db: Firestore, e: Entorno, datos: { codigo: string; whatsapp: string }, ahora = new Date()) {
+  const codigo = limpiarCodigo(datos.codigo);
+  const whatsapp = limpiarWhatsapp(datos.whatsapp);
+  if (!codigo || !whatsapp || hoy(ahora) > VENCE) return false;
+  const c = (await col(db, 'canjes', e).doc(whatsapp).get()).data();
+  return c?.estado === 'pendiente' && c.codigo === codigo;
+}
+
 /** Lo que ve quien invita: solo el primer nombre y el estado. */
 export async function misInvitados(db: Firestore, e: Entorno, uid: string) {
   const s = await col(db, 'canjes', e).where('invitaUid', '==', uid).get();
@@ -92,9 +101,13 @@ export async function listar(db: Firestore, e: Entorno) {
   const uids = [...new Set(s.docs.map((d) => d.data().invitaUid as string))];
   const invitan = uids.length ? await db.getAll(...uids.map((u) => db.doc(`users/${u}`))) : [];
   const nombres = new Map(invitan.map((d) => [d.id, (d.data()?.name as string) || 'Sin nombre']));
+  // Un cupón pagado cuyo movimiento de sellos no existe se quedó a medias y se puede reintentar.
+  const pagados = e.prueba ? [] : s.docs.filter((d) => d.data().estado === 'pagado');
+  const movimientos = pagados.length ? await db.getAll(...pagados.map((d) => db.doc(`loyalty/${d.data().invitaUid}/movements/cupon-${d.id}`))) : [];
+  const sinSellos = new Set(pagados.filter((_, i) => !movimientos[i].exists).map((d) => d.id));
   return s.docs.map((d) => {
     const c = d.data();
-    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: c.estado as Estado, invita: nombres.get(c.invitaUid) ?? 'Sin nombre', invitaId: c.invitaUid as string };
+    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: c.estado as Estado, invita: nombres.get(c.invitaUid) ?? 'Sin nombre', invitaId: c.invitaUid as string, faltanSellos: sinSellos.has(d.id) };
   });
 }
 

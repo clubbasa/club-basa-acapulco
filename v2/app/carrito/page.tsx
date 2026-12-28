@@ -5,7 +5,9 @@ import { Bike, MapPin, Minus, Plus, Store, Trash2 } from 'lucide-react';
 import { AvisoNocturno } from '@/components/aviso-nocturno';
 import { useCart } from '@/components/cart-provider';
 import { CuponPedido } from '@/components/cupon-pedido';
-import { leerCupon } from '@/lib/cupon-local';
+import { cuponYaNoSirve, leerCupon, quitarCupon } from '@/lib/cupon-local';
+import { ponerAlDia } from '@/lib/carrito-al-dia';
+import { useCatalogo } from '@/lib/use-catalogo';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
 import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, soloEntrega, waLink, type Method, type Now } from '@/lib/club';
@@ -13,7 +15,10 @@ import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, c
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
 
 export default function CartPage() {
-  const { items, total, remove, setQty, clear } = useCart();
+  const { items, total, remove, setQty, clear, replace } = useCart();
+  const catalogo = useCatalogo();
+  const [nota, setNota] = useState('');
+  const [avisoCupon, setAvisoCupon] = useState('');
   const [now, setNow] = useState<Now | null>(null);
   const [method, setMethod] = useState<Method>('recoger');
   const [date, setDate] = useState('');
@@ -37,8 +42,28 @@ export default function CartPage() {
     const wanted = new URLSearchParams(window.location.search).get('envio');
     if (METHODS.some((m) => m.id === wanted)) setMethod(wanted as Method);
     const t = setInterval(() => setNow(acapulcoNow()), 60000);
-    return () => clearInterval(t);
+    // Al volver de WhatsApp días después, el cupón puede estar ya cobrado.
+    const revisarCupon = () => {
+      if (document.visibilityState !== 'visible') return;
+      cuponYaNoSirve().then((si) => {
+        if (!si) return;
+        quitarCupon();
+        setCupon('');
+        setAvisoCupon('Quitamos tu cupón: ya se usó o ya no está vigente.');
+      });
+    };
+    revisarCupon();
+    document.addEventListener('visibilitychange', revisarCupon);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', revisarCupon); };
   }, []);
+
+  useEffect(() => {
+    if (!catalogo) return;
+    const r = ponerAlDia(items, catalogo);
+    if (!r.cambio) return;
+    replace(r.items);
+    setNota(r.nota);
+  }, [catalogo, items, replace]);
 
   const km = spot ? kmFromClub(spot.lat, spot.lng) : null;
   const far = km !== null && priceLabel('club', km) === 'Consultar';
@@ -92,6 +117,7 @@ export default function CartPage() {
       <main className="container py-20 text-center">
         <h1 className="display text-4xl font-semibold">Tu pedido está vacío</h1>
         <p className="mt-3 text-ink/70">Empieza por un six de panquecitos.</p>
+        {nota && <p role="status" className="mx-auto mt-4 max-w-md rounded-2xl bg-oat p-4 font-bold">{nota}</p>}
         <Link href="/menu" className="btn btn-toast mt-6">Ver menú</Link>
       </main>
     );
@@ -100,6 +126,7 @@ export default function CartPage() {
   return (
     <main className="container py-8 sm:py-12">
       <h1 className="display text-4xl font-semibold sm:text-5xl">Tu pedido</h1>
+      {[nota, avisoCupon].filter(Boolean).map((t) => <p key={t} role="status" className="mt-4 rounded-2xl bg-oat p-4 font-bold">{t}</p>)}
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <section className="panel divide-y divide-toast/10">
