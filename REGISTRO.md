@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-28 03:29 | Claude | Claude | [Une los arreglos de cupones y carrito con el panel de sellos](https://github.com/clubbasa/club-basa-acapulco/commit/9b2dd5ad96cb438b446a6675a188efcd9121d3b8) |
 | 2026-12-28 03:28 | Claude | Claude | [Cupones: reintentar los sellos de un cupón pagado que se quedó sin ellos](https://github.com/clubbasa/club-basa-acapulco/commit/9767f89504bc2af1a0b1923bbfad592133e3bfe1) |
 | 2026-12-28 02:58 | Claude | Claude | [Cupón usado no se repite, carrito con precios al día y sin reglas viejas](https://github.com/clubbasa/club-basa-acapulco/commit/bf554df0acbe5974279ab877af2895fc51b4c947) |
 | 2026-12-28 02:57 | Claude | Claude | [Sellos: panel para gestionar clientes, filtros y ficha](https://github.com/clubbasa/club-basa-acapulco/commit/ea275aeb1a7607905ab711c980e46611b4f89205) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 17:27 | Luis Angel Bahena | sin identificar | [Muestra la barra del carrito al agregar productos desde Arma tu desayuno](https://github.com/clubbasa/club-basa-acapulco/commit/ba5d8ead6acd17331cf482afced985d681f217c1) |
 | 2026-08-22 17:14 | clubbasa | sin identificar | [Merge pull request #35 from clubbasa/feature/share-icon-hover-pulse](https://github.com/clubbasa/club-basa-acapulco/commit/758825751448a472ff1fb949a5c4e7fd7d260af5) |
 | 2026-08-22 17:13 | Luis Angel Bahena | sin identificar | [Activa la animación del ícono de compartir al pasar el cursor sobre la ficha](https://github.com/clubbasa/club-basa-acapulco/commit/6a57025826c1c2ab2ba0e77cf7e6b49c1596bda0) |
-| 2026-08-22 17:06 | clubbasa | sin identificar | [Merge pull request #34 from clubbasa/fix/share-windows-whatsapp](https://github.com/clubbasa/club-basa-acapulco/commit/072ae07b86460beb8906c65f88904559e849bcac) |
