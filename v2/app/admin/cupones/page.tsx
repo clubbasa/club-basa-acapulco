@@ -6,7 +6,7 @@ import { auth } from '@/lib/firebase';
 import { AvisoPrueba } from '@/components/aviso-prueba';
 import { SELLOS_POR_INVITADO } from '@/lib/cupones-config';
 
-type Cupon = { id: string; nombre: string; whatsapp: string; codigo: string; invita: string; estado: 'pendiente' | 'pagado' | 'cancelado' };
+type Cupon = { id: string; nombre: string; whatsapp: string; codigo: string; invita: string; estado: 'pendiente' | 'pagado' | 'cancelado'; faltanSellos: boolean };
 
 export default function Cupones() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -28,7 +28,9 @@ export default function Cupones() {
   }, [user, llamar]);
 
   async function resolver(c: Cupon, accion: 'pagado' | 'cancelado') {
-    if (!user || !confirm(accion === 'pagado' ? `¿${c.nombre} ya pagó? Entrega su panquecito extra. ${c.invita} gana ${SELLOS_POR_INVITADO} sellos.` : `¿Cancelar el cupón de ${c.nombre}?`)) return;
+    const pregunta = c.faltanSellos ? `¿Poner a ${c.invita} los ${SELLOS_POR_INVITADO} sellos que faltaron?`
+      : accion === 'pagado' ? `¿${c.nombre} ya pagó? Entrega su panquecito extra. ${c.invita} gana ${SELLOS_POR_INVITADO} sellos.` : `¿Cancelar el cupón de ${c.nombre}?`;
+    if (!user || !confirm(pregunta)) return;
     setOcupado(true); setError('');
     try {
       await llamar(user, { id: c.id, accion });
@@ -62,6 +64,12 @@ export default function Cupones() {
           <div className="flex justify-between gap-3"><strong className="text-lg">{c.nombre}</strong><span className="font-bold text-toast">{c.estado}</span></div>
           <p className="text-sm">Invitó: <strong>{c.invita}</strong> · {c.codigo}</p>
           <p className="text-sm"><a className="underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/52${c.whatsapp}`}>WhatsApp {c.whatsapp}</a></p>
+          {c.faltanSellos && (
+            <>
+              <p role="alert" className="text-sm font-bold">No se pusieron los sellos de {c.invita}.</p>
+              <button disabled={ocupado} onClick={() => resolver(c, 'pagado')} className="btn btn-toast w-full">Reintentar sellos</button>
+            </>
+          )}
           {c.estado === 'pendiente' && (
             <div className="flex gap-2">
               <button disabled={ocupado} onClick={() => resolver(c, 'pagado')} className="btn btn-toast flex-1">Ya pagó</button>

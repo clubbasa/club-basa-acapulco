@@ -75,3 +75,17 @@ test('un cupón guardado deja de servir al pagarse, cancelarse o vencer', async 
   await resolver(db, { prueba: false }, 'jefe', '7446660000', 'pagado');
   assert.equal(await cuponVigente(db, real, datos, enero), false);
 });
+
+test('un cupón pagado sin sellos se marca y se puede reintentar una sola vez', async () => {
+  await db.doc('users/caro').set({ name: 'Caro', whatsapp: '7447770000' });
+  const suyo = await miCodigo(db, real, 'caro');
+  await canjear(db, real, { codigo: suyo, nombre: 'Noe', whatsapp: '7448880000' }, enero);
+  // Así queda si falla el registro de sellos después de cerrar el cupón.
+  await db.doc('canjes/7448880000').update({ estado: 'pagado' });
+  const busca = async () => (await listar(db, real)).find((c) => c.id === '7448880000');
+  assert.equal((await busca()).faltanSellos, true);
+  await resolver(db, real, 'jefe', '7448880000', 'pagado');
+  await resolver(db, real, 'jefe', '7448880000', 'pagado');
+  assert.equal((await busca()).faltanSellos, false);
+  assert.equal((await db.doc('loyalty/caro').get()).data().sellos, 2);
+});
