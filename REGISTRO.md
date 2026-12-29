@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-29 00:41 | clubbasa | sin identificar | [Merge pull request #105 from clubbasa/claude/project-thread-20838a](https://github.com/clubbasa/club-basa-acapulco/commit/6d3d2f831640dc597258b02f747dbdcc80390c6b) |
 | 2026-12-29 00:28 | Luis Angel | Claude | [Cotiza envío: precios antes de la ubicación y un solo pedido](https://github.com/clubbasa/club-basa-acapulco/commit/8ccc1a4a746c3f8988249057b2872f4a82647673) |
 | 2026-12-28 03:30 | clubbasa | Claude | [Panel de clientes y sellos, y arreglos de cupones y carrito (#104)](https://github.com/clubbasa/club-basa-acapulco/commit/99a7f7cea6f8b9bf2d403eb854f93a61a44c127d) |
 | 2026-12-28 03:29 | Claude | Claude | [Une los arreglos de cupones y carrito con el panel de sellos](https://github.com/clubbasa/club-basa-acapulco/commit/9b2dd5ad96cb438b446a6675a188efcd9121d3b8) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 17:37 | clubbasa | sin identificar | [Merge pull request #37 from clubbasa/feature/cart-fixed-floating](https://github.com/clubbasa/club-basa-acapulco/commit/1ac16181b6bf4f6d5f0d93fb3d5f869b32328177) |
 | 2026-08-22 17:36 | Luis Angel Bahena | sin identificar | [Convierte la barra del carrito en flotante fija, visible mientras haya productos](https://github.com/clubbasa/club-basa-acapulco/commit/64ecde82f0bf454db0f8b87e4e395f7740f038e1) |
 | 2026-08-22 17:28 | clubbasa | sin identificar | [Merge pull request #36 from clubbasa/fix/cart-visible-outside-menu](https://github.com/clubbasa/club-basa-acapulco/commit/a6459f1a55aefe587415b38ee8c0e4cb0cc9f77d) |
-| 2026-08-22 17:27 | Luis Angel Bahena | sin identificar | [Muestra la barra del carrito al agregar productos desde Arma tu desayuno](https://github.com/clubbasa/club-basa-acapulco/commit/ba5d8ead6acd17331cf482afced985d681f217c1) |
