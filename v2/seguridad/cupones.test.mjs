@@ -38,12 +38,15 @@ test('solo clientes nuevos, con código real, vigente y sin duplicar', async () 
   assert.deepEqual(await misInvitados(db, real, 'ana'), [{ nombre: 'Luz', estado: 'pendiente', vence: '2027-02-09' }]);
 });
 
-test('máximo cinco al mes; los cancelados no cuentan', async () => {
+test('máximo cinco al mes; solo cuentan los pagos confirmados', async () => {
   for (const n of [3, 4, 5, 6]) await canjear(db, real, amigo(`744000000${n}`), enero);
-  await assert.rejects(canjear(db, real, amigo('7440000007'), enero), { status: 409 });
-  await resolver(db, real, 'jefe', '7440000006', 'cancelado');
   await canjear(db, real, amigo('7440000007'), enero);
-  assert.equal((await listar(db, real)).length, 6);
+  for (const n of [3, 4, 5, 6]) await resolver(db, real, 'jefe', `744000000${n}`, 'pagado', 1);
+  await resolver(db, real, 'jefe', '7440000007', 'cancelado');
+  await canjear(db, real, amigo('7440000007'), enero);
+  await resolver(db, real, 'jefe', '7440000007', 'pagado', 1);
+  await assert.rejects(canjear(db, real, amigo('7440000008'), enero), { status: 409 });
+  assert.equal((await listar(db, real)).length, 7);
 });
 
 test('los sellos se ponen al pagar, una sola vez, y solo los confirma un administrador', async () => {

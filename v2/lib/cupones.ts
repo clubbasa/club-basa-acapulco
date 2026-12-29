@@ -78,19 +78,25 @@ export async function canjear(db: Firestore, e: Entorno, datos: { codigo: string
   let venceRegistrado = vence;
   await db.runTransaction(async (t) => {
     const previo = (await t.get(canje)).data();
+    let reemplazaPendiente = false;
     if (previo && previo.estado !== 'cancelado') {
-      if (previo.estado === 'pendiente' && estaVencido(previo, ahora)) throw new CuponError('Tu cupón venció. Ya no puedes registrar otro cupón con este WhatsApp.', 409);
+      // Un registro pendiente vencido nunca confirmó el WhatsApp y no debe bloquearlo.
+      if (previo.estado === 'pendiente' && estaVencido(previo, ahora)) {
+        reemplazaPendiente = true;
+      }
       if (previo.estado === 'pendiente' && previo.codigo === codigo) {
         venceRegistrado = venceDe(previo) ?? vence;
         return; // lo mandó dos veces
       }
-      throw soloNuevos;
+      // Un WhatsApp pendiente no confirmado puede registrar otro código.
+      if (previo.estado === 'pendiente') reemplazaPendiente = true;
+      if (!reemplazaPendiente) throw soloNuevos;
     }
     if (hoy(ahora) > VENCE) throw new CuponError('Esta promoción ya terminó.', 410);
     if (cuenta) throw soloNuevos;
     const suyos = await t.get(col(db, 'canjes', e).where('invitaUid', '==', dueno.uid));
     const mes = hoy(ahora).slice(0, 7);
-    if (suyos.docs.filter((d) => d.data().mes === mes && d.data().estado !== 'cancelado').length >= MAX_INVITADOS_AL_MES) {
+    if (suyos.docs.filter((d) => d.data().mes === mes && d.data().estado === 'pagado' && d.data().whatsappConfirmadoAt).length >= MAX_INVITADOS_AL_MES) {
       throw new CuponError('Este código ya llegó a su límite de este mes.', 409);
     }
     t.set(canje, { codigo, invitaUid: dueno.uid, nombre, whatsapp, estado: 'pendiente', mes, vence, createdAt: FieldValue.serverTimestamp() });
@@ -128,24 +134,30 @@ export async function listar(db: Firestore, e: Entorno) {
   const sinSellos = new Set(pagados.filter((_, i) => !movimientos[i].exists).map((d) => d.id));
   return s.docs.map((d) => {
     const c = d.data();
-    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: estadoVisible(c, new Date()), vence: venceDe(c), invita: nombres.get(c.invitaUid) ?? 'Sin nombre', invitaId: c.invitaUid as string, faltanSellos: sinSellos.has(d.id), sixPagados: c.estado === 'pagado' ? (Number.isInteger(c.sixPagados) ? c.sixPagados as number : MAX_SIX_PROMOCION) : c.sixPagados as number | undefined };
+    return { id: d.id, nombre: c.nombre as string, whatsapp: c.whatsapp as string, codigo: c.codigo as string, estado: estadoVisible(c, new Date()), vence: venceDe(c), invita: nombres.get(c.invitaUid) ?? 'Sin nombre', invitaId: c.invitaUid as string, faltanSellos: sinSellos.has(d.id), entregadoAt: c.entregadoAt, sixPagados: c.estado === 'pagado' ? (Number.isInteger(c.sixPagados) ? c.sixPagados as number : MAX_SIX_PROMOCION) : c.sixPagados as number | undefined };
   });
 }
 
 /** Solo administradores: «pagado» pone los sellos a quien invitó, una sola vez. */
-export async function resolver(db: Firestore, e: Entorno, adminUid: string, id: string, accion: 'pagado' | 'cancelado', sixPagados?: unknown, pagoAntesDeVencer?: unknown, ahora = new Date()) {
+export async function resolver(db: Firestore, e: Entorno, adminUid: string, id: string, accion: 'pagado' | 'cancelado' | 'entregado', sixPagados?: unknown, pagoAntesDeVencer?: unknown, ahora = new Date()) {
   if ((await db.doc(`admins/${adminUid}`).get()).data()?.enabled !== true) throw new CuponError('No autorizado.', 403);
-  if (!/^\d{10}$/.test(id) || (accion !== 'pagado' && accion !== 'cancelado')) throw new CuponError('Datos inválidos.');
+  if (!/^\d{10}$/.test(id) || !['pagado', 'cancelado', 'entregado'].includes(accion)) throw new CuponError('Datos inválidos.');
   const canje = col(db, 'canjes', e).doc(id);
   // Primero se cierra el cupón, para que no pueda cancelarse a la vez que se paga.
   const resultado = await db.runTransaction(async (t) => {
     const c = (await t.get(canje)).data();
     if (!c) throw new CuponError('Ese cupón no existe.', 404);
+    if (accion === 'entregado') {
+      if (c.estado !== 'pagado') throw new CuponError('Primero confirma el pago.', 409);
+      if (c.entregadoAt) return { invitaUid: c.invitaUid as string, sixPagados: Number(c.sixPagados) || MAX_SIX_PROMOCION };
+      t.update(canje, { entregadoAt: FieldValue.serverTimestamp(), entregadoBy: adminUid });
+      return { invitaUid: c.invitaUid as string, sixPagados: Number(c.sixPagados) || MAX_SIX_PROMOCION };
+    }
     if (c.estado !== 'pendiente' && c.estado !== accion) throw new CuponError(`Ese cupón ya está ${c.estado}.`, 409);
     if (accion === 'pagado' && c.estado === 'pendiente' && estaVencido(c, ahora) && pagoAntesDeVencer !== true) throw new CuponError('Ese cupón venció. Solo se puede marcar pagado si el amigo pagó antes de vencer.', 409);
     const cantidad = c.estado === 'pagado' ? (Number.isInteger(c.sixPagados) ? c.sixPagados : MAX_SIX_PROMOCION) : Math.min(Number(sixPagados), MAX_SIX_PROMOCION);
     if (accion === 'pagado' && c.estado === 'pendiente' && (!Number.isInteger(sixPagados) || Number(sixPagados) < 1)) throw new CuponError('Elige cuántos six pagó: 1 o más.');
-    t.update(canje, { estado: accion, resueltoBy: adminUid, resueltoAt: FieldValue.serverTimestamp(), ...(accion === 'pagado' ? { sixPagados: cantidad } : {}) });
+    t.update(canje, { estado: accion, resueltoBy: adminUid, resueltoAt: FieldValue.serverTimestamp(), ...(accion === 'pagado' ? { sixPagados: cantidad, pagoAt: FieldValue.serverTimestamp(), whatsappConfirmadoAt: FieldValue.serverTimestamp(), whatsappConfirmadoBy: adminUid } : {}) });
     return { invitaUid: c.invitaUid as string, sixPagados: cantidad };
   });
   if (accion === 'pagado' && !e.prueba) {

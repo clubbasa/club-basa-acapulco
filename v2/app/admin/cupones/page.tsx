@@ -6,7 +6,7 @@ import { auth } from '@/lib/firebase';
 import { AvisoPrueba } from '@/components/aviso-prueba';
 import { fechaTexto, MAX_SIX_PROMOCION } from '@/lib/cupones-config';
 
-type Cupon = { id: string; nombre: string; whatsapp: string; codigo: string; invita: string; estado: 'pendiente' | 'pagado' | 'cancelado' | 'vencido'; vence?: string; faltanSellos: boolean; sixPagados?: number };
+type Cupon = { id: string; nombre: string; whatsapp: string; codigo: string; invita: string; estado: 'pendiente' | 'pagado' | 'cancelado' | 'vencido'; vence?: string; faltanSellos: boolean; sixPagados?: number; entregadoAt?: string };
 
 export default function Cupones() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -28,8 +28,14 @@ export default function Cupones() {
     if (user) llamar(user).then(setDatos).catch((e) => setError(e.message));
   }, [user, llamar]);
 
-  async function resolver(c: Cupon, accion: 'pagado' | 'cancelado') {
+  async function resolver(c: Cupon, accion: 'pagado' | 'cancelado' | 'entregado') {
     const cantidad = c.sixPagados ?? (c.faltanSellos ? MAX_SIX_PROMOCION : cantidades[c.id] ?? 1);
+    if (accion === 'entregado') {
+      if (!user || !confirm(`¿Confirmar que entregaste el panquecito extra de ${c.nombre}?`)) return;
+      setOcupado(true); setError('');
+      try { await llamar(user, { id: c.id, accion }); } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar.'); }
+      await llamar(user).then(setDatos).catch((e) => setError(e.message)); setOcupado(false); return;
+    }
     const pregunta = c.faltanSellos ? `¿Poner a ${c.invita} los ${cantidad} ${cantidad === 1 ? 'sello' : 'sellos'} que faltaron?`
       : c.estado === 'vencido' && accion === 'pagado' ? `¿${c.nombre} pagó ${cantidad === 1 ? '1 six' : '2 o más six'} antes de vencer? Entrégale ${cantidad} ${cantidad === 1 ? 'panquecito' : 'panquecitos'} extra si faltan. ${c.invita} gana ${cantidad} ${cantidad === 1 ? 'sello' : 'sellos'}.`
       : accion === 'pagado' ? `¿${c.nombre} ya pagó ${cantidad === 1 ? '1 six' : '2 o más six'}? Entrégale ${cantidad} ${cantidad === 1 ? 'panquecito' : 'panquecitos'} extra. ${c.invita} gana ${cantidad} ${cantidad === 1 ? 'sello' : 'sellos'}.` : `¿Cancelar el cupón de ${c.nombre}?`;
@@ -82,6 +88,13 @@ export default function Cupones() {
               <button disabled={ocupado} onClick={() => resolver(c, 'pagado')} className="btn btn-toast w-full">Reintentar sellos</button>
             </>
           )}
+          {c.estado === 'pagado' && !c.entregadoAt && (
+            <>
+              <p role="alert" className="rounded-xl bg-oat p-3 text-sm font-bold">Entregar panquecito extra solo si sigue pendiente.</p>
+              <button disabled={ocupado} onClick={() => resolver(c, 'entregado')} className="btn btn-ghost w-full">Marcar panquecito entregado</button>
+            </>
+          )}
+          {c.estado === 'pagado' && c.entregadoAt && <p className="text-sm font-bold">Panquecito extra marcado como entregado.</p>}
           {(c.estado === 'pendiente' || c.estado === 'vencido') && (
             <div className="flex gap-2">
               <button disabled={ocupado} onClick={() => resolver(c, 'pagado')} className="btn btn-toast flex-1">{c.estado === 'vencido' ? 'Pagó antes de vencer' : 'Ya pagó'}</button>
