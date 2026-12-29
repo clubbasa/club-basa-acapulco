@@ -56,10 +56,11 @@ export function extractMapsCoords(text: string): LatLng | null {
   return null;
 }
 
-const SHORT_HOSTS = new Set(['maps.app.goo.gl', 'goo.gl']);
+const SHORT_HOSTS = new Set(['maps.app.goo.gl', 'goo.gl', 'g.page']);
 const GOOGLE_HOSTS = new Set([
   'maps.app.goo.gl',
   'goo.gl',
+  'g.page',
   'maps.google.com',
   'www.google.com',
   'google.com',
