@@ -48,19 +48,39 @@ test('máximo cinco al mes; los cancelados no cuentan', async () => {
 
 test('los sellos se ponen al pagar, una sola vez, y solo los confirma un administrador', async () => {
   await assert.rejects(resolver(db, real, 'ana', '7442222222', 'pagado'), { status: 403 });
-  await resolver(db, real, 'jefe', '7442222222', 'pagado');
-  await resolver(db, real, 'jefe', '7442222222', 'pagado');
-  assert.equal(await sellos(), 2);
+  await resolver(db, real, 'jefe', '7442222222', 'pagado', 1);
+  await resolver(db, real, 'jefe', '7442222222', 'pagado', 2);
+  assert.equal(await sellos(), 1);
+  assert.equal((await listar(db, real)).find((c) => c.id === '7442222222').sixPagados, 1);
   await assert.rejects(resolver(db, real, 'jefe', '7442222222', 'cancelado'), { status: 409 });
   await assert.rejects(canjear(db, real, amigo('7442222222'), enero), { status: 409 });
+});
+
+test('la cantidad de six limita los sellos, rechaza inválidos y conserva el dato al reintentar', async () => {
+  await db.doc('users/dani').set({ name: 'Dani', whatsapp: '7449990000' });
+  const suyo = await miCodigo(db, real, 'dani');
+  await canjear(db, real, { codigo: suyo, nombre: 'Uno', whatsapp: '7449000001' }, enero);
+  await canjear(db, real, { codigo: suyo, nombre: 'Dos', whatsapp: '7449000002' }, enero);
+  await canjear(db, real, { codigo: suyo, nombre: 'Tres', whatsapp: '7449000003' }, enero);
+  await canjear(db, real, { codigo: suyo, nombre: 'Invalido', whatsapp: '7449000004' }, enero);
+  await assert.rejects(resolver(db, real, 'jefe', '7449000004', 'pagado', 0), { status: 400 });
+  await resolver(db, real, 'jefe', '7449000001', 'pagado', 1);
+  await resolver(db, real, 'jefe', '7449000002', 'pagado', 2);
+  await resolver(db, real, 'jefe', '7449000003', 'pagado', 3);
+  await resolver(db, real, 'jefe', '7449000001', 'pagado', 2);
+  assert.equal((await db.doc('loyalty/dani').get()).data().sellos, 5);
+  const cupones = await listar(db, real);
+  assert.equal(cupones.find((c) => c.id === '7449000001').sixPagados, 1);
+  assert.equal(cupones.find((c) => c.id === '7449000002').sixPagados, 2);
+  assert.equal(cupones.find((c) => c.id === '7449000003').sixPagados, 2);
 });
 
 test('en vista de prueba no se tocan datos reales', async () => {
   const prueba = { prueba: true };
   const c = await miCodigo(db, prueba, 'ana');
   await canjear(db, prueba, amigo('7443333333', { codigo: c }), enero);
-  await resolver(db, prueba, 'jefe', '7443333333', 'pagado');
-  assert.equal(await sellos(), 2);
+  await resolver(db, prueba, 'jefe', '7443333333', 'pagado', 2);
+  assert.equal(await sellos(), 1);
   assert.equal((await db.doc('canjes/7443333333').get()).exists, false);
 });
 
@@ -72,7 +92,7 @@ test('un cupón guardado deja de servir al pagarse, cancelarse o vencer', async 
   await canjear(db, real, { ...datos, nombre: 'Iris' }, enero);
   assert.equal(await cuponVigente(db, real, datos, enero), true);
   assert.equal(await cuponVigente(db, real, datos, new Date('2027-02-27T18:00:00Z')), false);
-  await resolver(db, { prueba: false }, 'jefe', '7446660000', 'pagado');
+  await resolver(db, { prueba: false }, 'jefe', '7446660000', 'pagado', 1);
   assert.equal(await cuponVigente(db, real, datos, enero), false);
 });
 

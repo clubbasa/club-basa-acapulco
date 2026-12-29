@@ -11,6 +11,7 @@ import { useCatalogo } from '@/lib/use-catalogo';
 import { ShippingOptions, spotUrl, type Spot } from '@/components/shipping-options';
 import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingPrice, type CarrierId } from '@/lib/envios';
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, soloEntrega, waLink, type Method, type Now } from '@/lib/club';
+import { MAX_SIX_PROMOCION } from '@/lib/cupones-config';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
 const QUOTE_STORAGE_KEY = 'basa-cotiza-envio';
@@ -31,7 +32,7 @@ export default function CartPage() {
   const [carrierId, setCarrierId] = useState<CarrierId>('club');
   const [notes, setNotes] = useState('');
   const [cupon, setCupon] = useState('');
-  const [saborExtra, setSaborExtra] = useState('');
+  const [saboresExtra, setSaboresExtra] = useState<string[]>([]);
   const campoNombre = useRef<HTMLInputElement>(null);
   const campoLugar = useRef<HTMLInputElement>(null);
   const ventana = useRef<HTMLDialogElement>(null);
@@ -93,7 +94,8 @@ export default function CartPage() {
   const quote = method === 'domicilio' ? shippingPrice(shipId, km) : null;
   const fee = method === 'ruta' ? ROUTE_FEE : quote ?? 0;
   const location = spot ? spotUrl(spot) : '';
-  const haySix = items.some((i) => i.id.startsWith('six'));
+  const cantidadSix = Math.min(items.filter((i) => i.id.startsWith('six')).reduce((sum, i) => sum + i.qty, 0), MAX_SIX_PROMOCION);
+  const haySix = cantidadSix > 0;
   const missing = !name.trim() ? 'Escribe tu nombre' : method === 'domicilio' && !location && !place.trim() ? 'Indica a dónde te lo llevamos' : '';
 
   // Lleva al dato que falta, en lugar de dejar el botón apagado.
@@ -108,7 +110,7 @@ export default function CartPage() {
     return [
       `Hola Club BASA, soy ${name.trim()} y quiero ${method === 'ruta' ? 'pedir' : 'solicitar (por confirmar)'}:`,
       ...items.map((i) => `• ${i.qty} x ${i.name} - $${i.qty * i.price}`),
-      cupon && haySix && `Cupón: ${cupon} (1 panquecito extra gratis${saborExtra ? `: ${saborExtra}` : ''})`,
+      cupon && haySix && `Cupón: ${cupon} (${cantidadSix} ${cantidadSix === 1 ? 'panquecito extra gratis' : 'panquecitos extra gratis'}${saboresExtra.slice(0, cantidadSix).filter(Boolean).length ? `: ${saboresExtra.slice(0, cantidadSix).filter(Boolean).join(', ')}` : ''})`,
       '',
       `Entrega: ${m.title}`,
       day && `Día: ${day.label} (${day.date})`,
@@ -217,7 +219,7 @@ export default function CartPage() {
             <label className="field">Notas (alergias, cambios)
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </label>
-            <CuponPedido cupon={cupon} onCupon={setCupon} nombre={name} haySix={haySix} sabor={saborExtra} onSabor={setSaborExtra} />
+            <CuponPedido cupon={cupon} onCupon={setCupon} nombre={name} cantidadSix={cantidadSix} saboresExtra={saboresExtra} onSabores={setSaboresExtra} />
           </section>
         </div>
 
