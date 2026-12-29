@@ -5,11 +5,12 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Crown } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { AvisoPrueba } from '@/components/aviso-prueba';
-import { MAX_INVITADOS_AL_MES, PREMIO_EXPRESS, SELLOS_POR_INVITADO, VENCE_TEXTO } from '@/lib/cupones-config';
+import { fechaTexto, MAX_SIX_PROMOCION } from '@/lib/cupones-config';
 import { META_SELLOS } from '@/lib/sellos-config';
+import { CuponCondiciones } from '@/components/cupon-condiciones';
 
-type Datos = { codigo: string; prueba: boolean; invitados: { nombre: string; estado: 'pendiente' | 'pagado' | 'cancelado' }[] };
-const ESTADOS = { pendiente: 'Falta su compra', pagado: `Ganaste ${SELLOS_POR_INVITADO} sellos`, cancelado: 'Cancelado' };
+type Datos = { codigo: string; prueba: boolean; invitados: { nombre: string; estado: 'pendiente' | 'pagado' | 'cancelado' | 'vencido'; vence?: string; sixPagados?: number }[] };
+const ESTADOS = { pendiente: 'Falta su compra', cancelado: 'Cancelado', vencido: 'Venció' };
 
 export default function Invitar() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -28,14 +29,14 @@ export default function Invitar() {
   }, [user]);
 
   const link = datos ? `${location.origin}/cupon?c=${datos.codigo}` : '';
-  const mensaje = `Te regalo un panquecito de Club BASA. Registra mi cupón aquí y pide tu primer six: ${link}`;
+  const mensaje = `Te regalo hasta ${MAX_SIX_PROMOCION} panquecitos de Club BASA: 1 por cada six en tu primera compra. Registra mi cupón aquí y pide tu primer six: ${link}`;
 
   return (
     <main className="container max-w-md space-y-4 py-8">
       <section className="rounded-3xl border-4 border-gold bg-ink p-6 text-white">
         <p className="flex items-center gap-2 font-bold"><Crown className="text-gold" aria-hidden /> Recompensas <span className="text-gold">Club VIP</span></p>
         <h1 className="display mt-2 text-3xl font-bold">Invita y gana</h1>
-        <p className="mt-2">Tu amigo recibe {PREMIO_EXPRESS}. Tú ganas {SELLOS_POR_INVITADO} sellos cuando paga, y con {META_SELLOS} sellos tienes un six gratis al comprar otro six.</p>
+        <p className="mt-2">Tu amigo recibe en su primera compra 1 panquecito extra por cada six, máximo {MAX_SIX_PROMOCION}. Tú ganas 1 sello por cada six que compre, máximo {MAX_SIX_PROMOCION}; con {META_SELLOS} sellos tienes un six gratis al comprar otro six.</p>
       </section>
       {user === null && <><p>Entra o crea tu cuenta para tener tu código.</p><Link href="/cuenta" className="btn btn-toast w-full">Entrar o registrarme</Link></>}
       {error && <p role="alert" className="panel">{error} <Link href="/cuenta" className="underline">Ir a Mi cuenta</Link></p>}
@@ -52,10 +53,10 @@ export default function Invitar() {
           <section className="panel space-y-2">
             <h2 className="display text-lg font-bold">Tus invitados</h2>
             {!datos.invitados.length && <p>Todavía nadie usa tu código.</p>}
-            {datos.invitados.map((i, n) => <div key={n} className="flex justify-between gap-3"><span>{i.nombre}</span><strong>{ESTADOS[i.estado]}</strong></div>)}
+            {datos.invitados.map((i, n) => <div key={n} className="flex justify-between gap-3"><span>{i.nombre}{i.estado === 'pendiente' && i.vence ? <small className="block text-ink/60">Usar hasta el {fechaTexto(i.vence)}</small> : null}</span><strong>{i.estado === 'pagado' ? `Ganaste ${i.sixPagados ?? MAX_SIX_PROMOCION} ${i.sixPagados === 1 ? 'sello' : 'sellos'}` : ESTADOS[i.estado]}</strong></div>)}
           </section>
           <Link href="/cuenta/sellos" className="btn btn-toast w-full">Ver mis sellos</Link>
-          <p className="text-sm text-ink/70">Máximo {MAX_INVITADOS_AL_MES} amigos al mes. Válido hasta el {VENCE_TEXTO}.</p>
+          <CuponCondiciones />
         </>
       )}
     </main>

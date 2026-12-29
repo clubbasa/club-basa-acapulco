@@ -11,4 +11,5 @@ Uno por six; con 10, un six gratis al comprar otro six (`v2/lib/sellos-config.ts
 
 Cupones (`v2/lib/cupones.ts`, premios en `v2/lib/cupones-config.ts`): colecciones `codigos`, `invitadores` y
 `canjes`, que solo toca el servidor (las reglas niegan todo lo que no nombran). Fuera de producción llevan
-el sufijo `_preview` y no se ponen sellos.
+el sufijo `_preview` y no se ponen sellos. En la primera compra, cada six da 1 panquecito extra al amigo y 1 sello a quien invita, hasta 2; los sellos se registran al confirmar el pago.
+El registro solo está abierto hasta el 26 de febrero de 2027; cada canje guarda `vence` como la fecha de registro más 30 días, incluida. Los canjes antiguos derivan `vence` desde `createdAt` y la expiración se calcula al consultar, sin cron.

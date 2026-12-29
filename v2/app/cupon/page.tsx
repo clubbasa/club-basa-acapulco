@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Crown, Zap } from 'lucide-react';
 import { AvisoPrueba } from '@/components/aviso-prueba';
-import { MAX_INVITADOS_AL_MES, PREMIO_EXPRESS, VENCE_TEXTO } from '@/lib/cupones-config';
+import { fechaTexto, PREMIO_EXPRESS } from '@/lib/cupones-config';
 import { guardarCupon } from '@/lib/cupon-local';
+import { CuponCondiciones } from '@/components/cupon-condiciones';
 
 export default function Cupon() {
   const [codigo, setCodigo] = useState('');
@@ -12,7 +13,7 @@ export default function Cupon() {
   const [whatsapp, setWhatsapp] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
-  const [valido, setValido] = useState<{ codigo: string; prueba: boolean } | null>(null);
+  const [valido, setValido] = useState<{ codigo: string; vence: string; prueba: boolean } | null>(null);
 
   useEffect(() => { setCodigo(new URLSearchParams(location.search).get('c') ?? ''); }, []);
 
@@ -23,7 +24,7 @@ export default function Cupon() {
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      guardarCupon(data.codigo, whatsapp);
+      guardarCupon(data.codigo, whatsapp, data.vence);
       localStorage.setItem('basa-name', nombre.trim());
       setValido(data);
     } catch (e) {
@@ -45,7 +46,7 @@ export default function Cupon() {
           {valido.prueba && <AvisoPrueba />}
           <section role="status" className="panel space-y-3 text-center">
             <p className="display text-2xl font-bold text-[#157a40]">✓ Cupón válido</p>
-            <p className="text-lg">Tu cupón ya quedó guardado. Arma tu six y saldrá en tu pedido de WhatsApp.</p>
+            <p className="text-lg">Tu cupón ya quedó guardado. Úsalo hasta el <strong>{fechaTexto(valido.vence)}</strong>. Arma tu six y saldrá en tu pedido de WhatsApp.</p>
             <Link href="/menu" className="btn btn-toast w-full">Pedir mi six</Link>
           </section>
         </>
@@ -62,7 +63,8 @@ export default function Cupon() {
           </label>
           <button disabled={enviando} className="btn btn-toast w-full">{enviando ? 'Revisando…' : 'Validar mi cupón'}</button>
           {error && <p role="alert" className="rounded-2xl bg-oat p-4 font-bold">{error}</p>}
-          <p className="text-sm text-ink/70">Solo clientes nuevos, en su primer six. Entrega sujeta a disponibilidad. Válido hasta el {VENCE_TEXTO}. Cada código admite {MAX_INVITADOS_AL_MES} amigos al mes. Guardamos tu nombre y WhatsApp para aplicar tu premio (<Link href="/privacidad" className="underline">privacidad</Link>).</p>
+          <CuponCondiciones />
+          <p className="text-sm text-ink/70">Guardamos tu nombre y WhatsApp para aplicar tu premio (<Link href="/privacidad" className="underline">privacidad</Link>).</p>
         </form>
       )}
       <Link href="/cuenta/invitar" className="flex items-center gap-3 rounded-3xl border-4 border-gold bg-ink p-5 text-white">

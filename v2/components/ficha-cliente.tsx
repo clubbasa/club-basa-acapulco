@@ -1,4 +1,5 @@
 'use client';
+import { fechaTexto } from '@/lib/cupones-config';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
@@ -9,7 +10,7 @@ import { enlaceAviso } from '@/lib/aviso-sellos';
 import { conSaldo, fechaMovimiento, textoAdmin, type Movimiento } from '@/lib/movimientos';
 
 export type Cliente = { id: string; name?: string; whatsapp?: string; email?: string; role?: string };
-export type Invitado = { id: string; nombre: string; estado: string; invitaId: string };
+export type Invitado = { id: string; nombre: string; estado: string; vence?: string; invitaId: string };
 type Pendiente = { tipo: 'ajuste'; cambio: number } | { tipo: 'correccion'; anula: Movimiento };
 const MOTIVOS = ['Me equivoqué al marcar', 'Compra que no marqué', 'Pedido cancelado', 'Cortesía'];
 const signo = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -156,7 +157,7 @@ export function FichaCliente({ cliente, invitados, prueba }: { cliente: Cliente;
         {prueba && <p className="text-sm font-bold text-mintdark">Vista de prueba: aquí solo salen cupones de prueba.</p>}
         {!invitados.length && <p className="text-ink/60">Todavía no ha invitado a nadie.</p>}
         {invitados.map((i) => (
-          <div key={i.id} className="flex justify-between gap-3"><span>{i.nombre}</span><strong>{i.estado}</strong></div>
+          <div key={i.id} className="flex justify-between gap-3"><span>{i.nombre}{i.estado === 'pendiente' && i.vence ? <small className="block text-ink/60">Usar hasta el {fechaTexto(i.vence)}</small> : null}</span><strong>{i.estado === 'vencido' ? 'Venció' : i.estado}</strong></div>
         ))}
         {invitados.some((i) => i.estado === 'pendiente') && <Link href="/admin/cupones" className="btn btn-ghost btn-sm w-full">Confirmar pago en Cupones</Link>}
       </section>

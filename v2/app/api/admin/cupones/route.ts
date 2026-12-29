@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (isAuthError(admin)) return admin;
   const b = await req.json().catch(() => null);
   try {
-    await resolver(adminDb(), entorno(), admin.uid, String(b?.id ?? ''), b?.accion);
+    await resolver(adminDb(), entorno(), admin.uid, String(b?.id ?? ''), b?.accion, b?.sixPagados, b?.pagoAntesDeVencer);
     return Response.json({ ok: true });
   } catch (e) {
     if (e instanceof CuponError || e instanceof LealtadError) return Response.json({ error: e.message }, { status: e.status });
