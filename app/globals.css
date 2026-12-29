@@ -157,8 +157,8 @@
 /* Efecto "panquecito vuela al carrito": clon circular que vuela del botón
    tocado a la barra del carrito (ver lib/fly-to-cart.ts). Va por encima del
    modal (z 100) para que se vea aunque el diálogo se esté cerrando. */
-.flyToCartClone{position:fixed;z-index:200;pointer-events:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;background:var(--cream);box-shadow:0 16px 34px rgba(50,30,10,.35);will-change:transform,opacity}
-.flyToCartClone img{width:100%;height:100%;object-fit:cover;display:block}
+.flyToCartClone{position:fixed;z-index:200;pointer-events:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1;background:#fff7ec;border:3px solid #fff;box-shadow:0 16px 34px rgba(143,29,18,.35);will-change:transform,opacity}
+.flyToCartClone img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:opacity .12s ease}
 @keyframes cartBounce{0%{transform:scale(1)}35%{transform:scale(1.045)}65%{transform:scale(.985)}100%{transform:scale(1)}}
 .cart.cartBounce{animation:cartBounce .45s ease}
 .cart.cartMinimized.cartBounce{animation:cartBounceMinimized .45s ease}
@@ -237,3 +237,168 @@
 .videoTheme .btn.primary{background:linear-gradient(180deg,#f0512a,#d92d16)}
 .videoTheme .qty .qtyAdd{width:auto;padding:0 16px;border-radius:999px;background:#d92d16;border-color:#d92d16;color:#fff;font-weight:900}
 .videoTheme .tag{background:#ffe8d6;color:#8f1d12}
+
+/* Cotiza envío: ubicación + pegar Maps (crema/rojo, móvil primero) */
+.cotizaForm{margin-top:22px;background:#fff8ed;border:1px solid #f3d9bd;border-radius:24px}
+.cotizaForm h3{color:#c81e1e;font-size:24px;margin-top:0}
+.cotizaTutorial{background:#fff1df;border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.cotizaTutorial p{margin:6px 0;color:var(--ink)}
+.cotizaLocate{width:100%;background:linear-gradient(180deg,#e53224,#c81e1e);margin-bottom:16px}
+.cotizaLabel{display:block;font-weight:800;margin-bottom:8px}
+.cotizaRow{display:flex;gap:8px;flex-wrap:wrap}
+.cotizaRow input{flex:1 1 220px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.cotizaRow input:focus{border-color:#e53224;outline:none;box-shadow:0 0 0 3px rgba(229,50,36,.15)}
+.cotizaIconBtn{padding:12px 16px}
+.cotizaMsg{font-weight:700;color:#9a3412}
+.cotizaWa{width:100%;margin-top:14px;background:linear-gradient(180deg,#22c55e,#16a34a)}
+.cotizaWaDisabled{opacity:.45}
+
+/* Menú premium crema/rojo (Luigi, 26 dic 2026) — solo página principal.
+   — Lolo (Muse) */
+.premiumTheme{background:linear-gradient(180deg,#fff6ea 0,#fffaf3 420px,#fff6ea 100%);color:#2b1a12;min-height:100vh}
+.premiumTopbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(16px,calc((100% - 1120px)/2));background:rgba(255,248,238,.88);backdrop-filter:blur(14px);border-bottom:1px solid #f3ddc4}
+.premiumLogo{font-family:var(--font-display);font-size:28px;letter-spacing:-.02em}
+.premiumLogo span{color:#c62812}
+.premiumTopbar nav{display:flex;gap:22px;font-weight:800}
+.premiumTopbar nav button{border:0;background:none;font:inherit;font-weight:800;cursor:pointer;padding:0}
+.premiumTopbar nav a:hover,.premiumTopbar nav button:hover{color:#c62812}
+.premiumTopWa{padding:11px 18px;border-radius:999px;background:#1faa55;color:#fff;font-weight:900;box-shadow:0 10px 24px rgba(31,170,85,.28);white-space:nowrap}
+@media(max-width:850px){.premiumTopbar nav{display:none}.premiumLogo{font-size:23px}.premiumTopWa{font-size:13px;padding:10px 13px}}
+.premiumHero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:54px 0 34px}
+.premiumBadge{display:inline-flex;padding:8px 14px;border-radius:999px;background:#ffe3c2;color:#b42318;font-weight:900;font-size:13px;letter-spacing:.02em}
+.premiumHeroCopy h1{font-family:var(--font-display);font-weight:400;font-size:clamp(46px,6.4vw,82px);line-height:.98;letter-spacing:-.02em;margin:20px 0 18px}
+.premiumHeroCopy h1 em{font-style:italic;color:#c62812}
+.premiumHeroCopy p{font-size:18px;line-height:1.6;color:#6b5546;max-width:560px;margin:0}
+.premiumHeroActions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.premiumHeroCta{padding:17px 30px;font-size:16px;box-shadow:0 16px 34px rgba(201,40,18,.30)}
+.premiumTrust{list-style:none;display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0;padding:0}
+.premiumTrust li{background:#fff;border:1px solid #f3ddc4;border-radius:18px;padding:12px 16px;box-shadow:0 10px 26px rgba(143,29,18,.07)}
+.premiumTrust strong{display:block;color:#c62812;font-size:17px}
+.premiumTrust span{font-size:13px;color:#6b5546;font-weight:700}
+.premiumHeroMedia{position:relative;min-height:520px;border-radius:36px;overflow:hidden;box-shadow:0 34px 80px rgba(143,29,18,.22);border:1px solid #f3ddc4}
+.premiumHeroMedia img{object-fit:cover}
+.premiumHeroPrice{position:absolute;left:18px;bottom:18px;padding:12px 18px;border-radius:999px;background:rgba(255,248,238,.94);color:#b42318;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+@media(max-width:850px){.premiumHero{grid-template-columns:1fr;gap:28px;padding-top:34px}.premiumHeroMedia{min-height:380px}}
+.premiumMenu{padding:34px 0 20px}
+.premiumMenuHead{text-align:center;max-width:680px;margin:0 auto 22px}
+.premiumMenuHead h2{font-family:var(--font-display);font-weight:400;font-size:clamp(38px,5vw,58px);margin:0 0 8px;color:#8f1d12}
+.premiumMenuHead p{color:#6b5546;line-height:1.55;margin:0}
+.premiumTabs{position:sticky;top:66px;z-index:20;display:flex;justify-content:center;gap:9px;padding:10px;margin:0 auto 26px;width:fit-content;max-width:100%;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border:1px solid #f3ddc4;border-radius:999px;box-shadow:0 14px 34px rgba(143,29,18,.10)}
+.premiumTabs button{border:0;background:transparent;padding:12px 22px;border-radius:999px;font-weight:900;color:#6b5546;cursor:pointer;transition:.2s}
+.premiumTabs button.active{background:linear-gradient(180deg,#f0512a,#c62812);color:#fff;box-shadow:0 10px 24px rgba(201,40,18,.30)}
+@media(max-width:560px){.premiumTabs{top:60px;width:100%}.premiumTabs button{flex:1;padding:12px 6px;font-size:14px}}
+.premiumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.premiumGridHero{grid-template-columns:1.15fr .85fr}
+@media(max-width:850px){.premiumGrid,.premiumGridHero{grid-template-columns:1fr}}
+.premiumCard{background:#fff;border:1px solid #f3ddc4;border-radius:30px;overflow:hidden;box-shadow:0 18px 44px rgba(143,29,18,.09);display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
+.premiumCard:hover{transform:translateY(-4px);box-shadow:0 26px 56px rgba(143,29,18,.15)}
+.premiumCardMedia{position:relative;height:260px;background:linear-gradient(145deg,#ffe8d6,#fff3e2);overflow:hidden}
+.premiumCardFeatured .premiumCardMedia{height:320px}
+.premiumCardMedia img{object-fit:cover;transition:transform .5s ease}
+.premiumCard:hover .premiumCardMedia img{transform:scale(1.04)}
+.premiumTag{position:absolute;top:16px;left:16px;padding:8px 13px;border-radius:999px;background:rgba(255,248,238,.94);color:#b42318;font-size:12px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.premiumPhotoPending{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#b42318}
+.premiumPhotoPending strong{font-family:var(--font-display);font-size:84px;line-height:1;opacity:.32}
+.premiumPhotoPending small{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:#a07a5f}
+.premiumCardBody{padding:24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.premiumCardBody h3{margin:0;font-size:24px;letter-spacing:-.02em}
+.premiumCardBody p{margin:0;color:#6b5546;line-height:1.55;flex:1}
+.premiumCardFoot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px}
+.premiumPrice{font-family:var(--font-display);font-size:36px;font-weight:400;color:#c62812}
+.premiumClosing{text-align:center;padding:54px 0 96px}
+.premiumClosing h2{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4.6vw,52px);color:#8f1d12;margin:0 0 10px}
+.premiumClosing p{color:#6b5546;line-height:1.6;max-width:640px;margin:0 auto}
+.premiumClosing .premiumHeroActions{justify-content:center}
+.premiumClosing .small{margin-top:22px}
+.premiumFlavorModal{width:min(560px,100%)}
+.premiumFlavorModal h2{margin-top:14px}
+.premiumSurtido{margin-bottom:16px}
+.premiumFlavorList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.premiumFlavorList li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 18px;border:1px solid #f3ddc4;border-radius:18px;background:#fffaf3;transition:.2s}
+.premiumFlavorList li.active{border-color:#e63b1f;background:#fff1e4;box-shadow:inset 0 0 0 1px #e63b1f}
+.premiumFlavorName{border:0;background:none;font:inherit;font-weight:900;font-size:16px;cursor:pointer;text-align:left;padding:6px 0;color:#2b1a12}
+.premiumFlavorQty{display:inline-flex;align-items:center;gap:10px}
+.premiumFlavorQty button{width:38px;height:38px;border-radius:50%;border:1px solid #f0c9a4;background:#fff;color:#c62812;font-size:22px;line-height:1;cursor:pointer}
+.premiumFlavorQty button:disabled{opacity:.35;cursor:not-allowed}
+.premiumFlavorQty strong{min-width:22px;text-align:center;font-size:18px}
+.premiumFlavorFoot{display:flex;align-items:center;gap:14px;margin-top:22px}
+.premiumOrderQty{padding:8px 10px;border:1px solid #f3ddc4;border-radius:999px;background:#fffaf3}
+.premiumFlavorAdd{flex:1;min-height:58px;font-size:17px}
+.premiumToast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;padding:13px 20px;border-radius:999px;background:#2b1a12;color:#fff6ea;font-weight:900;box-shadow:0 18px 40px rgba(0,0,0,.28);animation:premiumToastIn .25s ease both;white-space:nowrap}
+@keyframes premiumToastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Animación de carga premium */
+.premiumLoader{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#fff8ed 0,#ffe9d2 58%,#ffd9b8 100%);transition:opacity .45s ease,visibility .45s}
+.premiumLoader.leaving{opacity:0;visibility:hidden;pointer-events:none}
+.premiumLoaderInner{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:24px;animation:premiumLoaderIn .7s cubic-bezier(.22,.61,.36,1) both}
+.premiumLoaderBadge{padding:8px 14px;border-radius:999px;background:#fff;color:#b42318;font-weight:900;font-size:13px;box-shadow:0 10px 26px rgba(143,29,18,.14)}
+.premiumLoaderInner strong{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,9vw,76px);line-height:1;letter-spacing:-.02em;color:#2b1a12}
+.premiumLoaderInner strong em{font-style:italic;color:#c62812}
+.premiumLoaderBar{width:min(280px,70vw);height:6px;border-radius:999px;background:rgba(201,40,18,.16);overflow:hidden}
+.premiumLoaderBar span{display:block;height:100%;width:45%;border-radius:999px;background:linear-gradient(90deg,#f0512a,#c62812);animation:premiumLoaderSlide 1.05s ease-in-out infinite}
+.premiumLoaderInner small{font-weight:800;color:#8a6a55}
+@keyframes premiumLoaderIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes premiumLoaderSlide{0%{transform:translateX(-110%)}100%{transform:translateX(240%)}}
+/* Video de intro (primera visita y cada décima) */
+.introVideoBackdrop{position:fixed;inset:0;z-index:290;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(32,16,8,.78);backdrop-filter:blur(8px);animation:modalFade .25s ease both}
+.introVideoCard{width:min(760px,100%);background:#fff8ed;border:1px solid #f3ddc4;border-radius:30px;overflow:hidden;box-shadow:0 36px 100px rgba(0,0,0,.42)}
+.introVideoCard video{display:block;width:100%;max-height:68vh;background:#1c1008;object-fit:contain}
+.introVideoActions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:18px}
+@media(prefers-reduced-motion:reduce){.premiumLoaderInner,.premiumLoaderBar span,.premiumToast{animation:none}.premiumCard,.premiumCardMedia img{transition:none}}
+
+/* Hero accionable + mini tutorial (Luigi, 26 dic 2026) — Lolo (Muse) */
+.premiumTrust li{padding:0;overflow:hidden}
+.premiumTrust button{appearance:none;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:12px 16px;width:100%;border-radius:18px;transition:transform .18s ease,box-shadow .18s ease}
+.premiumTrust button:hover,.premiumTrust button:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px rgba(198,40,18,.16);outline:none}
+.premiumTrust button:active{transform:scale(.98)}
+.premiumTrust em{display:block;margin-top:6px;font-style:normal;font-size:13px;font-weight:900;color:#c62812}
+.premiumHowTo{appearance:none;border:0;background:none;font:inherit;margin-top:16px;padding:4px 2px;cursor:pointer;font-weight:900;color:#8f1d12;text-decoration:underline;text-underline-offset:4px}
+.premiumHowTo:hover{color:#c62812}
+.orderSteps{border-radius:28px;transition:box-shadow .35s ease,background .35s ease}
+.orderSteps.stepsHighlight{box-shadow:0 0 0 3px rgba(198,40,18,.55),0 18px 44px rgba(143,29,18,.18);background:rgba(255,243,224,.75)}
+@media(prefers-reduced-motion:reduce){.premiumTrust button{transition:none}}
+
+/* Categoría de envío «¿Cómo obtengo mi pedido?» — Lolo (Muse) */
+.premiumDelivery{text-align:center;padding:44px 0 8px;border-radius:28px;transition:box-shadow .35s ease,background .35s ease}
+.premiumDelivery.stepsHighlight{box-shadow:0 0 0 3px rgba(198,40,18,.55),0 18px 44px rgba(143,29,18,.18);background:rgba(255,243,224,.75)}
+.premiumDelivery h2{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,4.4vw,46px);color:#8f1d12;margin:0 0 8px}
+.premiumDelivery>p{color:#6b5546;line-height:1.6;max-width:620px;margin:0 auto 22px}
+.premiumDeliveryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.premiumDeliveryGrid button{appearance:none;font:inherit;cursor:pointer;background:#fff;border:2px solid #f3ddc4;border-radius:24px;padding:22px 18px;box-shadow:0 10px 28px rgba(143,29,18,.08);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.premiumDeliveryGrid button:hover,.premiumDeliveryGrid button:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 16px 34px rgba(198,40,18,.16)}
+.premiumDeliveryGrid button.active{border-color:#c62812;background:#fff7ec}
+.premiumDeliveryGrid strong{display:block;font-size:18px;color:#3a2418;margin-bottom:6px}
+.premiumDeliveryGrid span{display:block;color:#6b5546;font-weight:700}
+.premiumDeliveryGrid em{display:block;margin-top:12px;font-style:normal;font-weight:900;color:#c62812}
+.premiumDelivery .premiumHowTo{display:inline-block;margin-top:18px}
+@media(max-width:700px){.premiumDeliveryGrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.premiumDelivery,.premiumDeliveryGrid button{transition:none}}
+
+/* Hero foto Six de fondo con contraste premium (Luigi, 26 dic 2026):
+   foto real a pantalla del panel, velo oscuro cálido tras el texto y
+   titular crema para lectura impecable en celular. — Lolo (Muse) */
+.premiumHero{position:relative;display:block;isolation:isolate;overflow:hidden;margin-top:26px;padding:72px 60px 48px;border-radius:40px;border:1px solid rgba(255,227,194,.55);box-shadow:0 38px 90px rgba(74,28,10,.32);background:#2b160b}
+.premiumHeroBg{z-index:-2;object-fit:cover;object-position:74% center}
+.premiumHeroVeil{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(24,10,4,.92) 0%,rgba(24,10,4,.82) 40%,rgba(24,10,4,.38) 68%,rgba(24,10,4,.08) 100%),linear-gradient(0deg,rgba(24,10,4,.62) 0%,transparent 46%)}
+.premiumHeroCopy{position:relative;max-width:650px;color:#fff8ed}
+.premiumHero .premiumBadge{background:rgba(255,227,194,.16);color:#ffd9b8;border:1px solid rgba(255,217,184,.45);backdrop-filter:blur(8px)}
+.premiumHeroCopy h1{color:#fffaf1;text-shadow:0 3px 26px rgba(0,0,0,.45)}
+.premiumHeroCopy h1 em{color:#ffb08a}
+.premiumHeroCopy p{color:rgba(255,244,230,.94);font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.premiumHero .btn.secondary{background:rgba(255,248,238,.96);color:#7a1c0e;border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.premiumHero .premiumTrust li{background:rgba(255,248,238,.97);border-color:rgba(255,255,255,.65);box-shadow:0 16px 36px rgba(0,0,0,.30)}
+.premiumHero .premiumHowTo{color:#ffd9b8}
+.premiumHero .premiumHowTo:hover{color:#fff}
+.premiumHeroPrice{left:auto;right:22px;top:22px;bottom:auto;z-index:2}
+@media(max-width:850px){
+  .premiumHero{margin-top:16px;padding:290px 22px 30px;border-radius:32px}
+  .premiumHeroBg{object-position:50% 12%}
+  .premiumHeroVeil{background:linear-gradient(180deg,rgba(24,10,4,.04) 0%,rgba(24,10,4,.18) 26%,rgba(24,10,4,.88) 52%,rgba(24,10,4,.96) 100%)}
+  .premiumHeroCopy h1{font-size:clamp(44px,12.5vw,60px)}
+  .premiumHeroCopy p{font-size:16.5px}
+  .premiumHero .premiumTrust li{flex:1 1 138px}
+  .premiumHeroPrice{right:16px;top:16px}
+}
+@media(max-width:560px){
+  .premiumHero{padding-top:238px}
+  .premiumHeroActions .btn{flex:1 1 150px}
+}
