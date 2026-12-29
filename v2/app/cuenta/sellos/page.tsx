@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { META_SELLOS } from '@/lib/sellos-config';
@@ -9,6 +10,7 @@ import { TarjetaSellos } from '@/components/tarjeta-sellos';
 import { fechaMovimiento, textoMovimiento, type Movimiento } from '@/lib/movimientos';
 
 export default function MisSellos() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [sellos, setSellos] = useState<number | null>(null);
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
@@ -52,6 +54,7 @@ export default function MisSellos() {
           )}
         </>
       )}
+      {user && <button onClick={async () => { await signOut(auth); router.replace('/cuenta'); }} className="btn btn-ghost w-full">Cerrar sesión</button>}
     </main>
   );
 }
