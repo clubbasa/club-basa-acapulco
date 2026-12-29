@@ -57,7 +57,7 @@ export default function Home() {
             <h2 className="display text-2xl font-semibold">Horario del club</h2>
             <dl className="mt-3 space-y-2">
               <div className="flex justify-between gap-4"><dt>Lunes a sábado</dt><dd className="text-right font-bold">7:00 a.m. a 1:00 p.m.<br />7:00 a 9:00 p.m.</dd></div>
-              <div className="flex justify-between gap-4"><dt>Domingo</dt><dd className="font-bold">8:00 a.m. a 1:00 p.m.</dd></div>
+              <div className="flex justify-between gap-4"><dt>Domingo</dt><dd className="text-right font-bold">8:00 a.m. a 1:00 p.m.<br /><span className="font-semibold text-ink/60">Tarde cerrado</span></dd></div>
             </dl>
             <p className="mt-3 text-sm text-ink/60">En días festivos puede cambiar.</p>
           </div>
