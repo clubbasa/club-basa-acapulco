@@ -13,6 +13,7 @@ import { CARRIERS, economicoAt, kmFromClub, priceLabel, shippingPrice, type Carr
 import { ADDRESS, METHODS, ROUTE_FEE, ROUTE_STOPS, acapulcoNow, availableDays, clock, soloEntrega, waLink, type Method, type Now } from '@/lib/club';
 
 const ICONS = { recoger: Store, ruta: MapPin, domicilio: Bike };
+const QUOTE_STORAGE_KEY = 'basa-cotiza-envio';
 
 export default function CartPage() {
   const { items, total, remove, setQty, clear, replace } = useCart();
@@ -40,7 +41,20 @@ export default function CartPage() {
     setName(localStorage.getItem('basa-name') || '');
     setCupon(leerCupon());
     const wanted = new URLSearchParams(window.location.search).get('envio');
-    if (METHODS.some((m) => m.id === wanted)) setMethod(wanted as Method);
+    const hasMethodOverride = METHODS.some((m) => m.id === wanted);
+    if (hasMethodOverride) setMethod(wanted as Method);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(QUOTE_STORAGE_KEY) || 'null');
+      const validSpot = saved?.spot && Number.isFinite(saved.spot.lat) && Number.isFinite(saved.spot.lng)
+        && saved.spot.lat >= -90 && saved.spot.lat <= 90 && saved.spot.lng >= -180 && saved.spot.lng <= 180;
+      const validCarrier = CARRIERS.some((carrier) => carrier.id === saved?.carrier);
+      const validTimestamp = Number.isFinite(saved?.saved);
+      if (validSpot && validCarrier && validTimestamp) {
+        setSpot(saved.spot);
+        setCarrierId(saved.carrier as CarrierId);
+        if (!hasMethodOverride) setMethod('domicilio');
+      }
+    } catch {}
     const t = setInterval(() => setNow(acapulcoNow()), 60000);
     // Al volver de WhatsApp días después, el cupón puede estar ya cobrado.
     const revisarCupon = () => {
