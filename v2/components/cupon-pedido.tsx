@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { quitarCupon, guardarCupon } from '@/lib/cupon-local';
-import { MAX_SIX_PROMOCION, PREMIO_EXPRESS } from '@/lib/cupones-config';
+import { leerCuponVence, quitarCupon, guardarCupon } from '@/lib/cupon-local';
+import { fechaTexto, MAX_SIX_PROMOCION, PREMIO_EXPRESS } from '@/lib/cupones-config';
 import { useSabores } from '@/lib/use-sabores';
 
 /** Campo «¿Tienes un cupón?» del pedido. Aplicarlo lo registra, igual que en /cupon. */
@@ -19,7 +19,7 @@ export function CuponPedido({ cupon, onCupon, nombre, cantidadSix, saboresExtra,
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      guardarCupon(data.codigo, whatsapp);
+      guardarCupon(data.codigo, whatsapp, data.vence);
       onCupon(data.codigo);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'No pudimos revisar tu cupón. Intenta de nuevo.');
@@ -32,7 +32,7 @@ export function CuponPedido({ cupon, onCupon, nombre, cantidadSix, saboresExtra,
     return (
       <div className="grid gap-3 rounded-2xl bg-[#E7F4EC] p-4">
       <div role="status" className="flex items-center justify-between gap-3">
-        <p className="text-sm"><b className="block text-base">✓ Cupón {cupon}</b>{cantidadSix ? `${PREMIO_EXPRESS}. Va en tu mensaje.` : 'Agrega un six para recibir tus panquecitos extra.'}</p>
+        <p className="text-sm"><b className="block text-base">✓ Cupón {cupon}</b>{cantidadSix ? `${PREMIO_EXPRESS}. Va en tu mensaje.` : 'Agrega un six para recibir tus panquecitos extra.'}<span className="block text-ink/70">Úsalo hasta el {fechaTexto(leerCuponVence())}.</span></p>
         <button type="button" onClick={() => { quitarCupon(); onCupon(''); }} className="min-h-11 shrink-0 text-sm font-bold underline">Quitar</button>
       </div>
       {cantidadSix > 0 && Array.from({ length: Math.min(cantidadSix, MAX_SIX_PROMOCION) }, (_, i) => <label key={i} className="field">Sabor de tu panquecito extra {i + 1}

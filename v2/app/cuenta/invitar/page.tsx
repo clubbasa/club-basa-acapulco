@@ -5,12 +5,12 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Crown } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { AvisoPrueba } from '@/components/aviso-prueba';
-import { MAX_SIX_PROMOCION } from '@/lib/cupones-config';
+import { fechaTexto, MAX_SIX_PROMOCION } from '@/lib/cupones-config';
 import { META_SELLOS } from '@/lib/sellos-config';
 import { CuponCondiciones } from '@/components/cupon-condiciones';
 
-type Datos = { codigo: string; prueba: boolean; invitados: { nombre: string; estado: 'pendiente' | 'pagado' | 'cancelado'; sixPagados?: number }[] };
-const ESTADOS = { pendiente: 'Falta su compra', cancelado: 'Cancelado' };
+type Datos = { codigo: string; prueba: boolean; invitados: { nombre: string; estado: 'pendiente' | 'pagado' | 'cancelado' | 'vencido'; vence?: string; sixPagados?: number }[] };
+const ESTADOS = { pendiente: 'Falta su compra', cancelado: 'Cancelado', vencido: 'Venció' };
 
 export default function Invitar() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -53,7 +53,7 @@ export default function Invitar() {
           <section className="panel space-y-2">
             <h2 className="display text-lg font-bold">Tus invitados</h2>
             {!datos.invitados.length && <p>Todavía nadie usa tu código.</p>}
-            {datos.invitados.map((i, n) => <div key={n} className="flex justify-between gap-3"><span>{i.nombre}</span><strong>{i.estado === 'pagado' ? `Ganaste ${i.sixPagados ?? MAX_SIX_PROMOCION} ${i.sixPagados === 1 ? 'sello' : 'sellos'}` : ESTADOS[i.estado]}</strong></div>)}
+            {datos.invitados.map((i, n) => <div key={n} className="flex justify-between gap-3"><span>{i.nombre}{i.estado === 'pendiente' && i.vence ? <small className="block text-ink/60">Usar hasta el {fechaTexto(i.vence)}</small> : null}</span><strong>{i.estado === 'pagado' ? `Ganaste ${i.sixPagados ?? MAX_SIX_PROMOCION} ${i.sixPagados === 1 ? 'sello' : 'sellos'}` : ESTADOS[i.estado]}</strong></div>)}
           </section>
           <Link href="/cuenta/sellos" className="btn btn-toast w-full">Ver mis sellos</Link>
           <CuponCondiciones />

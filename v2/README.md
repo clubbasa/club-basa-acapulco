@@ -2,6 +2,8 @@
 
 Landing + mini e-commerce para `mi.club-basa.com`.
 
+Los cupones de referidos se pueden **registrar hasta el 26 de febrero de 2027**. Al registrarlo, el invitado tiene **30 días, hasta la fecha `vence` incluida**, para usarlo en su primera compra. Si no se usa, queda vencido automáticamente al consultarlo; no hay cron. Los registros antiguos sin `vence` derivan su fecha desde `createdAt`.
+
 ## Stack
 
 Next.js App Router + TypeScript + Tailwind CSS, Firebase Authentication/Firestore/Cloud Functions, Cloudflare R2 y Vercel.

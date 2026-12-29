@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Crown, Zap } from 'lucide-react';
 import { AvisoPrueba } from '@/components/aviso-prueba';
-import { PREMIO_EXPRESS } from '@/lib/cupones-config';
+import { fechaTexto, PREMIO_EXPRESS } from '@/lib/cupones-config';
 import { guardarCupon } from '@/lib/cupon-local';
 import { CuponCondiciones } from '@/components/cupon-condiciones';
 
@@ -13,7 +13,7 @@ export default function Cupon() {
   const [whatsapp, setWhatsapp] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
-  const [valido, setValido] = useState<{ codigo: string; prueba: boolean } | null>(null);
+  const [valido, setValido] = useState<{ codigo: string; vence: string; prueba: boolean } | null>(null);
 
   useEffect(() => { setCodigo(new URLSearchParams(location.search).get('c') ?? ''); }, []);
 
@@ -24,7 +24,7 @@ export default function Cupon() {
       const res = await fetch('/api/cupones/canjear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo, nombre, whatsapp }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      guardarCupon(data.codigo, whatsapp);
+      guardarCupon(data.codigo, whatsapp, data.vence);
       localStorage.setItem('basa-name', nombre.trim());
       setValido(data);
     } catch (e) {
@@ -46,7 +46,7 @@ export default function Cupon() {
           {valido.prueba && <AvisoPrueba />}
           <section role="status" className="panel space-y-3 text-center">
             <p className="display text-2xl font-bold text-[#157a40]">✓ Cupón válido</p>
-            <p className="text-lg">Tu cupón ya quedó guardado. Arma tu six y saldrá en tu pedido de WhatsApp.</p>
+            <p className="text-lg">Tu cupón ya quedó guardado. Úsalo hasta el <strong>{fechaTexto(valido.vence)}</strong>. Arma tu six y saldrá en tu pedido de WhatsApp.</p>
             <Link href="/menu" className="btn btn-toast w-full">Pedir mi six</Link>
           </section>
         </>

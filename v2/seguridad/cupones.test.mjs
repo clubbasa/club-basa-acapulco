@@ -35,7 +35,7 @@ test('solo clientes nuevos, con código real, vigente y sin duplicar', async () 
   await assert.rejects(canjear(db, real, amigo('7442222222'), new Date('2027-02-27T18:00:00Z')), { status: 410 });
   await canjear(db, real, amigo('7442222222'), enero);
   await canjear(db, real, amigo('+52 744 222 2222'), enero);
-  assert.deepEqual(await misInvitados(db, real, 'ana'), [{ nombre: 'Luz', estado: 'pendiente' }]);
+  assert.deepEqual(await misInvitados(db, real, 'ana'), [{ nombre: 'Luz', estado: 'pendiente', vence: '2027-02-09' }]);
 });
 
 test('máximo cinco al mes; los cancelados no cuentan', async () => {
@@ -94,6 +94,30 @@ test('un cupón guardado deja de servir al pagarse, cancelarse o vencer', async 
   assert.equal(await cuponVigente(db, real, datos, new Date('2027-02-27T18:00:00Z')), false);
   await resolver(db, { prueba: false }, 'jefe', '7446660000', 'pagado', 1);
   assert.equal(await cuponVigente(db, real, datos, enero), false);
+});
+
+test('cada cupón tiene 30 días propios, vence inclusive y permite pago anterior', async () => {
+  await db.doc('users/eva').set({ name: 'Eva', whatsapp: '7441230000' });
+  const suyo = await miCodigo(db, real, 'eva');
+  await db.doc('users/fran').set({ name: 'Fran', whatsapp: '7441230003' });
+  const otroCodigo = await miCodigo(db, real, 'fran');
+  const datos = { codigo: suyo, nombre: 'Paz', whatsapp: '7441230001' };
+  const registro = await canjear(db, real, datos, new Date('2027-02-20T18:00:00Z'));
+  assert.equal(registro.vence, '2027-03-22');
+  assert.equal(await cuponVigente(db, real, datos, new Date('2027-03-22T18:00:00Z')), true);
+  assert.equal(await cuponVigente(db, real, datos, new Date('2027-03-23T18:00:00Z')), false);
+  assert.equal((await listar(db, real)).find((c) => c.id === datos.whatsapp).vence, '2027-03-22');
+  assert.equal((await listar(db, real)).find((c) => c.id === datos.whatsapp).estado, 'vencido');
+  await assert.rejects(canjear(db, real, { ...datos, codigo: otroCodigo }, new Date('2027-03-23T18:00:00Z')), /tu cupón venció/i);
+  await assert.rejects(resolver(db, real, 'jefe', datos.whatsapp, 'pagado', 1, false, new Date('2027-03-23T18:00:00Z')), /venció/i);
+  await resolver(db, real, 'jefe', datos.whatsapp, 'pagado', 1, true, new Date('2027-03-23T18:00:00Z'));
+});
+
+test('los canjes antiguos derivan su vencimiento desde createdAt', async () => {
+  await db.doc('canjes/7441230002').set({ codigo, invitaUid: 'ana', nombre: 'Antiguo', whatsapp: '7441230002', estado: 'pendiente', createdAt: new Date('2027-02-20T18:00:00Z') });
+  const datos = { codigo, whatsapp: '7441230002' };
+  assert.equal(await cuponVigente(db, real, datos, new Date('2027-03-22T18:00:00Z')), true);
+  assert.equal(await cuponVigente(db, real, datos, new Date('2027-03-23T18:00:00Z')), false);
 });
 
 test('un cupón pagado sin sellos se marca y se puede reintentar una sola vez', async () => {
