@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-29 03:56 | Luis Angel | Codex | [Cupones: confirmar WhatsApp, pago y entrega](https://github.com/clubbasa/club-basa-acapulco/commit/edd7eea21a0da170c1510e8227ae9d6f546fc779) |
 | 2026-12-29 03:42 | Luis Angel | Claude (deducido) | [Cupones: 30 días para usarse después de registrarlo](https://github.com/clubbasa/club-basa-acapulco/commit/e2ac74830cbffc9aa87177413d10a83f0c43fe54) |
 | 2026-12-29 02:43 | Luis Angel | Claude (deducido) | [Referidos: sellos y panquecitos según los six (tope 2) y condiciones de la promo](https://github.com/clubbasa/club-basa-acapulco/commit/d6d30317d543cf70cf9bef53fed687556a05f40a) |
 | 2026-12-29 01:21 | clubbasa | sin identificar | [Merge pull request #106 from clubbasa/claude/project-thread-20838a](https://github.com/clubbasa/club-basa-acapulco/commit/e57ac3ff78c27e647473905ce0b168673457b844) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 18:50 | Luis Angel Bahena | sin identificar | [Fase 3: constructor de combo "Arma tu desayuno" (3 pasos)](https://github.com/clubbasa/club-basa-acapulco/commit/5194ba376e3ee11afea1d39dc68f654400fb58ca) |
 | 2026-08-22 18:40 | clubbasa | sin identificar | [Merge pull request #39 from clubbasa/feature/cart-variants-phase2](https://github.com/clubbasa/club-basa-acapulco/commit/2e3ae3bc78c40d339a13293240f2b25247e0aaa4) |
 | 2026-08-22 18:32 | Luis Angel Bahena | sin identificar | [Fase 2: selector de sabores para Panquecito individual (variantes como líneas separadas)](https://github.com/clubbasa/club-basa-acapulco/commit/dfd948f7bdca5c7bebf3b28c50c6793e0b4e970c) |
-| 2026-08-22 18:23 | clubbasa | sin identificar | [Merge pull request #38 from clubbasa/feature/cart-engine-phase1](https://github.com/clubbasa/club-basa-acapulco/commit/c73adb45bcb9eebd6bcbc8913c3c2e3ccad8a388) |
