@@ -24,9 +24,9 @@ export const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURICom
 export type Method = 'recoger' | 'ruta' | 'domicilio';
 
 export const METHODS: { id: Method; title: string; short: string; detail: string; price: string }[] = [
-  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Abrimos de lunes a sábado de 7:00 a.m. a 1:00 p.m. y de 7:00 a 9:00 p.m., y domingo de 8:00 a.m. a 1:00 p.m. De lunes a sábado, de 1:00 a 7:00 p.m., solo entregamos pedidos ya confirmados.', price: 'Sin costo' },
+  { id: 'recoger', title: 'Recoger en el club', short: 'En el club', detail: 'Abrimos de lunes a sábado de 7:00 a.m. a 1:00 p.m. y de 7:00 a 9:00 p.m., y domingo de 8:00 a.m. a 1:00 p.m. (domingo por la tarde cerrado). De lunes a sábado, de 1:00 a 7:00 p.m., solo entregamos pedidos ya confirmados.', price: 'Sin costo' },
   { id: 'ruta', title: 'Punto de entrega', short: 'En un punto', detail: 'Vips La Diana, Gran Plaza y Las Anclas de lunes a viernes. La Y y Plaza La Cima de lunes a sábado. Agenda un día antes, o mínimo 2 horas antes con confirmación.', price: `$${ROUTE_FEE}` },
-  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco. Elige día y hora y te mostramos las opciones. Pide 2 horas antes.', price: 'Se cotiza por distancia' },
+  { id: 'domicilio', title: 'A domicilio', short: 'A domicilio', detail: 'Todo Acapulco: $60 hasta Costera 125 y $80 después de Costera 125. Punto de entrega en ruta: $30. Pide 2 horas antes; confirmamos tu zona por WhatsApp.', price: 'Desde $60' },
 ];
 
 // `start` es desde cuándo ya no se puede pedir para hoy; `weekdays` limita el punto a lunes a viernes; los demás van de lunes a sábado.

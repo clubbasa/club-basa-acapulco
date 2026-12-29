@@ -5,21 +5,11 @@ export type CarrierId = 'club' | 'chihua' | 'ideo';
 
 /** Cada tramo: hasta cuántos km del club y cuánto cuesta, de menor a mayor. Vacío = se cotiza por WhatsApp. */
 export const TARIFAS: Record<CarrierId, { hastaKm: number; precio: number }[]> = {
-  // Reparto propio (definido por Luigi): solo hasta 4.7 km; más lejos, solo ruta directa y preguntando.
-  club: [
-    { hastaKm: 2, precio: 30 },
-    { hastaKm: 4.7, precio: 50 },
-  ],
-  // Estimado con cotizaciones de Chihua desde La Garita (mar a dic 2026), distancia en línea recta.
-  chihua: [
-    // Precio fijo cerca del club (decisión de Luigi, 27-dic): sin rangos que confundan.
-    { hastaKm: 4.7, precio: 80 },
-    { hastaKm: 6, precio: 100 },
-    { hastaKm: 8, precio: 140 },
-    { hastaKm: 10, precio: 160 },
-    { hastaKm: 13, precio: 180 },
-    { hastaKm: 17, precio: 200 },
-  ],
+  // Tarifa definida por Luigi (29-dic-2026): domicilio $60 hasta Costera 125
+  // y $80 después de Costera 125. El límite en km es la zona cercana actual;
+  // la zona exacta se confirma por WhatsApp antes de cerrar el pedido.
+  club: [{ hastaKm: 4.7, precio: 60 }],
+  chihua: [{ hastaKm: 17, precio: 80 }],
   ideo: [], // usa la tabla de Chihua (ver shippingPrice)
 };
 

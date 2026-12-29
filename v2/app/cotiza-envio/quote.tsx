@@ -18,7 +18,6 @@ const stopText = (id: string) => {
 const routeWeekdays = ['diana', 'plaza', 'anclas'].map(stopText).join(', ');
 const routeSaturday = ['lay', 'cima'].map(stopText).join(', ');
 const clubTariffs = TARIFAS.club;
-const extendedTariffs = TARIFAS.chihua;
 
 /** Cotizador para mandar a prospectos: ubicación primero y dos opciones sin nombres de repartidores. */
 export function Quote() {
@@ -43,7 +42,7 @@ export function Quote() {
   const comparison = [
     { name: METHODS.find((m) => m.id === 'recoger')!.title, price: METHODS.find((m) => m.id === 'recoger')!.price, note: `Pide ${PICKUP_NOTICE_MIN / 60} hora antes.` },
     { name: `En un ${METHODS.find((m) => m.id === 'ruta')!.title.toLowerCase()}`, price: `$${ROUTE_FEE}`, note: `Lun a vie: ${routeWeekdays}. Lun a sáb: ${routeSaturday}. Pide un día antes o mínimo 2 horas antes.` },
-    { name: METHODS.find((m) => m.id === 'domicilio')!.title, price: `desde $${clubTariffs[0].precio}`, note: `Según la distancia: envío económico aprox. $${clubTariffs[0].precio} (hasta ${clubTariffs[0].hastaKm} km) o $${clubTariffs[1].precio} (hasta ${clubTariffs[1].hastaKm} km), según día y hora. Con más horarios, desde $${extendedTariffs[0].precio}. Pide 2 horas antes.` },
+    { name: METHODS.find((m) => m.id === 'domicilio')!.title, price: `desde $${clubTariffs[0].precio}`, note: 'Domicilio $60 hasta Costera 125 y $80 después de Costera 125. Punto de entrega en ruta: $30. Pide 2 horas antes; confirmamos tu zona por WhatsApp.' },
   ];
 
   const locate = () => {
