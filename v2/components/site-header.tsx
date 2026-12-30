@@ -13,6 +13,7 @@ export function SiteHeader() {
   const [cotizando, setCotizando] = useState(false);
   useEffect(() => { setCotizando(sessionStorage.getItem('basa-cotizando') === '1'); }, [path]);
   const count = items.reduce((n, i) => n + i.qty, 0);
+  const activeIndex = ['/', '/menu', '/envio', '/#llegar', '/carrito'].indexOf(path);
   const tabs = [
     { href: '/', label: 'Inicio', Icon: Home },
     { href: '/menu', label: 'Menú', Icon: UtensilsCrossed },
@@ -50,6 +51,7 @@ export function SiteHeader() {
         </Link>
       )}
       <nav aria-label="Secciones" className="tabbar lg:hidden">
+        <span aria-hidden className="tabbar-pill" style={{ opacity: activeIndex < 0 ? 0 : 1, transform: `translateX(calc(${Math.max(activeIndex, 0)} * (100% + 12px)))` }} />
         {tabs.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
             <span className="relative"><Icon size={21} aria-hidden />{href === '/carrito' && count > 0 && <i>{count}</i>}</span>
