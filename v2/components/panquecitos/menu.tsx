@@ -8,6 +8,7 @@ import { ProductCard } from '@/components/product-card';
 import { Skeletons } from '@/components/catalog-grid';
 import { SixBuilder } from '@/components/panquecitos/six';
 import { Ficha } from '@/components/panquecitos/ficha';
+import { SaboresSueno } from '@/components/panquecitos/sabores-sueno';
 import { useSabores } from '@/lib/use-sabores';
 
 const slug = (c: string) => c.toLowerCase();
@@ -44,6 +45,8 @@ export function Menu({ inicio, children }: { inicio?: boolean; children?: React.
           {[0,1].map((n) => <span key={n}>Panquecitos&nbsp;·&nbsp;Previo pedido&nbsp;·&nbsp;Recién hechos&nbsp;·&nbsp;La Garita, Acapulco&nbsp;·&nbsp;</span>)}
         </div>
       </div>
+
+      <SaboresSueno sabores={sabores} six={six} single={single} />
 
       <nav aria-label="Categorías" className="sticky top-16 z-30 border-b border-toast/10 bg-cream/95 backdrop-blur">
         <div className="container flex gap-2 overflow-x-auto py-3">
