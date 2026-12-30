@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Bike, Home, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCart } from './cart-provider';
 import { esRastreo } from '@/lib/es-rastreo';
+import { MAPS_URL } from '@/lib/club';
 
 export function SiteHeader() {
   const { items, total } = useCart();
@@ -13,13 +14,15 @@ export function SiteHeader() {
   const [cotizando, setCotizando] = useState(false);
   useEffect(() => { setCotizando(sessionStorage.getItem('basa-cotizando') === '1'); }, [path]);
   const count = items.reduce((n, i) => n + i.qty, 0);
-  const activeIndex = ['/', '/menu', '/envio', '/#llegar', '/carrito'].indexOf(path);
+  // Llegar abre Google Maps directo (ruta a Av. Cuauhtémoc 322): el ancla
+  // /#llegar no llevaba a la dirección desde la barra inferior en el celular.
+  const activeIndex = ['/', '/menu', '/envio', '', '/carrito'].indexOf(path);
   const tabs = [
-    { href: '/', label: 'Inicio', Icon: Home },
-    { href: '/menu', label: 'Menú', Icon: UtensilsCrossed },
-    { href: '/envio', label: 'Envío', Icon: Bike },
-    { href: '/#llegar', label: 'Llegar', Icon: MapPin },
-    { href: '/carrito', label: 'Pedido', Icon: ShoppingBag },
+    { href: '/', label: 'Inicio', Icon: Home, external: false },
+    { href: '/menu', label: 'Menú', Icon: UtensilsCrossed, external: false },
+    { href: '/envio', label: 'Envío', Icon: Bike, external: false },
+    { href: MAPS_URL, label: 'Llegar', Icon: MapPin, external: true },
+    { href: '/carrito', label: 'Pedido', Icon: ShoppingBag, external: false },
   ];
   // /cotiza-envio se manda a prospectos: sin menú ni barra de abajo.
   if (path === '/cotiza-envio' || esRastreo(path)) return null;
@@ -52,7 +55,12 @@ export function SiteHeader() {
       )}
       <nav aria-label="Secciones" className="tabbar lg:hidden">
         <span aria-hidden className="tabbar-pill" style={{ opacity: activeIndex < 0 ? 0 : 1, transform: `translateX(calc(${Math.max(activeIndex, 0)} * (100% + 12px)))` }} />
-        {tabs.map(({ href, label, Icon }) => (
+        {tabs.map(({ href, label, Icon, external }) => external ? (
+          <a key={label} href={href} target="_blank" rel="noreferrer" aria-label="Cómo llegar a Club BASA en Google Maps">
+            <span className="relative"><Icon size={21} aria-hidden /></span>
+            {label}
+          </a>
+        ) : (
           <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
             <span className="relative"><Icon size={21} aria-hidden />{href === '/carrito' && count > 0 && <i>{count}</i>}</span>
             {label}
