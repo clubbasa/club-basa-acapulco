@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-29 21:05 | clubbasa | Lolo (Muse) | [Menú: página sueño de sabores del Six](https://github.com/clubbasa/club-basa-acapulco/commit/3c9cb84bf66854a83584786a78139d744b7cc1aa) |
 | 2026-12-29 19:48 | clubbasa | sin identificar | [Menú: píldora líquida en bottom nav](https://github.com/clubbasa/club-basa-acapulco/commit/ad7e7ff28978caa93df52b82dd93287124ee46c9) |
 | 2026-12-29 19:37 | clubbasa | sin identificar | [Menú: split text y marquee (#109)](https://github.com/clubbasa/club-basa-acapulco/commit/ecdeb2f89fd9a9b72fc336d91c051d607a9afa97) |
 | 2026-12-29 19:33 | clubbasa | Lolo (Muse) | [Menú: split text en el título y banda marquee sin precios](https://github.com/clubbasa/club-basa-acapulco/commit/d8cd19038a3cc5dda8c644a7b6742b878f89684e) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 19:47 | Luis Angel Bahena | sin identificar | [Agrega botón "Promoción VIP" en el header con redirección según sesión](https://github.com/clubbasa/club-basa-acapulco/commit/04948d6d8768312b0ce2ff45f9d5e22f6ccb2cfa) |
 | 2026-08-22 19:20 | clubbasa | sin identificar | [Merge pull request #42 from clubbasa/fix/mi-cuenta-back-to-catalog](https://github.com/clubbasa/club-basa-acapulco/commit/aa4e5032be24550f09a55b9dc4e916d82d69df3e) |
 | 2026-08-22 19:19 | Luis Angel Bahena | sin identificar | [Agrega enlace para volver al catálogo en la vista de "Mi cuenta" sin sesión](https://github.com/clubbasa/club-basa-acapulco/commit/9217380977d2f7c8129cdcd489eea2cf42e04faf) |
-| 2026-08-22 19:13 | clubbasa | sin identificar | [Merge pull request #41 from clubbasa/feature/cart-drawer-phase4](https://github.com/clubbasa/club-basa-acapulco/commit/4bc1b6fc52b951443fa082a7e7499eec1cf49f49) |
