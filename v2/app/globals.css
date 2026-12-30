@@ -38,7 +38,12 @@ button,input,select,textarea{font:inherit}
 }
 .tabbar{position:fixed;inset:auto 0 0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,250,240,.97);border-top:1px solid rgba(155,45,31,.12);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{display:flex;min-height:64px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:#6F655E}
+.tabbar a{position:relative;z-index:1;transition:color .25s}
 .tabbar a[aria-current]{color:#9B2D1F}
+.tabbar a[aria-current] svg{transform:translateY(-1px) scale(1.08)}
+.tabbar a svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tabbar-pill{position:absolute;top:6px;bottom:calc(6px + env(safe-area-inset-bottom));left:6px;width:calc(20% - 12px);border-radius:999px;background:linear-gradient(135deg,rgba(194,81,15,.20),rgba(155,45,31,.13));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 6px 16px rgba(155,45,31,.14);transition:transform .5s cubic-bezier(.34,1.35,.4,1),opacity .25s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.tabbar-pill,.tabbar a,.tabbar a svg{transition:none}}
 .tabbar i{position:absolute;top:-6px;right:-10px;min-width:18px;border-radius:9px;background:#C2510F;color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
 .cartbar{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:39;display:flex;min-height:52px;align-items:center;justify-content:space-between;border-radius:999px;background:#A64B00;color:#fff;padding:0 20px;font-weight:700;box-shadow:0 12px 30px rgba(47,42,38,.25);animation:rise .3s ease}
 
