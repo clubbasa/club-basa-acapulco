@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-29 19:33 | clubbasa | Lolo (Muse) | [Menú: split text en el título y banda marquee sin precios](https://github.com/clubbasa/club-basa-acapulco/commit/d8cd19038a3cc5dda8c644a7b6742b878f89684e) |
 | 2026-12-29 15:24 | clubbasa | sin identificar | [Horarios del club y tarifa de envío $60/$80 (#108)](https://github.com/clubbasa/club-basa-acapulco/commit/f0d942bc207df12a1e5b40c3633acf7386ee80b8) |
 | 2026-12-29 15:16 | clubbasa | Lolo (Muse) | [Horarios del club y tarifa de envío $60/$80](https://github.com/clubbasa/club-basa-acapulco/commit/7f4755fa730dd2130c000382d23cc6808c636915) |
 | 2026-12-29 03:56 | Luis Angel | Codex | [Cupones: confirmar WhatsApp, pago y entrega](https://github.com/clubbasa/club-basa-acapulco/commit/edd7eea21a0da170c1510e8227ae9d6f546fc779) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 19:13 | clubbasa | sin identificar | [Merge pull request #41 from clubbasa/feature/cart-drawer-phase4](https://github.com/clubbasa/club-basa-acapulco/commit/4bc1b6fc52b951443fa082a7e7499eec1cf49f49) |
 | 2026-08-22 19:11 | Luis Angel Bahena | sin identificar | [Fase 4: cajón de carrito real, editar/duplicar líneas, vaciar con confirmación](https://github.com/clubbasa/club-basa-acapulco/commit/634290f615d52d90204e1807bb8552d7d56ccebf) |
 | 2026-08-22 18:53 | clubbasa | sin identificar | [Merge pull request #40 from clubbasa/feature/cart-combo-phase3](https://github.com/clubbasa/club-basa-acapulco/commit/202599f230179cd8730c915ab8f2029859fe9173) |
-| 2026-08-22 18:50 | Luis Angel Bahena | sin identificar | [Fase 3: constructor de combo "Arma tu desayuno" (3 pasos)](https://github.com/clubbasa/club-basa-acapulco/commit/5194ba376e3ee11afea1d39dc68f654400fb58ca) |
