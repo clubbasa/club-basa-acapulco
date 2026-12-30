@@ -28,7 +28,7 @@ export function Menu({ inicio, children }: { inicio?: boolean; children?: React.
           <div className="pq-hero-foto md:order-2"><img src="/panquecitos/hero.jpg" alt="Six de panquecitos Club BASA con girasol, arándano y natural" width={1620} height={911} /></div>
           <div className="pb-8 md:pb-0">
             {inicio && <div className="mb-4 text-ink"><OpenBadge /></div>}
-            <h1 className="display text-[2.5rem] font-semibold leading-[1.04] sm:text-6xl">Panquecitos <em>con proteína.</em></h1>
+            <h1 aria-label="Panquecitos con proteína." className="display split-title text-[2.5rem] font-semibold leading-[1.04] sm:text-6xl"><span aria-hidden><span className="split-word" style={{animationDelay:'0ms'}}>Panquecitos</span>{' '}<em><span className="split-word" style={{animationDelay:'120ms'}}>con</span>{' '}<span className="split-word" style={{animationDelay:'240ms'}}>proteína.</span></em></span></h1>
             <p className="mt-4 max-w-md leading-7 text-[#F3E3C8]/85">Con avena, sin harinas, aceite ni azúcar refinada. Recién hechos en La Garita: agenda con 1 hora de anticipación.</p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:flex">
               <a href="#six" className="pq-oro">Armar six · ${six}</a>
@@ -38,6 +38,12 @@ export function Menu({ inicio, children }: { inicio?: boolean; children?: React.
           </div>
         </div>
       </section>
+
+      <div className="marquee" aria-label="Panquecitos, previo pedido, recién hechos en La Garita, Acapulco">
+        <div className="marquee-track" aria-hidden>
+          {[0,1].map((n) => <span key={n}>Panquecitos&nbsp;·&nbsp;Previo pedido&nbsp;·&nbsp;Recién hechos&nbsp;·&nbsp;La Garita, Acapulco&nbsp;·&nbsp;</span>)}
+        </div>
+      </div>
 
       <nav aria-label="Categorías" className="sticky top-16 z-30 border-b border-toast/10 bg-cream/95 backdrop-blur">
         <div className="container flex gap-2 overflow-x-auto py-3">

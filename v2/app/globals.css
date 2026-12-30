@@ -142,3 +142,12 @@ html[data-carga=video] #carga{animation-delay:4s}
 @keyframes carga-texto{from{opacity:0;transform:translateY(8px)}}
 @keyframes carga-barra{from{transform:scaleX(0)}}
 @keyframes carga-fuera{to{opacity:0;visibility:hidden}}
+
+/* Split text del título y banda marquee (sin precios): legibles sin animación. */
+.split-word{display:inline-block;animation:split-in .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes split-in{from{opacity:0;transform:translateY(.35em)}}
+.marquee{overflow:hidden;background:#9B2D1F;color:#FFF6E6;padding:10px 0;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.marquee-track{display:inline-flex;animation:marquee-move 22s linear infinite;will-change:transform}
+.marquee-track span{padding-right:.5em}
+@keyframes marquee-move{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.split-word{opacity:1;transform:none}.marquee-track{transform:none}}
