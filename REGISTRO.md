@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2026-12-29 22:07 | clubbasa | sin identificar | [Menú: Llegar del bottom abre Google Maps](https://github.com/clubbasa/club-basa-acapulco/commit/eaf6ac40d2fcaf69601155fc4035284234924d54) |
 | 2026-12-29 21:52 | clubbasa | sin identificar | [Menú: píldora líquida en bottom nav (#110)](https://github.com/clubbasa/club-basa-acapulco/commit/3f386a70f84f69f9d924aa7b5dfbbb5f17f16620) |
 | 2026-12-29 21:05 | clubbasa | Lolo (Muse) | [Menú: página sueño de sabores del Six](https://github.com/clubbasa/club-basa-acapulco/commit/3c9cb84bf66854a83584786a78139d744b7cc1aa) |
 | 2026-12-29 19:48 | clubbasa | sin identificar | [Menú: píldora líquida en bottom nav](https://github.com/clubbasa/club-basa-acapulco/commit/ad7e7ff28978caa93df52b82dd93287124ee46c9) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 20:18 | Luis Angel Bahena | sin identificar | [Agrega casilla "Soy Distribuidor" y aviso por WhatsApp tras registrarse](https://github.com/clubbasa/club-basa-acapulco/commit/8edc041b49f54f48697773840233b5442c04e777) |
 | 2026-08-22 20:05 | clubbasa | sin identificar | [Merge pull request #43 from clubbasa/feature/vip-promo-header-button](https://github.com/clubbasa/club-basa-acapulco/commit/09ef708674d2f7c849b4a0886e0ad49600fd4662) |
 | 2026-08-22 19:47 | Luis Angel Bahena | sin identificar | [Agrega botón "Promoción VIP" en el header con redirección según sesión](https://github.com/clubbasa/club-basa-acapulco/commit/04948d6d8768312b0ce2ff45f9d5e22f6ccb2cfa) |
-| 2026-08-22 19:20 | clubbasa | sin identificar | [Merge pull request #42 from clubbasa/fix/mi-cuenta-back-to-catalog](https://github.com/clubbasa/club-basa-acapulco/commit/aa4e5032be24550f09a55b9dc4e916d82d69df3e) |
