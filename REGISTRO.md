@@ -4,6 +4,7 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 
 | Fecha (Acapulco) | Cuenta | Agente | Cambio |
 |---|---|---|---|
+| 2027-01-01 23:38 | clubbasa | sin identificar | [Menú: OG, sitemap y robots — Lolo (Muse)](https://github.com/clubbasa/club-basa-acapulco/commit/db4fc5b4f7c1cd9ca44613af103dcd662b3001b7) |
 | 2027-01-01 14:51 | clubbasa | sin identificar | [Muestra menú estilo póster cafetería — Lolo (Muse)](https://github.com/clubbasa/club-basa-acapulco/commit/eff48692f6868e7c144068d8b6e0909ea1875b3a) |
 | 2026-12-29 22:09 | clubbasa | sin identificar | [Menú: Llegar del bottom abre Google Maps (#112)](https://github.com/clubbasa/club-basa-acapulco/commit/d4d21cb062de5f52f8d7025285bab57511bbf898) |
 | 2026-12-29 22:07 | clubbasa | sin identificar | [Menú: Llegar del bottom abre Google Maps](https://github.com/clubbasa/club-basa-acapulco/commit/eaf6ac40d2fcaf69601155fc4035284234924d54) |
@@ -303,4 +304,3 @@ Se actualiza solo. «Deducido» significa que el commit no traía la línea `Age
 | 2026-08-22 20:34 | clubbasa | sin identificar | [Merge pull request #45 from clubbasa/fix/duplicate-category-tabs](https://github.com/clubbasa/club-basa-acapulco/commit/3a69263603eed358f18ff2bbac704dea40b5bdb5) |
 | 2026-08-22 20:32 | Luis Angel Bahena | sin identificar | [Deduplica pestañas de categoría por nombre en el catálogo](https://github.com/clubbasa/club-basa-acapulco/commit/6bff10e571d839f4d9b3967880f662b3a72b970b) |
 | 2026-08-22 20:19 | clubbasa | sin identificar | [Merge pull request #44 from clubbasa/feature/registro-whatsapp-distribuidor](https://github.com/clubbasa/club-basa-acapulco/commit/75fa02e9a8e12a5d220099d3d506ed09ad05fb0d) |
-| 2026-08-22 20:18 | Luis Angel Bahena | sin identificar | [Agrega casilla "Soy Distribuidor" y aviso por WhatsApp tras registrarse](https://github.com/clubbasa/club-basa-acapulco/commit/8edc041b49f54f48697773840233b5442c04e777) |
